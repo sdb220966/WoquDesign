@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MongoDB 风格 — 数据库概览 (1920px)</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --forest:#001e2b;--green:#00ed64;--dark-green:#00684a;--blue:#006cfa;--teal:#1c2d38;--teal-gray:#3d4f58;--cool-gray:#5c6c75;--silver:#b8c4c2;--white:#ffffff;--black:#000000;--maxw:1920px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;background:var(--white);color:var(--black);-webkit-font-smoothing:antialiased}
+    .wrap{max-width:var(--maxw);margin:0 auto;padding:28px 48px}
+
+    header{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--silver)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--forest),var(--teal));box-shadow:0 8px 30px rgba(0,30,43,0.12)}
+    .site-title{font-weight:600;font-size:18px}
+    .nav-actions{display:flex;gap:12px;align-items:center}
+    .btn{padding:8px 14px;border-radius:999px;border:1px solid var(--teal-gray);background:transparent;color:var(--teal);font-weight:600}
+    .btn-primary{background:var(--dark-green);color:var(--white);border:none;padding:10px 18px;border-radius:999px}
+
+    /* Hero */
+    .hero{margin-top:20px;background:linear-gradient(180deg,var(--forest),#07202a);color:var(--white);border-radius:20px;padding:48px;box-shadow:0 26px 44px rgba(0,30,43,0.12)}
+    .hero h1{font-family:'DM Serif Display',serif;font-size:64px;line-height:1.05;margin-bottom:12px}
+    .hero h1 span{color:var(--green)}
+    .hero p{max-width:760px;color:rgba(255,255,255,0.8);font-size:18px;margin-bottom:20px}
+    .hero .actions{display:flex;gap:12px}
+
+    .layout{display:grid;grid-template-columns:1fr 380px;gap:24px;margin-top:28px}
+
+    .panel{background:var(--white);border:1px solid var(--silver);border-radius:16px;padding:20px}
+    .panel-forest{background:var(--teal);color:var(--white);border-radius:16px;padding:18px;border:1px solid var(--teal-gray)}
+
+    .recent{display:flex;gap:12px}
+    .recent .card{flex:1;border-radius:12px;padding:14px;background:linear-gradient(180deg,#f7fafb,#ffffff);border:1px solid #eef3f8}
+    .recent h4{font-size:18px;margin-bottom:6px}
+
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .stat{background:var(--white);border:1px solid var(--silver);border-radius:12px;padding:16px}
+    .stat .label{color:var(--cool-gray);font-size:13px}
+    .stat .num{font-size:22px;font-weight:700;color:var(--dark-green);margin-top:8px}
+
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+    .feature{padding:14px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfeff);border:1px solid var(--silver)}
+    .feature h5{margin:0;font-size:16px;font-weight:600}
+    .feature p{margin-top:8px;color:var(--cool-gray);font-size:14px}
+
+    /* Sidebar */
+    .sidebar .user{display:flex;gap:12px;align-items:center}
+    .avatar{width:60px;height:60px;border-radius:12px;background:linear-gradient(180deg,#eafaf0,#dff8ea);border:1px solid #e0f4e8}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--green);color:#043126;font-weight:700}
+
+    .alerts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .alert{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:#fff;border:1px solid #fdecea}
+    .sev{color:#c53030;font-weight:700}
+
+    footer{margin-top:28px;padding:20px 0;color:var(--cool-gray);text-align:center}
+
+    @media (max-width:1200px){.layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><div class="logo"></div><div class="site-title">MongoDB 云平台</div></div>
+      <div class="nav-actions">
+        <button class="btn">监控大屏</button>
+        <button class="btn">告警</button>
+        <button class="btn-primary">创建集群</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>面向现代应用的 <span>MongoDB</span> 数据平台</h1>
+      <p>可扩展的文档模型、实时搜索与向量检索，结合企业级安全与全球部署能力，帮助团队快速构建数据驱动的产品。</p>
+      <div class="actions">
+        <a href="#" class="btn-primary">免费试用</a>
+        <a href="#" class="btn" style="background:transparent;color:var(--white);border:1px solid rgba(255,255,255,0.12)">联系我们</a>
+      </div>
+    </section>
+
+    <div class="layout">
+      <main>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:700;font-size:18px">最近访问</div>
+            <div style="color:var(--cool-gray)">查看全部</div>
+          </div>
+          <div class="recent">
+            <div class="card"><h4>Atlas — Production</h4><div style="color:var(--cool-gray)">PolarDB 迁移集群 • 3 个节点</div></div>
+            <div class="card"><h4>Search — Staging</h4><div style="color:var(--cool-gray)">全文搜索集群 • 2 个节点</div></div>
+            <div class="card"><h4>AI — Dev</h4><div style="color:var(--cool-gray)">向量检索 • 1 个 GPU 节点</div></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:700;font-size:18px">资源状态统计</div>
+            <div style="color:var(--cool-gray)">更新时间：2026-04-13 10:12</div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat"><div class="label">Atlas — Production</div><div class="num">2212</div><div style="color:var(--green);margin-top:6px">正常 2212 · 异常 4</div></div>
+            <div class="stat"><div class="label">Search — Staging</div><div class="num">2781</div><div style="color:var(--green);margin-top:6px">正常 2781 · 异常 291</div></div>
+            <div class="stat"><div class="label">AI — Dev</div><div class="num">320</div><div style="color:var(--green);margin-top:6px">正常 320 · 异常 21</div></div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <div style="font-weight:700;font-size:18px;margin-bottom:12px">功能亮点</div>
+          <div class="features">
+            <div class="feature"><h5>文档模型</h5><p>灵活的数据模型，免去复杂联表，快速迭代。</p></div>
+            <div class="feature"><h5>实时搜索</h5><p>基于同一数据源构建富文本检索体验。</p></div>
+            <div class="feature"><h5>向量检索</h5><p>内置向量搜索，支持 AI 场景与语义检索。</p></div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="sidebar">
+        <div class="panel-forest">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:700">未解决告警</div>
+            <div class="badge">紧急</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between"><div>OBProxy 无法连接</div><div class="sev">严重</div></div>
+            <div style="display:flex;justify-content:space-between"><div>节点响应超时</div><div style="color:var(--green)">正常</div></div>
+            <div style="text-align:center;color:var(--white);margin-top:8px">查看全部告警</div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <div class="user" style="align-items:center"><div class="avatar"></div><div><div style="font-weight:700">User_ODM430</div><div style="color:var(--cool-gray);font-size:13px">admin@woqutech.com</div></div></div>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <div style="font-weight:700;margin-bottom:10px">快速操作</div>
+          <div style="display:flex;gap:10px;flex-direction:column">
+            <button class="btn">创建备份</button>
+            <button class="btn">扩容节点</button>
+            <button class="btn-primary">立即部署</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>© 2026 MongoDB 风格示例 — 生成自 mongodb preview</footer>
+  </div>
+</body>
+</html>

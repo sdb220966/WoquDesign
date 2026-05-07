@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>仪表盘 示例 (1920px)</title>
+  <style>
+    :root{
+      --text:#181d26; --cta:#1b61c9; --border:#e0e2e6; --surface:#ffffff;
+      --soft-shadow: rgba(15,48,106,0.05); --blue-shadow: rgba(45,127,249,0.28);
+      --radius-btn:12px; --radius-card:16px; --max-w:1920px; --gap:24px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family: Haas, "Haas Groot Disp", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial;color:var(--text);background:var(--surface)}
+    .wrap{max-width:var(--max-w);margin:0 auto;padding:20px 32px}
+
+    /* Header */
+    header{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--cta),#254fad);box-shadow:0 6px 18px var(--soft-shadow)}
+    .search{flex:1;margin:0 24px}
+    .search input{width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:#fbfdff}
+    .header-right{display:flex;gap:12px;align-items:center}
+
+    /* Layout */
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:24px}
+
+    /* Main column */
+    .main{display:flex;flex-direction:column;gap:20px}
+    .panel{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 10px 30px var(--soft-shadow)}
+
+    .recent{display:flex;flex-direction:column;gap:12px}
+    .recent .row{display:flex;gap:12px}
+    .tile{flex:1;border:1px solid #eef3fb;border-radius:12px;padding:12px;background:linear-gradient(180deg,#fff,#fbfdff)}
+
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .stat{padding:18px;border-radius:12px;border:1px solid var(--border);background:#fff}
+    .stat .num{font-size:20px;font-weight:700;color:var(--cta)}
+
+    .intro{display:flex;gap:18px;align-items:center}
+    .intro .tabs{display:flex;gap:12px;margin-bottom:12px}
+    .intro .art{width:240px;height:120px;border-radius:10px;background:linear-gradient(180deg,#f8fbff,#ffffff);border:1px solid #eef3fb}
+
+    /* Sidebar */
+    .sidebar{display:flex;flex-direction:column;gap:16px}
+    .usercard{display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;border:1px solid var(--border);background:#fff}
+    .avatar{width:56px;height:56px;border-radius:8px;background:#f3f8ff}
+    .counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .count{padding:12px;border-radius:8px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid #f1f6ff}
+
+    .alerts{display:flex;flex-direction:column;gap:8px}
+    .alert{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;border:1px solid #fdecea;background:#fff}
+    .alert .sev{color:#c53030;font-weight:700;border-radius:6px;padding:4px 8px;background:rgba(245, 222, 222, 0.7)}
+
+    footer{margin-top:24px;padding:14px 0;color:rgba(4,14,32,0.6);font-size:13px}
+
+    @media (max-width:1200px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="logo"></div>
+        <div style="font-weight:700;font-size:18px">天趣数据库云平台</div>
+      </div>
+      <div class="search"><input placeholder="请输入应用名称，例如：PolarDB / 关键字" /></div>
+      <div class="header-right">
+        <button style="padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:#fff">监控大屏</button>
+        <button style="padding:8px 12px;border-radius:12px;background:var(--cta);color:#fff;box-shadow:0 1px 3px var(--blue-shadow)">告警</button>
+        <div style="font-size:13px;color:rgba(4,14,32,0.6)">admin</div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="main">
+        <div class="panel recent">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div style="font-weight:700">最近访问</div>
+            <div style="color:rgba(4,14,32,0.6)">全部产品</div>
+          </div>
+          <div class="row">
+            <div class="tile">QData for PolarDB<br/><span class="muted">PolarDB - 环境A</span></div>
+            <div class="tile">OceanBase Database Machine</div>
+            <div class="tile">QData for Kingbase</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:700">资源状态统计</div>
+            <div style="color:rgba(4,14,32,0.6)">查看更多</div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat"><div style="font-size:14px;color:rgba(4,14,32,0.7)">PolarDB - 环境A</div><div class="num">2212</div><div style="margin-top:6px;color:green">正常 2212 · 异常 4</div></div>
+            <div class="stat"><div style="font-size:14px;color:rgba(4,14,32,0.7)">ODM - 上海数据库</div><div class="num">2781</div><div style="margin-top:6px;color:green">正常 2781 · 异常 291</div></div>
+            <div class="stat"><div style="font-size:14px;color:rgba(4,14,32,0.7)">Kingbase - 广州数据</div><div class="num">320</div><div style="margin-top:6px;color:green">正常 320 · 异常 21</div></div>
+          </div>
+        </div>
+
+        <div class="panel intro">
+          <div style="flex:1">
+            <div class="tabs"><span style="padding:8px 12px;border-radius:12px;background:#f8fbff;border:1px solid #eef6ff">QData一体机</span><span style="padding:8px 12px">QFusion RDS</span><span style="padding:8px 12px">QPlus CDP</span></div>
+            <h3 style="margin:8px 0">为企业核心数据库打造的高性能专属平台</h3>
+            <p style="color:rgba(4,14,32,0.7)">多元数据库兼容，支持集中式、云原生、分布式存储模式，内置弹性伸缩与监控。</p>
+          </div>
+          <div class="art"></div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="usercard">
+          <div class="avatar"></div>
+          <div>
+            <div style="font-weight:700">User_ODM430</div>
+            <div style="font-size:13px;color:rgba(4,14,32,0.6)">邮箱：admin@woqutech.com</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="font-weight:700;margin-bottom:8px">未解决告警数</div>
+          <div class="counts">
+            <div class="count">PolarDB - 环境A<br/><strong style="color:var(--cta);">3942</strong></div>
+            <div class="count">ODM - 上海数据库<br/><strong style="color:var(--cta);">2019</strong></div>
+          </div>
+        </div>
+
+        <div class="panel alerts">
+          <div style="font-weight:700">最新10条告警信息</div>
+          <div class="alert"><div>OBProxy 无法连接</div><div class="sev">严重</div></div>
+          <div class="alert"><div>OB集群Observer节点状态异常</div><div class="sev">严重</div></div>
+          <div style="text-align:center;color:var(--cta);padding-top:8px">查看更多</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>© 2026 天趣数据库云平台</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Woqu Design - 数据监控仪表盘</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    /* ========== Design Tokens ========== */
+    :root {
+      /* Neutrals - 10 step */
+      --color-neutral-1: #f5f8fc;
+      --color-neutral-2: #f0f3f7;
+      --color-neutral-3: #e3e7ed;
+      --color-neutral-4: #c7cdd8;
+      --color-neutral-5: #a7b0c0;
+      --color-neutral-6: #8590a4;
+      --color-neutral-7: #6b778e;
+      --color-neutral-8: #4e5b74;
+      --color-neutral-9: #27334b;
+      --color-neutral-10: #131d30;
+
+      /* Primary Blue - 6 step */
+      --color-primary-1: #e5f0ff;
+      --color-primary-2: #b8d4ff;
+      --color-primary-3: #7aadff;
+      --color-primary-4: #3b82ff;
+      --color-primary-5: #005aff;
+      --color-primary-6: #003fcc;
+
+      /* Functional colors */
+      --color-success: #0ac185;
+      --color-success-bg: #e6faf2;
+      --color-success-border: #b8f0da;
+      --color-warning: #ffa21a;
+      --color-warning-bg: #fff4e5;
+      --color-warning-border: #ffe4b8;
+      --color-medium-risk: #ff7937;
+      --color-medium-risk-bg: #fff0e8;
+      --color-error: #f53f3f;
+      --color-error-bg: #fee8e8;
+      --color-error-border: #fcc2c2;
+      --color-critical: #b8004e;
+      --color-critical-bg: #f8e6ef;
+
+      /* Data Viz */
+      --viz-blue: #005aff;
+      --viz-green: #0ac185;
+      --viz-orange: #ffa21a;
+      --viz-red: #f53f3f;
+      --viz-purple: #722ed1;
+      --viz-cyan: #13c2c2;
+
+      /* Typography */
+      --font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "PingFang SC", "Microsoft YaHei", "Noto Sans", "Helvetica Neue", Arial,
+        sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+      /* Spacing (8px base) */
+      --size-xxs: 4px;
+      --size-xs: 8px;
+      --size-sm: 12px;
+      --size-md: 16px;
+      --size-lg: 20px;
+      --size-xl: 24px;
+      --size-xxl: 28px;
+
+      /* Radius */
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      /* Shadows */
+      --shadow-1-down: 0px 1px 2px -2px rgba(19, 29, 48, 0.06),
+                       0px 2px 4px 0px rgba(19, 29, 48, 0.04),
+                       0px 4px 8px 3px rgba(19, 29, 48, 0.02);
+      --shadow-2-down: 0 3px 6px -4px rgba(19,29,48,0.12), 0 6px 16px 0 rgba(19,29,48,0.09), 0 9px 28px 8px rgba(19,29,48,0.06);
+
+      /* Layout */
+      --header-height: 48px;
+      --sidebar-width: 208px;
+      --sidebar-collapsed-width: 52px;
+    }
+
+    /* ========== Reset & Base ========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      background: var(--color-neutral-1);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    ul, ol { list-style: none; }
+    button { border: none; background: none; cursor: pointer; font-family: inherit; }
+
+    /* ========== Header ========== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-height);
+      background: var(--color-neutral-1);
+      border-bottom: 1px solid var(--color-neutral-3);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--size-xl);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: var(--size-xs);
+    }
+
+    .logo-icon {
+      width: 26px; height: 26px;
+      background: var(--color-primary-5);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 600; font-size: 12px;
+    }
+
+    .logo-text {
+      font-size: 16px; font-weight: 500;
+      color: var(--color-neutral-10);
+    }
+
+    .header-nav {
+      display: flex; align-items: center; gap: 0;
+    }
+
+    .header-nav-item {
+      display: flex; align-items: center; justify-content: center;
+      height: var(--header-height);
+      padding: 0 24px;
+      font-size: 14px; font-weight: 400;
+      color: var(--color-neutral-8);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+    }
+
+    .header-nav-item:hover { color: var(--color-primary-5); }
+
+    .header-nav-item.active {
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+
+    .header-nav-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 24px; right: 24px;
+      height: 2px;
+      background: var(--color-primary-5);
+      border-radius: 1px 1px 0 0;
+    }
+
+    .header-right {
+      display: flex; align-items: center; gap: var(--size-md);
+    }
+
+    .header-icon-btn {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      color: var(--color-neutral-7);
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .header-icon-btn:hover {
+      background: var(--color-neutral-2);
+      color: var(--color-neutral-10);
+    }
+
+    .header-icon-btn svg { width: 14px; height: 14px; }
+
+    .header-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--color-primary-1);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-primary-5);
+      font-size: 12px; font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ========== Sidebar ========== */
+    .sidebar {
+      position: fixed;
+      top: var(--header-height);
+      left: 0; bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--color-neutral-1);
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 900;
+      transition: width 0.2s ease;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--color-neutral-4); border-radius: 2px; }
+
+    .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+    .sidebar.collapsed .menu-text,
+    .sidebar.collapsed .menu-arrow,
+    .sidebar.collapsed .submenu,
+    .sidebar.collapsed .menu-divider { display: none; }
+    .sidebar.collapsed .menu-item { justify-content: center; padding: 0; }
+    .sidebar.collapsed .menu-item svg { margin-right: 0; }
+
+    /* Group divider */
+    .menu-divider {
+      height: 1px;
+      background: #e7e9ed;
+      margin: var(--size-xs) var(--size-md);
+    }
+
+    .menu-item {
+      display: flex; align-items: center;
+      height: 40px;
+      line-height: 40px;
+      margin: 16px 0 0 16px;
+      padding: 0 16px 0 16px;
+      color: #131d30;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      border-radius: 8px;
+      border: 0.5px solid transparent;
+      background-clip: padding-box;
+      background-origin: padding-box;
+    }
+
+    .menu-item:hover {
+      font-weight: 600;
+    }
+
+    .menu-item.active {
+      color: #006AFF;
+      font-weight: 600;
+      background: linear-gradient(to right, #E5EEFF, #F4F8FF), linear-gradient(90deg, #B3CCFF, #F3F6FC);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border-radius: 8px 0 0 8px;
+      border: 0.5px solid transparent;
+    }
+
+    .menu-item svg.menu-icon {
+      width: 18px; height: 18px;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Two-tone filled icon colors — per Foundations.md §3.4 */
+    .menu-icon .icon-primary { fill: #6b77be; }
+    .menu-icon .icon-secondary { fill: #a7b0c0; }
+
+    .menu-item.active .menu-icon .icon-primary { fill: #003FCC; }
+
+    .menu-item.active .menu-icon .icon-secondary { fill: #7aadff; }
+
+    .menu-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .menu-arrow {
+      margin-left: auto;
+      width: 12px; height: 12px;
+      transition: transform 0.2s;
+      color: var(--color-neutral-7);
+    }
+
+    .menu-item.expanded .menu-arrow { transform: rotate(90deg); }
+
+    .submenu { overflow: hidden; }
+    .submenu .menu-item {
+      padding-left: 44px;
+      height: 40px;
+      line-height: 36px;
+      font-size: 14px;
+      margin: 4px 0 0 16px;
+    }
+
+    /* ========== Main Content ========== */
+    .main {
+      margin-left: var(--sidebar-width);
+      margin-top: var(--header-height);
+      padding: var(--size-xl);
+      min-height: calc(100vh - var(--header-height));
+      transition: margin-left 0.2s ease;
+    }
+
+    .main.sidebar-collapsed { margin-left: var(--sidebar-collapsed-width); }
+
+    /* PageHeader */
+    .page-header {
+      margin-bottom: var(--size-md);
+    }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: var(--size-xs);
+      font-size: 14px; color: var(--color-neutral-8);
+      margin-bottom: var(--size-xs);
+    }
+
+    .breadcrumb a:hover { color: var(--color-primary-5); }
+    .breadcrumb-sep { color: var(--color-neutral-4); }
+    .breadcrumb-current { color: var(--color-neutral-10); font-weight: 500; }
+
+    .page-title-row {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .page-title {
+      font-size: 24px; line-height: 36px;
+      font-weight: 500; color: var(--color-neutral-10);
+    }
+
+    .page-title-actions {
+      display: flex; align-items: center; gap: var(--size-xs);
+    }
+
+    /* ========== Buttons ========== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 32px; padding: 0 var(--size-md);
+      font-size: 14px; font-weight: 400;
+      border-radius: var(--radius-md);
+      transition: all 0.15s;
+      gap: var(--size-xxs);
+      font-family: var(--font-family);
+    }
+
+    .btn-primary {
+      background: var(--color-primary-5);
+      color: #fff;
+      border: 1px solid var(--color-primary-5);
+    }
+
+    .btn-primary:hover { background: var(--color-primary-3); border-color: var(--color-primary-3); }
+    .btn-primary:active { background: var(--color-primary-4); border-color: var(--color-primary-4); }
+
+    .btn-default {
+      background: #fff;
+      color: var(--color-neutral-10);
+      border: 1px solid var(--color-neutral-4);
+    }
+
+    .btn-default:hover { color: var(--color-primary-5); border-color: var(--color-primary-5); }
+
+    .btn svg { width: 14px; height: 14px; }
+
+    /* ========== Cards ========== */
+    .card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-1-down);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--size-md) var(--size-xl);
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
+
+    .card-title {
+      font-size: 16px; line-height: 24px;
+      font-weight: 500; color: var(--color-neutral-10);
+    }
+
+    .card-body { padding: var(--size-xl); }
+
+    /* ========== KPI Metric Cards ========== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--size-md);
+      margin-bottom: var(--size-md);
+    }
+
+    .kpi-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-1-down);
+      padding: var(--size-xl);
+      display: flex; align-items: flex-start; justify-content: space-between;
+    }
+
+    .kpi-info { flex: 1; }
+
+    .kpi-label {
+      font-size: 14px; line-height: 22px;
+      color: var(--color-neutral-6);
+      margin-bottom: var(--size-xs);
+    }
+
+    .kpi-value {
+      font-size: 28px; line-height: 40px;
+      font-weight: 600; color: var(--color-neutral-10);
+    }
+
+    .kpi-trend {
+      display: flex; align-items: center; gap: var(--size-xxs);
+      font-size: 12px; line-height: 18px;
+      margin-top: var(--size-xxs);
+    }
+
+    .kpi-trend.up { color: var(--color-success); }
+    .kpi-trend.down { color: var(--color-error); }
+
+    .kpi-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon svg { width: 24px; height: 24px; }
+
+    .kpi-icon.blue { background: var(--color-primary-1); color: var(--color-primary-5); }
+    .kpi-icon.green { background: var(--color-success-bg); color: var(--color-success); }
+    .kpi-icon.orange { background: var(--color-warning-bg); color: var(--color-warning); }
+    .kpi-icon.red { background: var(--color-error-bg); color: var(--color-error); }
+
+    /* ========== Chart Area ========== */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 16fr 8fr;
+      gap: var(--size-md);
+      margin-bottom: var(--size-md);
+    }
+
+    .chart-container { position: relative; width: 100%; height: 300px; }
+    .chart-container canvas { width: 100% !important; height: 100% !important; }
+
+    /* ========== Status Table ========== */
+    .table-wrap {
+      display: grid;
+      grid-template-columns: 14fr 10fr;
+      gap: var(--size-md);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: var(--size-sm) var(--size-md);
+      font-size: 12px; line-height: 18px;
+      font-weight: 500;
+      color: var(--color-neutral-6);
+      background: var(--color-neutral-1);
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
+
+    .data-table td {
+      padding: var(--size-sm) var(--size-md);
+      font-size: 14px; line-height: 22px;
+      color: var(--color-neutral-10);
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
+
+    .data-table tr:hover td { background: var(--color-neutral-1); }
+
+    .status-tag {
+      display: inline-flex; align-items: center;
+      height: 22px; padding: 0 var(--size-xs);
+      border-radius: var(--radius-sm);
+      font-size: 12px; line-height: 18px; font-weight: 500;
+      gap: var(--size-xxs);
+    }
+
+    .status-tag.success { background: var(--color-success-bg); color: var(--color-success); }
+    .status-tag.warning { background: var(--color-warning-bg); color: var(--color-warning); }
+    .status-tag.error { background: var(--color-error-bg); color: var(--color-error); }
+    .status-tag.critical { background: var(--color-critical-bg); color: var(--color-critical); }
+
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      display: inline-block;
+    }
+
+    .status-dot.success { background: var(--color-success); }
+    .status-dot.warning { background: var(--color-warning); }
+    .status-dot.error { background: var(--color-error); }
+    .status-dot.critical { background: var(--color-critical); }
+
+    /* ========== Alert List ========== */
+    .alert-item {
+      display: flex; align-items: flex-start; gap: var(--size-sm);
+      padding: var(--size-md) 0;
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
+
+    .alert-item:last-child { border-bottom: none; }
+
+    .alert-icon {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+
+    .alert-icon svg { width: 12px; height: 12px; }
+
+    .alert-icon.critical { background: var(--color-critical-bg); color: var(--color-critical); }
+    .alert-icon.error { background: var(--color-error-bg); color: var(--color-error); }
+    .alert-icon.warning { background: var(--color-warning-bg); color: var(--color-warning); }
+
+    .alert-content { flex: 1; }
+
+    .alert-title {
+      font-size: 14px; font-weight: 500; line-height: 22px;
+      color: var(--color-neutral-10);
+      margin-bottom: 2px;
+    }
+
+    .alert-desc {
+      font-size: 12px; line-height: 18px;
+      color: var(--color-neutral-6);
+    }
+
+    .alert-time {
+      font-size: 12px; line-height: 18px;
+      color: var(--color-neutral-6);
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ========== Progress Bar ========== */
+    .progress-row {
+      display: flex; align-items: center; gap: var(--size-sm);
+      margin-bottom: var(--size-sm);
+    }
+
+    .progress-label {
+      width: 80px; font-size: 14px; color: var(--color-neutral-8);
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      flex: 1; height: 8px;
+      background: var(--color-neutral-2);
+      border-radius: 4px; overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%; border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .progress-value {
+      width: 48px; font-size: 14px; font-weight: 600;
+      color: var(--color-neutral-10); text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 1199px) {
+      .sidebar { width: var(--sidebar-collapsed-width); }
+      .sidebar .menu-text,
+      .sidebar .menu-arrow,
+      .sidebar .submenu,
+      .sidebar .menu-divider { display: none; }
+      .sidebar .menu-item { justify-content: center; padding: 0; margin: 8px auto; }
+      .sidebar .menu-item svg { margin-right: 0; }
+      .main { margin-left: var(--sidebar-collapsed-width); }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .chart-grid { grid-template-columns: 1fr; }
+      .table-wrap { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 767px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .header-nav { display: none; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ========== Utility ========== */
+    .tab-group {
+      display: flex; gap: 0; border-bottom: 1px solid var(--color-neutral-3);
+    }
+
+    .tab-item {
+      padding: var(--size-sm) var(--size-md);
+      font-size: 14px; color: var(--color-neutral-8);
+      cursor: pointer; position: relative;
+      transition: color 0.15s;
+    }
+
+    .tab-item:hover { color: var(--color-primary-5); }
+
+    .tab-item.active {
+      color: var(--color-primary-5); font-weight: 500;
+    }
+
+    .tab-item.active::after {
+      content: '';
+      position: absolute; bottom: -1px; left: 0; right: 0;
+      height: 2px; background: var(--color-primary-5);
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      background: var(--color-success);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .refresh-spin { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- ==================== Header ==================== -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-area">
+      <div class="logo-icon">W</div>
+      <span class="logo-text">Woqu Monitor</span>
+    </div>
+    <nav class="header-nav">
+      <a class="header-nav-item active">监控中心</a>
+      <a class="header-nav-item">资源管理</a>
+      <a class="header-nav-item">告警中心</a>
+      <a class="header-nav-item">日志分析</a>
+      <a class="header-nav-item">系统设置</a>
+    </nav>
+  </div>
+  <div class="header-right">
+    <!-- Search -->
+    <div class="header-icon-btn" title="搜索">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <!-- Notifications -->
+    <div class="header-icon-btn" title="通知" style="position:relative;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-error);border-radius:50%;border:1.5px solid var(--color-neutral-1);"></span>
+    </div>
+    <!-- Settings -->
+    <div class="header-icon-btn" title="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+    <div class="header-avatar">A</div>
+  </div>
+</header>
+
+<!-- ==================== Sidebar ==================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="menu-item active" data-page="overview">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M464 144H160c-8.8 0-16 7.2-16 16v288c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16z"/><path class="icon-secondary" d="M864 144H560c-8.8 0-16 7.2-16 16v288c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16z"/><path class="icon-secondary" d="M464 560H160c-8.8 0-16 7.2-16 16v288c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V576c0-8.8-7.2-16-16-16z"/><path class="icon-secondary" d="M864 560H560c-8.8 0-16 7.2-16 16v288c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V576c0-8.8-7.2-16-16-16z"/><path class="icon-primary" d="M464 128H160c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h304c17.7 0 32-14.3 32-32V160c0-17.7-14.3-32-32-32zm-16 304H176V176h272v256zM864 128H560c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h304c17.7 0 32-14.3 32-32V160c0-17.7-14.3-32-32-32zm-16 304H576V176h272v256zM464 544H160c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h304c17.7 0 32-14.3 32-32V576c0-17.7-14.3-32-32-32zm-16 304H176V592h272v256zM864 544H560c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h304c17.7 0 32-14.3 32-32V576c0-17.7-14.3-32-32-32zm-16 304H576V592h272v256z"/></svg>
+    <span class="menu-text">总览</span>
+  </div>
+  <div class="menu-item" data-page="cluster">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M168 168h688v248H168z"/><path class="icon-secondary" d="M168 608h688v248H168z"/><path class="icon-primary" d="M880 112H144c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 280H184V184h656v208zM880 552H144c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V584c0-17.7-14.3-32-32-32zm-40 280H184V624h656v208z"/><circle class="icon-primary" cx="248" cy="272" r="24"/><circle class="icon-primary" cx="248" cy="712" r="24"/></svg>
+    <span class="menu-text">集群监控</span>
+  </div>
+  <div class="menu-item" data-page="tenant">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M832 384c0-106-144-192-320-192S192 278 192 384v256c0 106 144 192 320 192s320-86 320-192V384z"/><ellipse class="icon-primary" cx="512" cy="192" rx="320" ry="192"/><path class="icon-primary" d="M512 64C323.6 64 160 145.6 160 256v512c0 110.4 163.6 192 352 192s352-81.6 352-192V256c0-110.4-163.6-192-352-192zm0 128c141.4 0 256 54.6 256 112s-114.6 112-256 112-256-54.6-256-112 114.6-112 256-112zm288 576c0 57.4-114.6 112-256 112s-256-54.6-256-112V420c54.4 40 142.4 68 242.4 76 8 1.2 15.2 1.6 22.4 1.6s14.4-.4 22.4-1.6c100-8 188-36 242.4-76v348z"/></svg>
+    <span class="menu-text">租户监控</span>
+  </div>
+  <div class="menu-item expanded" data-page="performance">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M184 184h656v656H184z"/><path class="icon-primary" d="M880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 728H184V184h656v656z"/><path class="icon-primary" d="M296 656l128-160 96 112 144-176 64 80v80l-64-80-144 176-96-112-128 160z"/><path class="icon-primary" d="M649.6 323.2L512 496l-80-92.8L280 608h56l96-128 80 92.8L649.6 368 744 512V409.6z"/></svg>
+    <span class="menu-text">性能分析</span>
+    <svg class="menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="submenu">
+    <div class="menu-item"><span class="menu-text">SQL 分析</span></div>
+    <div class="menu-item"><span class="menu-text">慢查询</span></div>
+    <div class="menu-item"><span class="menu-text">事务监控</span></div>
+  </div>
+
+  <div class="menu-divider"></div>
+  <div class="menu-item" data-page="alerts">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M512 96L76 864h872L512 96z"/><path class="icon-primary" d="M512 32L40 896h944L512 32zm0 112l352 688H160L512 144z"/><path class="icon-primary" d="M464 400v208h96V400h-96zM464 672v80h96v-80h-96z"/></svg>
+    <span class="menu-text">告警管理</span>
+  </div>
+  <div class="menu-item" data-page="logs">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M256 96h320l192 192v544H256z"/><path class="icon-primary" d="M640 32H256c-35.3 0-64 28.7-64 64v832c0 35.3 28.7 64 64 64h512c35.3 0 64-28.7 64-64V224L640 32zm160 896H256V96h320v192h224v640zM592 192V96l160 160H592V192z"/><path class="icon-primary" d="M352 480h320v64H352zM352 640h320v64H352z"/></svg>
+    <span class="menu-text">日志管理</span>
+  </div>
+  <div class="menu-item" data-page="topology">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><circle class="icon-secondary" cx="512" cy="512" r="72"/><circle class="icon-secondary" cx="200" cy="224" r="56"/><circle class="icon-secondary" cx="824" cy="224" r="56"/><circle class="icon-secondary" cx="200" cy="800" r="56"/><circle class="icon-secondary" cx="824" cy="800" r="56"/><path class="icon-primary" d="M512 384c-70.7 0-128 57.3-128 128s57.3 128 128 128 128-57.3 128-128-57.3-128-128-128zm0 176c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48z"/><path class="icon-primary" d="M200 112c-61.9 0-112 50.1-112 112s50.1 112 112 112 112-50.1 112-112-50.1-112-112-112zm0 144c-17.6 0-32-14.4-32-32s14.4-32 32-32 32 14.4 32 32-14.4 32-32 32zM824 112c-61.9 0-112 50.1-112 112s50.1 112 112 112 112-50.1 112-112-50.1-112-112-112zm0 144c-17.6 0-32-14.4-32-32s14.4-32 32-32 32 14.4 32 32-14.4 32-32 32zM200 688c-61.9 0-112 50.1-112 112s50.1 112 112 112 112-50.1 112-112-50.1-112-112-112zm0 144c-17.6 0-32-14.4-32-32s14.4-32 32-32 32 14.4 32 32-14.4 32-32 32zM824 688c-61.9 0-112 50.1-112 112s50.1 112 112 112 112-50.1 112-112-50.1-112-112-112zm0 144c-17.6 0-32-14.4-32-32s14.4-32 32-32 32 14.4 32 32-14.4 32-32 32z"/><path class="icon-primary" d="M268 310l184 138-30 40L238 350zM570 448l184-138 30 40-184 138zM268 714l154-116 30 40-154 116zM572 638l30-40 154 116-30 40z"/></svg>
+    <span class="menu-text">拓扑图</span>
+  </div>
+</aside>
+
+<!-- ==================== Main Content ==================== -->
+<main class="main" id="mainContent">
+  <!-- PageHeader -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a href="#">监控中心</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">数据监控总览</span>
+    </div>
+    <div class="page-title-row">
+      <div style="display:flex;align-items:center;gap:var(--size-sm);">
+        <h1 class="page-title">数据监控总览</h1>
+        <span class="live-dot" title="实时更新中"></span>
+      </div>
+      <div class="page-title-actions">
+        <button class="btn btn-default" id="btnRefresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          刷新
+        </button>
+        <button class="btn btn-default">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          自定义
+        </button>
+        <button class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出报告
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <div class="kpi-label">集群总数</div>
+        <div class="kpi-value" id="kpiClusters">12</div>
+        <div class="kpi-trend up">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+          +2 较上月
+        </div>
+      </div>
+      <div class="kpi-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><circle cx="6" cy="6" r="1"/><circle cx="6" cy="18" r="1"/></svg>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <div class="kpi-label">QPS (查询/秒)</div>
+        <div class="kpi-value" id="kpiQPS">8,642</div>
+        <div class="kpi-trend up">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+          +12.5%
+        </div>
+      </div>
+      <div class="kpi-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <div class="kpi-label">平均响应时间</div>
+        <div class="kpi-value" id="kpiLatency">23<span style="font-size:16px;font-weight:400;color:var(--color-neutral-6);"> ms</span></div>
+        <div class="kpi-trend down">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg>
+          -8.3%
+        </div>
+      </div>
+      <div class="kpi-icon orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-info">
+        <div class="kpi-label">活跃告警</div>
+        <div class="kpi-value" id="kpiAlerts" style="color:var(--color-error);">7</div>
+        <div class="kpi-trend down">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg>
+          -3 较昨日
+        </div>
+      </div>
+      <div class="kpi-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="chart-grid">
+    <!-- Trend Chart -->
+    <div class="card">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:var(--size-md);">
+          <span class="card-title">请求趋势</span>
+          <div class="tab-group" style="border-bottom:none;">
+            <span class="tab-item active" data-range="1h">1小时</span>
+            <span class="tab-item" data-range="6h">6小时</span>
+            <span class="tab-item" data-range="24h">24小时</span>
+            <span class="tab-item" data-range="7d">7天</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:var(--size-lg);font-size:12px;color:var(--color-neutral-6);">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:3px;background:var(--color-primary-5);border-radius:1px;"></span>QPS</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:3px;background:var(--color-success);border-radius:1px;"></span>响应时间</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-container"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Resource Usage -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">资源使用率</span>
+        <span style="font-size:12px;color:var(--color-neutral-6);">实时</span>
+      </div>
+      <div class="card-body">
+        <div class="progress-row">
+          <span class="progress-label">CPU</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="cpuBar" style="width:67%;background:var(--color-primary-5);"></div>
+          </div>
+          <span class="progress-value" id="cpuVal">67%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">内存</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="memBar" style="width:78%;background:var(--color-warning);"></div>
+          </div>
+          <span class="progress-value" id="memVal">78%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">磁盘 IO</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="diskBar" style="width:45%;background:var(--color-success);"></div>
+          </div>
+          <span class="progress-value" id="diskVal">45%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">网络</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="netBar" style="width:32%;background:var(--color-success);"></div>
+          </div>
+          <span class="progress-value" id="netVal">32%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">连接数</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="connBar" style="width:89%;background:var(--color-error);"></div>
+          </div>
+          <span class="progress-value" id="connVal">89%</span>
+        </div>
+        <div style="margin-top:var(--size-lg);">
+          <div class="chart-container" style="height:180px;"><canvas id="doughnutChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table + Alerts -->
+  <div class="table-wrap">
+    <!-- Cluster Status Table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">集群状态</span>
+        <button class="btn btn-default" style="height:28px;font-size:12px;padding:0 12px;">
+          查看全部
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>集群名称</th>
+              <th>区域</th>
+              <th>节点数</th>
+              <th>QPS</th>
+              <th>响应时间</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:500;">prod-cluster-01</td>
+              <td>华东-上海</td>
+              <td>6</td>
+              <td>2,456</td>
+              <td>18 ms</td>
+              <td><span class="status-tag success"><span class="status-dot success"></span>正常</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500;">prod-cluster-02</td>
+              <td>华北-北京</td>
+              <td>8</td>
+              <td>3,128</td>
+              <td>22 ms</td>
+              <td><span class="status-tag success"><span class="status-dot success"></span>正常</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500;">staging-cluster</td>
+              <td>华东-上海</td>
+              <td>3</td>
+              <td>856</td>
+              <td>35 ms</td>
+              <td><span class="status-tag warning"><span class="status-dot warning"></span>警告</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500;">prod-cluster-03</td>
+              <td>华南-广州</td>
+              <td>12</td>
+              <td>5,234</td>
+              <td>15 ms</td>
+              <td><span class="status-tag success"><span class="status-dot success"></span>正常</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500;">test-cluster-01</td>
+              <td>华东-上海</td>
+              <td>2</td>
+              <td>142</td>
+              <td>89 ms</td>
+              <td><span class="status-tag error"><span class="status-dot error"></span>异常</span></td>
+            </tr>
+            <tr>
+              <td style="font-weight:500;">prod-cluster-04</td>
+              <td>西南-成都</td>
+              <td>4</td>
+              <td>1,890</td>
+              <td>19 ms</td>
+              <td><span class="status-tag critical"><span class="status-dot critical"></span>严重</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Alert List -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">最新告警</span>
+        <span style="display:flex;align-items:center;gap:var(--size-xxs);font-size:12px;color:var(--color-error);">
+          <span style="width:6px;height:6px;background:var(--color-error);border-radius:50%;"></span>
+          7 条活跃
+        </span>
+      </div>
+      <div class="card-body" style="padding:var(--size-md) var(--size-xl);">
+        <div class="alert-item">
+          <div class="alert-icon critical">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="alert-content">
+            <div class="alert-title" style="color:var(--color-critical);">prod-cluster-04 节点宕机</div>
+            <div class="alert-desc">节点 node-4 无法连接，集群可用性降至 75%</div>
+          </div>
+          <div class="alert-time">2 分钟前</div>
+        </div>
+
+        <div class="alert-item">
+          <div class="alert-icon error">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </div>
+          <div class="alert-content">
+            <div class="alert-title" style="color:var(--color-error);">test-cluster-01 响应超时</div>
+            <div class="alert-desc">平均响应时间超过 80ms 阈值，当前 89ms</div>
+          </div>
+          <div class="alert-time">15 分钟前</div>
+        </div>
+
+        <div class="alert-item">
+          <div class="alert-icon warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+          </div>
+          <div class="alert-content">
+            <div class="alert-title" style="color:var(--color-warning);">staging-cluster 内存使用率 78%</div>
+            <div class="alert-desc">内存使用接近 80% 告警阈值</div>
+          </div>
+          <div class="alert-time">1 小时前</div>
+        </div>
+
+        <div class="alert-item">
+          <div class="alert-icon warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+          </div>
+          <div class="alert-content">
+            <div class="alert-title" style="color:var(--color-warning);">磁盘空间预警</div>
+            <div class="alert-desc">prod-cluster-02 数据盘使用率 85%</div>
+          </div>
+          <div class="alert-time">3 小时前</div>
+        </div>
+
+        <div class="alert-item">
+          <div class="alert-icon warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+          </div>
+          <div class="alert-content">
+            <div class="alert-title" style="color:var(--color-warning);">连接数接近上限</div>
+            <div class="alert-desc">prod-cluster-03 活跃连接数达 89%</div>
+          </div>
+          <div class="alert-time">5 小时前</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== JavaScript ==================== -->
+<script>
+(function () {
+  // ---- Sidebar Menu Interaction ----
+  document.querySelectorAll('.menu-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      const parent = this.parentElement;
+      // Handle submenu toggle
+      if (this.classList.contains('expanded') || this.querySelector('.menu-arrow')) {
+        const submenu = this.nextElementSibling;
+        if (submenu && submenu.classList.contains('submenu')) {
+          this.classList.toggle('expanded');
+          submenu.style.display = submenu.style.display === 'none' ? 'block' : (this.classList.contains('expanded') ? 'block' : 'none');
+          return;
+        }
+      }
+      // Set active
+      document.querySelectorAll('.sidebar .menu-item.active').forEach(function (a) { a.classList.remove('active'); });
+      this.classList.add('active');
+    });
+  });
+
+  // ---- Header Nav ----
+  document.querySelectorAll('.header-nav-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      document.querySelectorAll('.header-nav-item.active').forEach(function (a) { a.classList.remove('active'); });
+      this.classList.add('active');
+    });
+  });
+
+  // ---- Tab Switch ----
+  document.querySelectorAll('.tab-item').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      this.parentElement.querySelectorAll('.tab-item.active').forEach(function (a) { a.classList.remove('active'); });
+      this.classList.add('active');
+    });
+  });
+
+  // ---- Refresh Button ----
+  document.getElementById('btnRefresh').addEventListener('click', function () {
+    var icon = this.querySelector('svg');
+    icon.classList.add('refresh-spin');
+    setTimeout(function () { icon.classList.remove('refresh-spin'); }, 1000);
+    updateKPIs();
+  });
+
+  // ---- Chart.js: Trend Chart ----
+  var trendCtx = document.getElementById('trendChart').getContext('2d');
+  var labels = [];
+  var now = new Date();
+  for (var i = 29; i >= 0; i--) {
+    var t = new Date(now.getTime() - i * 2 * 60000);
+    labels.push(t.getHours().toString().padStart(2, '0') + ':' + t.getMinutes().toString().padStart(2, '0'));
+  }
+
+  function randBetween(a, b) { return Math.round(a + Math.random() * (b - a)); }
+
+  var qpsData = labels.map(function () { return randBetween(7000, 9500); });
+  var latencyData = labels.map(function () { return randBetween(18, 32); });
+
+  var trendChart = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'QPS',
+          data: qpsData,
+          borderColor: '#005aff',
+          backgroundColor: 'rgba(0, 90, 255, 0.08)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          yAxisID: 'y'
+        },
+        {
+          label: '响应时间 (ms)',
+          data: latencyData,
+          borderColor: '#0ac185',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [4, 4],
+          tension: 0.4,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#131d30',
+          titleFont: { size: 12 },
+          bodyFont: { size: 12 },
+          padding: 10,
+          cornerRadius: 6
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#e3e7ed', drawBorder: false },
+          ticks: { color: '#8590a4', font: { size: 11 }, maxTicksLimit: 10 }
+        },
+        y: {
+          position: 'left',
+          grid: { color: '#e3e7ed', drawBorder: false },
+          ticks: { color: '#8590a4', font: { size: 11 } },
+          title: { display: true, text: 'QPS', color: '#8590a4', font: { size: 11 } }
+        },
+        y1: {
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          ticks: { color: '#8590a4', font: { size: 11 } },
+          title: { display: true, text: 'ms', color: '#8590a4', font: { size: 11 } }
+        }
+      }
+    }
+  });
+
+  // ---- Chart.js: Doughnut ----
+  var doughnutCtx = document.getElementById('doughnutChart').getContext('2d');
+  var doughnutChart = new Chart(doughnutCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['CPU', '内存', '磁盘', '网络', '空闲'],
+      datasets: [{
+        data: [67, 78, 45, 32, 28],
+        backgroundColor: ['#005aff', '#ffa21a', '#0ac185', '#13c2c2', '#e3e7ed'],
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#4e5b74', font: { size: 11 }, padding: 12, usePointStyle: true, pointStyleWidth: 8 }
+        },
+        tooltip: {
+          backgroundColor: '#131d30',
+          bodyFont: { size: 12 },
+          padding: 10,
+          cornerRadius: 6
+        }
+      }
+    }
+  });
+
+  // ---- Live Data Simulation ----
+  function updateKPIs() {
+    var qps = randBetween(7500, 9800);
+    var latency = randBetween(18, 35);
+    var clusters = randBetween(10, 15);
+    var alerts = randBetween(4, 12);
+    document.getElementById('kpiQPS').textContent = qps.toLocaleString();
+    document.getElementById('kpiLatency').innerHTML = latency + '<span style="font-size:16px;font-weight:400;color:var(--color-neutral-6);"> ms</span>';
+    document.getElementById('kpiClusters').textContent = clusters;
+    document.getElementById('kpiAlerts').textContent = alerts;
+  }
+
+  function updateProgressBars() {
+    var metrics = [
+      { bar: 'cpuBar', val: 'cpuVal', min: 55, max: 85 },
+      { bar: 'memBar', val: 'memVal', min: 65, max: 92 },
+      { bar: 'diskBar', val: 'diskVal', min: 30, max: 60 },
+      { bar: 'netBar', val: 'netVal', min: 20, max: 50 },
+      { bar: 'connBar', val: 'connVal', min: 75, max: 95 }
+    ];
+
+    metrics.forEach(function (m) {
+      var pct = randBetween(m.min, m.max);
+      var barEl = document.getElementById(m.bar);
+      var valEl = document.getElementById(m.val);
+      barEl.style.width = pct + '%';
+      valEl.textContent = pct + '%';
+
+      // Color coding
+      if (pct >= 90) barEl.style.background = 'var(--color-error)';
+      else if (pct >= 75) barEl.style.background = 'var(--color-warning)';
+      else if (pct >= 60) barEl.style.background = 'var(--color-primary-5)';
+      else barEl.style.background = 'var(--color-success)';
+    });
+  }
+
+  function updateTrendChart() {
+    var newQps = randBetween(7000, 9500);
+    var newLatency = randBetween(18, 32);
+    var nowT = new Date();
+    var label = nowT.getHours().toString().padStart(2, '0') + ':' + nowT.getMinutes().toString().padStart(2, '0');
+
+    trendChart.data.labels.push(label);
+    trendChart.data.labels.shift();
+    trendChart.data.datasets[0].data.push(newQps);
+    trendChart.data.datasets[0].data.shift();
+    trendChart.data.datasets[1].data.push(newLatency);
+    trendChart.data.datasets[1].data.shift();
+    trendChart.update('none');
+  }
+
+  // Simulate live updates every 5s
+  setInterval(function () {
+    updateKPIs();
+    updateProgressBars();
+    updateTrendChart();
+  }, 5000);
+
+})();
+</script>
+</body>
+</html>

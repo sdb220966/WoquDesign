@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Woqu Design - 集群列表</title>
+  <style>
+    /* ========== Design Tokens ========== */
+    :root {
+      /* Neutrals - 10 step */
+      --color-neutral-1: #f5f8fc;
+      --color-neutral-2: #f0f3f7;
+      --color-neutral-3: #e3e7ed;
+      --color-neutral-4: #c7cdd8;
+      --color-neutral-5: #a7b0c0;
+      --color-neutral-6: #8590a4;
+      --color-neutral-7: #6b77be;
+      --color-neutral-8: #4e5b74;
+      --color-neutral-9: #27334b;
+      --color-neutral-10: #131d30;
+
+      /* Primary Blue - 6 step */
+      --color-primary-1: #e5f0ff;
+      --color-primary-2: #b8d4ff;
+      --color-primary-3: #7aadff;
+      --color-primary-4: #3b82ff;
+      --color-primary-5: #005aff;
+      --color-primary-6: #003fcc;
+
+      /* Functional colors */
+      --color-success: #0ac185;
+      --color-success-bg: #e6faf2;
+      --color-success-border: #b8f0da;
+      --color-warning: #ffa21a;
+      --color-warning-bg: #fff4e5;
+      --color-warning-border: #ffe4b8;
+      --color-medium-risk: #ff7937;
+      --color-medium-risk-bg: #fff0e8;
+      --color-error: #f53f3f;
+      --color-error-bg: #fee8e8;
+      --color-error-border: #fcc2c2;
+      --color-critical: #b8004e;
+      --color-critical-bg: #f8e6ef;
+
+      /* Typography */
+      --font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "PingFang SC", "Microsoft YaHei", "Noto Sans", "Helvetica Neue", Arial,
+        sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+      /* Spacing (8px base) */
+      --size-xxs: 4px;
+      --size-xs: 8px;
+      --size-sm: 12px;
+      --size-md: 16px;
+      --size-lg: 20px;
+      --size-xl: 24px;
+      --size-xxl: 28px;
+
+      /* Radius */
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      /* Shadows */
+      --shadow-1-down: 0px 1px 2px -2px rgba(19, 29, 48, 0.06),
+                       0px 2px 4px 0px rgba(19, 29, 48, 0.04),
+                       0px 4px 8px 3px rgba(19, 29, 48, 0.02);
+      --shadow-2-down: 0px 3px 6px -4px rgba(19, 29, 48, 0.09),
+                       0px 5px 12px 0px rgba(19, 29, 48, 0.07),
+                       0px 7px 20px 3px rgba(19, 29, 48, 0.05);
+
+      /* Layout */
+      --header-height: 48px;
+      --sidebar-width: 208px;
+      --sidebar-collapsed-width: 52px;
+    }
+
+    /* ========== Reset & Base ========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      background: var(--color-neutral-1);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    ul, ol { list-style: none; }
+    button { border: none; background: none; cursor: pointer; font-family: inherit; }
+
+    /* ========== Header ========== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-height);
+      background: var(--color-neutral-1);
+      border-bottom: 1px solid var(--color-neutral-3);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--size-xl);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: var(--size-xs);
+    }
+
+    .logo-icon {
+      width: 26px; height: 26px;
+      background: var(--color-primary-5);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 600; font-size: 12px;
+    }
+
+    .logo-text {
+      font-size: 16px; font-weight: 500;
+      color: var(--color-neutral-10);
+    }
+
+    .header-nav {
+      display: flex; align-items: center; gap: 0;
+    }
+
+    .header-nav-item {
+      display: flex; align-items: center; justify-content: center;
+      height: var(--header-height);
+      padding: 0 24px;
+      font-size: 14px; font-weight: 400;
+      color: var(--color-neutral-8);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+    }
+
+    .header-nav-item:hover { color: var(--color-primary-5); }
+
+    .header-nav-item.active {
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+
+    .header-nav-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 24px; right: 24px;
+      height: 2px;
+      background: var(--color-primary-5);
+      border-radius: 1px 1px 0 0;
+    }
+
+    .header-right {
+      display: flex; align-items: center; gap: var(--size-md);
+    }
+
+    .header-icon-btn {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      color: var(--color-neutral-7);
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+
+    .header-icon-btn:hover {
+      background: var(--color-neutral-2);
+      color: var(--color-neutral-10);
+    }
+
+    .header-icon-btn svg { width: 14px; height: 14px; }
+
+    .header-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--color-primary-1);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-primary-5);
+      font-size: 12px; font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ========== Sidebar ========== */
+    .sidebar {
+      position: fixed;
+      top: var(--header-height);
+      left: 0; bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--color-neutral-1);
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 900;
+      transition: width 0.2s ease;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--color-neutral-4); border-radius: 2px; }
+
+    .menu-divider {
+      height: 1px;
+      background: #e7e9ed;
+      margin: var(--size-xs) var(--size-md);
+    }
+
+    .menu-item {
+      display: flex; align-items: center;
+      height: 40px;
+      line-height: 40px;
+      margin: 16px 0 0 16px;
+      padding: 0 16px 0 16px;
+      color: #131d30;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      border-radius: 8px;
+      border: 0.5px solid transparent;
+      background-clip: padding-box;
+      background-origin: padding-box;
+    }
+
+    .menu-item:hover {
+      font-weight: 600;
+    }
+
+    .menu-item.active {
+      color: #006AFF;
+      font-weight: 600;
+      background: linear-gradient(to right, #E5EEFF, #F4F8FF), linear-gradient(90deg, #B3CCFF, #F3F6FC);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border-radius: 8px 0 0 8px;
+      border: 0.5px solid transparent;
+    }
+
+    .menu-item svg.menu-icon {
+      width: 18px; height: 18px;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .menu-icon .icon-primary { fill: #6b77be; }
+    .menu-icon .icon-secondary { fill: #a7b0c0; }
+
+    .menu-item.active .menu-icon .icon-primary { fill: #003FCC; }
+    .menu-item.active .menu-icon .icon-secondary { fill: #7aadff; }
+
+    .menu-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .menu-arrow {
+      margin-left: auto;
+      width: 12px; height: 12px;
+      transition: transform 0.2s;
+      color: var(--color-neutral-7);
+    }
+
+    .menu-item.expanded .menu-arrow { transform: rotate(90deg); }
+
+    .submenu { overflow: hidden; }
+    .submenu .menu-item {
+      padding-left: 44px;
+      height: 40px;
+      line-height: 36px;
+      font-size: 14px;
+      margin: 4px 0 0 16px;
+    }
+
+    /* ========== Main Content ========== */
+    .main {
+      margin-left: var(--sidebar-width);
+      margin-top: var(--header-height);
+      padding: var(--size-xl);
+      min-height: calc(100vh - var(--header-height));
+      transition: margin-left 0.2s ease;
+    }
+
+    /* ========== Page Header ========== */
+    .page-header {
+      margin-bottom: var(--size-md);
+    }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: var(--size-xs);
+      font-size: 14px; color: var(--color-neutral-8);
+      margin-bottom: var(--size-xs);
+    }
+
+    .breadcrumb a:hover { color: var(--color-primary-5); }
+    .breadcrumb-sep { color: var(--color-neutral-4); }
+    .breadcrumb-current { color: var(--color-neutral-10); font-weight: 500; }
+
+    .page-title-row {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .page-title {
+      font-size: 24px; line-height: 36px;
+      font-weight: 500; color: var(--color-neutral-10);
+    }
+
+    /* ========== Buttons (03-General.md spec) ========== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      transition: all 0.15s;
+      gap: var(--size-xxs);
+      font-family: var(--font-family);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Size: large 40px */
+    .btn-lg {
+      height: 40px; padding: 0 16px;
+      font-size: 16px; font-weight: 400;
+    }
+
+    /* Size: middle 32px (default) */
+    .btn-md {
+      height: 32px; padding: 0 16px;
+      font-size: 14px; font-weight: 400;
+    }
+
+    /* Size: small 24px */
+    .btn-sm {
+      height: 24px; padding: 0 12px;
+      font-size: 14px; font-weight: 400;
+    }
+
+    /* Primary button */
+    .btn-primary {
+      background: #005aff;
+      color: #fff;
+      border: 1px solid #005aff;
+    }
+    .btn-primary:hover { background: #3b82ff; border-color: #3b82ff; }
+    .btn-primary:active { background: #003fcc; border-color: #003fcc; }
+    .btn-primary:disabled { background: #e3e7ed; border-color: #e3e7ed; color: #c7cdd8; cursor: not-allowed; }
+
+    /* Default button */
+    .btn-default {
+      background: #fff;
+      color: var(--color-neutral-10);
+      border: 1px solid var(--color-neutral-4);
+    }
+    .btn-default:hover { color: var(--color-primary-5); border-color: var(--color-primary-5); }
+    .btn-default:active { color: var(--color-primary-6); border-color: var(--color-primary-6); }
+    .btn-default:disabled { color: #c7cdd8; border-color: #e3e7ed; background: #fff; cursor: not-allowed; }
+
+    /* Text button */
+    .btn-text {
+      background: transparent;
+      color: var(--color-primary-5);
+      border: 1px solid transparent;
+      padding: 0 8px;
+    }
+    .btn-text:hover { color: var(--color-primary-4); background: var(--color-primary-1); }
+    .btn-text:active { color: var(--color-primary-6); }
+    .btn-text:disabled { color: #c7cdd8; cursor: not-allowed; background: transparent; }
+
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn-sm svg { width: 12px; height: 12px; }
+
+    /* ========== Card (06-Data Display ComponentsA.md spec) ========== */
+    .card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-1-down);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 56px;
+      padding: 12px var(--size-xl);
+      border-bottom: 1px solid var(--color-neutral-3);
+      flex-wrap: wrap;
+      gap: var(--size-xs);
+    }
+
+    .card-title {
+      font-size: 16px; line-height: 24px;
+      font-weight: 500; color: var(--color-neutral-10);
+    }
+
+    .card-header-left {
+      display: flex; align-items: center; gap: var(--size-xs);
+      flex-wrap: wrap;
+    }
+
+    .card-header-right {
+      display: flex; align-items: center; gap: var(--size-xs);
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      padding: var(--size-xl);
+    }
+
+    /* ========== Filter Controls ========== */
+    .filter-input {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      font-family: var(--font-family);
+      min-width: 200px;
+      transition: border-color 0.15s;
+    }
+
+    .filter-input::placeholder { color: var(--color-neutral-5); }
+    .filter-input:hover { border-color: var(--color-primary-5); }
+    .filter-input:focus { outline: none; border-color: var(--color-primary-5); box-shadow: 0 0 0 2px rgba(0, 90, 255, 0.1); }
+
+    /* ========== Column Filter Dropdown ========== */
+    .th-filter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      width: 100%;
+    }
+
+    .th-filter-icon {
+      width: 14px; height: 14px;
+      color: var(--color-neutral-6);
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .th-filter:hover .th-filter-icon,
+    .th-filter.active .th-filter-icon {
+      color: var(--color-primary-5);
+    }
+
+    .th-filter-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 140px;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2-down);
+      z-index: 100;
+      padding: 4px 0;
+    }
+
+    .th-filter.active .th-filter-dropdown {
+      display: block;
+    }
+
+    .th-filter-option {
+      display: flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .th-filter-option:hover {
+      background: var(--color-neutral-2);
+    }
+
+    .th-filter-option.selected {
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+
+    .card-header-spacer { flex: 1; }
+
+    /* ========== Data Table (06-Data Display ComponentsA.md spec) ========== */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    /* Table header: 46px height, 14px/500 font */
+    .data-table thead th {
+      text-align: left;
+      height: 46px;
+      padding: 0 16px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+      color: var(--color-neutral-8);
+      background: #fff;
+      border-bottom: 1px solid #e3e7ed;
+      white-space: nowrap;
+      vertical-align: middle;
+      position: relative;
+    }
+
+    /* Header column dividers: skip checkbox and first content column */
+    .data-table thead th:not(.col-checkbox):not(.col-name)::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 18px;
+      background: #e3e7ed;
+    }
+
+    /* Standard row: 46px height */
+    .data-table tbody tr {
+      height: 46px;
+      transition: background 0.15s;
+    }
+
+    /* Cell padding: 16px horizontal, 8px vertical */
+    .data-table tbody td {
+      padding: 8px 0 8px 16px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Only last row on page has bottom border */
+    .data-table tbody tr:last-child td {
+      border-bottom: 1px solid #e3e7ed;
+    }
+
+    /* Zebra stripes: even #f5f8fc, odd #ffffff */
+    .data-table tbody tr:nth-child(even) td { background: #f5f8fc; }
+    .data-table tbody tr:nth-child(odd) td { background: #ffffff; }
+
+    /* Row hover: #f0f3f7 */
+    .data-table tbody tr:hover td {
+      background: #f0f3f7;
+    }
+
+    /* Checkbox column */
+    .col-checkbox { width: 40px; min-width: 40px; max-width: 40px; text-align: right !important; padding: 0 !important; }
+    .col-checkbox input[type="checkbox"] {
+      width: 16px; height: 16px;
+      border-radius: 4px;
+      border: 1px solid #c7cdd8;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s;
+      position: relative;
+      vertical-align: middle;
+    }
+
+    .col-checkbox input[type="checkbox"]:checked {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+    }
+
+    .col-checkbox input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 4px; top: 1px;
+      width: 5px; height: 9px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .col-checkbox input[type="checkbox"]:indeterminate {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+    }
+
+    .col-checkbox input[type="checkbox"]:indeterminate::after {
+      content: '';
+      position: absolute;
+      left: 3px; top: 5px;
+      width: 8px; height: 2px;
+      background: #fff;
+      border-radius: 1px;
+    }
+
+    /* Column widths */
+    .col-name { min-width: 200px; }
+    .col-region { min-width: 120px; }
+    .col-status { min-width: 100px; }
+    .col-nodes { min-width: 80px; }
+    .col-cpu, .col-memory { min-width: 120px; }
+    .col-qps { min-width: 100px; }
+    .col-time { min-width: 160px; }
+    .col-actions { min-width: 160px; padding-right: 16px !important; }
+
+    /* Action column */
+    .action-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .action-links .btn-text {
+      height: 24px;
+      font-size: 14px;
+      padding: 0;
+    }
+
+    .action-links .action-more {
+      height: 24px;
+      width: 24px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-neutral-7);
+      border-radius: var(--radius-sm);
+    }
+    .action-links .action-more:hover {
+      background: var(--color-neutral-2);
+      color: var(--color-neutral-10);
+    }
+
+    /* Cluster name link */
+    .cluster-name {
+      color: var(--color-primary-5);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .cluster-name:hover {
+      color: var(--color-primary-4);
+      text-decoration: underline;
+    }
+
+    /* ========== Status Tags ========== */
+    .status-tag {
+      display: inline-flex; align-items: center;
+      height: 24px; padding: 0 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px; line-height: 18px; font-weight: 500;
+      gap: var(--size-xxs);
+    }
+
+    .status-tag.success { background: var(--color-success-bg); color: var(--color-success); }
+    .status-tag.warning { background: var(--color-warning-bg); color: var(--color-warning); }
+    .status-tag.error { background: var(--color-error-bg); color: var(--color-error); }
+    .status-tag.critical { background: var(--color-critical-bg); color: var(--color-critical); }
+    .status-tag.stopped { background: var(--color-neutral-2); color: var(--color-neutral-6); }
+
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      display: inline-block;
+    }
+    .status-dot.success { background: var(--color-success); }
+    .status-dot.warning { background: var(--color-warning); }
+    .status-dot.error { background: var(--color-error); }
+    .status-dot.critical { background: var(--color-critical); }
+    .status-dot.stopped { background: var(--color-neutral-5); }
+
+    /* ========== Batch Action Bar ========== */
+    .batch-bar {
+      display: none;
+      align-items: center;
+      height: 32px;
+      padding: 0 var(--size-xl);
+      gap: var(--size-xs);
+      font-size: 14px;
+      color: var(--color-neutral-8);
+    }
+
+    .batch-bar.visible {
+      display: flex;
+    }
+
+    .batch-bar .batch-count {
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+
+    /* ========== Pagination (06-Data Display ComponentsA.md spec) ========== */
+    .pagination-area {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 32px;
+      padding: 0 var(--size-xl);
+      margin-top: 16px;
+      margin-bottom: 16px;
+      gap: var(--size-xs);
+    }
+
+    .pagination-info {
+      font-size: 14px;
+      color: var(--color-neutral-7);
+      margin-right: var(--size-md);
+    }
+
+    .page-size-select {
+      height: 32px;
+      padding: 0 28px 0 10px;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238590a4' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 8px center;
+      appearance: none;
+      cursor: pointer;
+      font-family: var(--font-family);
+    }
+
+    .page-btn {
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .page-btn:hover { color: var(--color-primary-5); border-color: var(--color-primary-5); }
+
+    .page-btn.active {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+      color: #fff;
+    }
+
+    .page-btn.disabled {
+      color: var(--color-neutral-4);
+      border-color: var(--color-neutral-3);
+      cursor: not-allowed;
+      background: #fff;
+    }
+
+    .page-jumper {
+      display: flex; align-items: center; gap: var(--size-xxs);
+      font-size: 14px; color: var(--color-neutral-7);
+      margin-left: var(--size-xs);
+    }
+
+    .page-jumper input {
+      width: 48px; height: 32px;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      text-align: center;
+      font-size: 14px;
+      font-family: var(--font-family);
+      color: var(--color-neutral-10);
+    }
+
+    .page-jumper input:focus {
+      outline: none;
+      border-color: var(--color-primary-5);
+    }
+
+    /* ========== Progress mini bar (CPU / Memory) ========== */
+    .usage-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--size-xxs);
+    }
+
+    .usage-bar-track {
+      width: 60px; height: 6px;
+      background: var(--color-neutral-2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .usage-bar-fill {
+      height: 100%; border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    .usage-bar-value {
+      font-size: 12px;
+      color: var(--color-neutral-7);
+      min-width: 32px;
+    }
+
+    /* ========== Empty State ========== */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 0;
+      color: var(--color-neutral-5);
+    }
+
+    .empty-state svg { width: 64px; height: 64px; margin-bottom: var(--size-md); }
+    .empty-state p { font-size: 14px; }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 1199px) {
+      .sidebar { width: var(--sidebar-collapsed-width); }
+      .sidebar .menu-text,
+      .sidebar .menu-arrow,
+      .sidebar .submenu,
+      .sidebar .menu-divider { display: none; }
+      .sidebar .menu-item { justify-content: center; padding: 0; margin: 8px auto; }
+      .sidebar .menu-item svg { margin-right: 0; }
+      .main { margin-left: var(--sidebar-collapsed-width); }
+    }
+
+    @media (max-width: 991px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .header-nav { display: none; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== Header ==================== -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-area">
+      <div class="logo-icon">W</div>
+      <span class="logo-text">Woqu Monitor</span>
+    </div>
+    <nav class="header-nav">
+      <a class="header-nav-item">监控中心</a>
+      <a class="header-nav-item active">资源管理</a>
+      <a class="header-nav-item">告警中心</a>
+      <a class="header-nav-item">日志分析</a>
+      <a class="header-nav-item">系统设置</a>
+    </nav>
+  </div>
+  <div class="header-right">
+    <div class="header-icon-btn" title="搜索">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </div>
+    <div class="header-icon-btn" title="通知" style="position:relative;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--color-error);border-radius:50%;border:1.5px solid var(--color-neutral-1);"></span>
+    </div>
+    <div class="header-icon-btn" title="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+    <div class="header-avatar">A</div>
+  </div>
+</header>
+
+<!-- ==================== Sidebar ==================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="menu-item" data-page="overview">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M464 144H160c-8.8 0-16 7.2-16 16v288c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16z"/><path class="icon-secondary" d="M864 144H560c-8.8 0-16 7.2-16 16v288c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16z"/><path class="icon-secondary" d="M464 560H160c-8.8 0-16 7.2-16 16v288c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V576c0-8.8-7.2-16-16-16z"/><path class="icon-secondary" d="M864 560H560c-8.8 0-16 7.2-16 16v288c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V576c0-8.8-7.2-16-16-16z"/><path class="icon-primary" d="M464 128H160c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h304c17.7 0 32-14.3 32-32V160c0-17.7-14.3-32-32-32zm-16 304H176V176h272v256zM864 128H560c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h304c17.7 0 32-14.3 32-32V160c0-17.7-14.3-32-32-32zm-16 304H576V176h272v256zM464 544H160c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h304c17.7 0 32-14.3 32-32V576c0-17.7-14.3-32-32-32zm-16 304H176V592h272v256zM864 544H560c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h304c17.7 0 32-14.3 32-32V576c0-17.7-14.3-32-32-32zm-16 304H576V592h272v256z"/></svg>
+    <span class="menu-text">总览</span>
+  </div>
+  <div class="menu-item active" data-page="cluster">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M168 168h688v248H168z"/><path class="icon-secondary" d="M168 608h688v248H168z"/><path class="icon-primary" d="M880 112H144c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 280H184V184h656v208zM880 552H144c-17.7 0-32 14.3-32 32v288c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V584c0-17.7-14.3-32-32-32zm-40 280H184V624h656v208z"/><circle class="icon-primary" cx="248" cy="272" r="24"/><circle class="icon-primary" cx="248" cy="712" r="24"/></svg>
+    <span class="menu-text">集群监控</span>
+  </div>
+  <div class="menu-item" data-page="tenant">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M832 384c0-106-144-192-320-192S192 278 192 384v256c0 106 144 192 320 192s320-86 320-192V384z"/><ellipse class="icon-primary" cx="512" cy="192" rx="320" ry="192"/><path class="icon-primary" d="M512 64C323.6 64 160 145.6 160 256v512c0 110.4 163.6 192 352 192s352-81.6 352-192V256c0-110.4-163.6-192-352-192zm0 128c141.4 0 256 54.6 256 112s-114.6 112-256 112-256-54.6-256-112 114.6-112 256-112zm288 576c0 57.4-114.6 112-256 112s-256-54.6-256-112V420c54.4 40 142.4 68 242.4 76 8 1.2 15.2 1.6 22.4 1.6s14.4-.4 22.4-1.6c100-8 188-36 242.4-76v348z"/></svg>
+    <span class="menu-text">租户监控</span>
+  </div>
+
+  <div class="menu-divider"></div>
+
+  <div class="menu-item expanded" data-page="performance">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M184 184h656v656H184z"/><path class="icon-primary" d="M880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 728H184V184h656v656z"/><path class="icon-primary" d="M296 656l128-160 96 112 144-176 64 80v80l-64-80-144 176-96-112-128 160z"/><path class="icon-primary" d="M649.6 323.2L512 496l-80-92.8L280 608h56l96-128 80 92.8L649.6 368 744 512V409.6z"/></svg>
+    <span class="menu-text">性能分析</span>
+    <svg class="menu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+  <div class="submenu">
+    <div class="menu-item"><span class="menu-text">SQL 分析</span></div>
+    <div class="menu-item"><span class="menu-text">慢查询</span></div>
+    <div class="menu-item"><span class="menu-text">事务监控</span></div>
+  </div>
+
+  <div class="menu-item" data-page="alerts">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M512 96L76 864h872L512 96z"/><path class="icon-primary" d="M512 32L40 896h944L512 32zm0 112l352 688H160L512 144z"/><path class="icon-primary" d="M464 400v208h96V400h-96zM464 672v80h96v-80h-96z"/></svg>
+    <span class="menu-text">告警管理</span>
+  </div>
+  <div class="menu-item" data-page="logs">
+    <svg class="menu-icon" viewBox="0 0 1024 1024"><path class="icon-secondary" d="M256 96h320l192 192v544H256z"/><path class="icon-primary" d="M640 32H256c-35.3 0-64 28.7-64 64v832c0 35.3 28.7 64 64 64h512c35.3 0 64-28.7 64-64V224L640 32zm160 896H256V96h320v192h224v640zM592 192V96l160 160H592V192z"/><path class="icon-primary" d="M352 480h320v64H352zM352 640h320v64H352z"/></svg>
+    <span class="menu-text">日志管理</span>
+  </div>
+</aside>
+
+<!-- ==================== Main Content ==================== -->
+<main class="main" id="mainContent">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <a href="#">资源管理</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">集群列表</span>
+    </div>
+    <div class="page-title-row">
+      <h1 class="page-title">集群列表</h1>
+    </div>
+  </div>
+
+  <!-- Card Container -->
+  <div class="card">
+
+    <!-- Card Header: filters + actions in one row -->
+    <div class="card-header">
+      <div class="card-header-left">
+        <span class="card-title">集群管理</span>
+      </div>
+      <div class="card-header-right">
+        <input class="filter-input" id="filterSearch" type="text" placeholder="搜索集群名称 / ID" />
+        <button class="btn btn-default btn-md" id="btnReset" style="width:32px;padding:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button class="btn btn-primary btn-md" id="btnCreate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建集群
+        </button>
+      </div>
+    </div>
+
+    <!-- Batch Action Bar -->
+    <div class="batch-bar" id="batchBar">
+      <span>已选择 <span class="batch-count" id="batchCount">0</span> 项</span>
+      <button class="btn btn-text btn-sm" id="btnCancelSelect">取消选择</button>
+      <button class="btn btn-default btn-sm">批量重启</button>
+      <button class="btn btn-default btn-sm" style="color:var(--color-error);border-color:var(--color-error);">批量删除</button>
+    </div>
+
+    <!-- Table Content Area -->
+    <div class="table-wrapper">
+      <table class="data-table" id="clusterTable">
+        <colgroup>
+          <col class="col-checkbox" style="width:40px" />
+          <col />
+          <col />
+          <col />
+          <col />
+          <col />
+          <col />
+          <col />
+          <col />
+          <col />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="col-checkbox"><input type="checkbox" id="checkAll" /></th>
+            <th class="col-name">集群名称</th>
+            <th class="col-region">
+              <span class="th-filter" id="filterRegion">
+                区域
+                <svg class="th-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <div class="th-filter-dropdown" id="filterRegionDropdown">
+                  <div class="th-filter-option selected" data-value="">全部</div>
+                  <div class="th-filter-option" data-value="华东-上海">华东-上海</div>
+                  <div class="th-filter-option" data-value="华北-北京">华北-北京</div>
+                  <div class="th-filter-option" data-value="华南-广州">华南-广州</div>
+                  <div class="th-filter-option" data-value="西南-成都">西南-成都</div>
+                  <div class="th-filter-option" data-value="华东-杭州">华东-杭州</div>
+                </div>
+              </span>
+            </th>
+            <th class="col-status">
+              <span class="th-filter" id="filterStatus">
+                状态
+                <svg class="th-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <div class="th-filter-dropdown" id="filterStatusDropdown">
+                  <div class="th-filter-option selected" data-value="">全部</div>
+                  <div class="th-filter-option" data-value="running">运行中</div>
+                  <div class="th-filter-option" data-value="warning">警告</div>
+                  <div class="th-filter-option" data-value="error">异常</div>
+                  <div class="th-filter-option" data-value="stopped">已停止</div>
+                </div>
+              </span>
+            </th>
+            <th class="col-nodes">节点数</th>
+            <th class="col-cpu">CPU</th>
+            <th class="col-memory">内存</th>
+            <th class="col-qps">QPS</th>
+            <th class="col-time">创建时间</th>
+            <th class="col-actions">操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Rows rendered by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination: height 32px per Table spec -->
+    <div class="pagination-area">
+      <span class="pagination-info" id="paginationInfo">共 86 条</span>
+      <select class="page-size-select" id="pageSizeSelect">
+        <option value="10">10 条/页</option>
+        <option value="20">20 条/页</option>
+        <option value="50">50 条/页</option>
+      </select>
+      <button class="page-btn disabled" id="prevPage">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="page-btn" id="nextPage">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div class="page-jumper">
+        跳至 <input type="number" id="jumpPage" min="1" /> 页
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- ==================== JavaScript ==================== -->
+<script>
+(function () {
+  // ---- Mock Data ----
+  var regions = ['华东-上海', '华北-北京', '华南-广州', '西南-成都', '华东-杭州'];
+  var statusList = ['running', 'running', 'running', 'running', 'warning', 'error', 'stopped', 'running'];
+  var statusMap = {
+    running: { label: '运行中', cls: 'success' },
+    warning: { label: '警告', cls: 'warning' },
+    error:   { label: '异常', cls: 'error' },
+    stopped: { label: '已停止', cls: 'stopped' }
+  };
+
+  var clusters = [];
+  for (var i = 1; i <= 86; i++) {
+    var st = statusList[Math.floor(Math.random() * statusList.length)];
+    var cpuVal = Math.floor(Math.random() * 80) + 10;
+    var memVal = Math.floor(Math.random() * 75) + 15;
+    clusters.push({
+      id: 'cluster-' + String(i).padStart(3, '0'),
+      name: i <= 3 ? 'prod-cluster-' + String(i).padStart(2, '0') :
+            i <= 6 ? 'staging-cluster-' + String(i - 3).padStart(2, '0') :
+            'test-cluster-' + String(i - 6).padStart(2, '0'),
+      region: regions[Math.floor(Math.random() * regions.length)],
+      status: st,
+      nodes: Math.floor(Math.random() * 10) + 2,
+      cpu: cpuVal,
+      memory: memVal,
+      qps: Math.floor(Math.random() * 5000) + 200,
+      created: '2025-' + String(Math.floor(Math.random() * 12) + 1).padStart(2, '0') + '-' +
+               String(Math.floor(Math.random() * 28) + 1).padStart(2, '0') + ' ' +
+               String(Math.floor(Math.random() * 24)).padStart(2, '0') + ':' +
+               String(Math.floor(Math.random() * 60)).padStart(2, '0')
+    });
+  }
+
+  // ---- State ----
+  var currentPage = 1;
+  var pageSize = 10;
+  var filteredData = clusters.slice();
+  var selectedIds = {};
+
+  // ---- Render Table ----
+  function renderTable() {
+    var tbody = document.getElementById('tableBody');
+    var start = (currentPage - 1) * pageSize;
+    var end = Math.min(start + pageSize, filteredData.length);
+    var rows = '';
+
+    if (filteredData.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state">' +
+        '<svg viewBox="0 0 1024 1024" fill="none"><rect x="128" y="128" width="768" height="768" rx="64" fill="#e3e7ed"/><rect x="256" y="320" width="512" height="32" rx="16" fill="#c7cdd8"/><rect x="256" y="416" width="384" height="32" rx="16" fill="#c7cdd8"/><rect x="256" y="512" width="448" height="32" rx="16" fill="#c7cdd8"/></svg>' +
+        '<p>暂无数据</p></div></td></tr>';
+      updatePagination();
+      updateBatchBar();
+      return;
+    }
+
+    for (var i = start; i < end; i++) {
+      var c = filteredData[i];
+      var st = statusMap[c.status];
+      var checked = selectedIds[c.id] ? ' checked' : '';
+      var cpuColor = c.cpu >= 80 ? 'var(--color-error)' : c.cpu >= 60 ? 'var(--color-warning)' : 'var(--color-success)';
+      var memColor = c.memory >= 80 ? 'var(--color-error)' : c.memory >= 60 ? 'var(--color-warning)' : 'var(--color-success)';
+
+      rows += '<tr data-id="' + c.id + '">' +
+        '<td class="col-checkbox"><input type="checkbox" class="row-check" data-id="' + c.id + '"' + checked + '/></td>' +
+        '<td class="col-name"><span class="cluster-name">' + c.name + '</span></td>' +
+        '<td class="col-region">' + c.region + '</td>' +
+        '<td class="col-status"><span class="status-tag ' + st.cls + '"><span class="status-dot ' + st.cls + '"></span>' + st.label + '</span></td>' +
+        '<td class="col-nodes">' + c.nodes + '</td>' +
+        '<td class="col-cpu"><div class="usage-bar"><div class="usage-bar-track"><div class="usage-bar-fill" style="width:' + c.cpu + '%;background:' + cpuColor + ';"></div></div><span class="usage-bar-value">' + c.cpu + '%</span></div></td>' +
+        '<td class="col-memory"><div class="usage-bar"><div class="usage-bar-track"><div class="usage-bar-fill" style="width:' + c.memory + '%;background:' + memColor + ';"></div></div><span class="usage-bar-value">' + c.memory + '%</span></div></td>' +
+        '<td class="col-qps">' + c.qps.toLocaleString() + '</td>' +
+        '<td class="col-time">' + c.created + '</td>' +
+        '<td class="col-actions"><div class="action-links">' +
+          '<button class="btn btn-text btn-sm">查看</button>' +
+          '<button class="btn btn-text btn-sm">编辑</button>' +
+          '<button class="action-more" title="更多"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>' +
+        '</div></td>' +
+      '</tr>';
+    }
+
+    tbody.innerHTML = rows;
+    updatePagination();
+    updateBatchBar();
+    bindRowChecks();
+  }
+
+  // ---- Pagination ----
+  function updatePagination() {
+    var total = filteredData.length;
+    var totalPages = Math.max(1, Math.ceil(total / pageSize));
+    var start = total > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+    var end = Math.min(currentPage * pageSize, total);
+
+    document.getElementById('paginationInfo').textContent = total > 0 ?
+      '第 ' + start + '-' + end + ' 条，共 ' + total + ' 条' : '共 0 条';
+
+    var prevBtn = document.getElementById('prevPage');
+    var nextBtn = document.getElementById('nextPage');
+
+    // Remove old page buttons
+    prevBtn.parentNode.querySelectorAll('.page-btn[data-page]').forEach(function (b) { b.remove(); });
+
+    var maxShow = 5;
+    var startP = Math.max(1, currentPage - Math.floor(maxShow / 2));
+    var endP = Math.min(totalPages, startP + maxShow - 1);
+    startP = Math.max(1, endP - maxShow + 1);
+
+    for (var p = startP; p <= endP; p++) {
+      var btn = document.createElement('button');
+      btn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+      btn.setAttribute('data-page', p);
+      btn.textContent = p;
+      btn.addEventListener('click', (function (pg) {
+        return function () { goToPage(pg); };
+      })(p));
+      prevBtn.parentNode.insertBefore(btn, nextBtn);
+    }
+
+    prevBtn.className = 'page-btn' + (currentPage <= 1 ? ' disabled' : '');
+    nextBtn.className = 'page-btn' + (currentPage >= totalPages ? ' disabled' : '');
+  }
+
+  function goToPage(p) {
+    var totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+    selectedIds = {};
+    document.getElementById('checkAll').checked = false;
+    document.getElementById('checkAll').indeterminate = false;
+    renderTable();
+  }
+
+  // ---- Checkboxes ----
+  function bindRowChecks() {
+    document.querySelectorAll('.row-check').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        if (this.checked) {
+          selectedIds[this.dataset.id] = true;
+        } else {
+          delete selectedIds[this.dataset.id];
+        }
+        updateBatchBar();
+        updateCheckAll();
+      });
+    });
+  }
+
+  function updateCheckAll() {
+    var allBoxes = document.querySelectorAll('.row-check');
+    var checkedCount = document.querySelectorAll('.row-check:checked').length;
+    var checkAll = document.getElementById('checkAll');
+    checkAll.checked = allBoxes.length > 0 && checkedCount === allBoxes.length;
+    checkAll.indeterminate = checkedCount > 0 && checkedCount < allBoxes.length;
+  }
+
+  document.getElementById('checkAll').addEventListener('change', function () {
+    var isChecked = this.checked;
+    selectedIds = {};
+    if (isChecked) {
+      document.querySelectorAll('.row-check').forEach(function (cb) {
+        cb.checked = true;
+        selectedIds[cb.dataset.id] = true;
+      });
+    } else {
+      document.querySelectorAll('.row-check').forEach(function (cb) {
+        cb.checked = false;
+      });
+    }
+    updateBatchBar();
+  });
+
+  // ---- Batch Bar ----
+  function updateBatchBar() {
+    var count = Object.keys(selectedIds).length;
+    var bar = document.getElementById('batchBar');
+    document.getElementById('batchCount').textContent = count;
+    if (count > 0) {
+      bar.classList.add('visible');
+    } else {
+      bar.classList.remove('visible');
+    }
+  }
+
+  // ---- Filters ----
+  var columnFilters = { status: '', region: '' };
+
+  function applyFilters() {
+    var searchFilter = document.getElementById('filterSearch').value.toLowerCase().trim();
+
+    filteredData = clusters.filter(function (c) {
+      if (columnFilters.status && c.status !== columnFilters.status) return false;
+      if (columnFilters.region && c.region !== columnFilters.region) return false;
+      if (searchFilter && c.name.toLowerCase().indexOf(searchFilter) === -1 && c.id.toLowerCase().indexOf(searchFilter) === -1) return false;
+      return true;
+    });
+
+    currentPage = 1;
+    selectedIds = {};
+    document.getElementById('checkAll').checked = false;
+    document.getElementById('checkAll').indeterminate = false;
+    renderTable();
+  }
+
+  // Column filter dropdown toggle
+  document.querySelectorAll('.th-filter').forEach(function (filter) {
+    filter.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isActive = this.classList.contains('active');
+      document.querySelectorAll('.th-filter.active').forEach(function (f) { f.classList.remove('active'); });
+      if (!isActive) this.classList.add('active');
+    });
+  });
+
+  // Column filter option click
+  document.querySelectorAll('.th-filter-option').forEach(function (opt) {
+    opt.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var dropdown = this.closest('.th-filter-dropdown');
+      var filterEl = this.closest('.th-filter');
+      var filterKey = filterEl.id === 'filterStatus' ? 'status' : 'region';
+
+      dropdown.querySelectorAll('.th-filter-option').forEach(function (o) { o.classList.remove('selected'); });
+      this.classList.add('selected');
+
+      columnFilters[filterKey] = this.dataset.value;
+      filterEl.classList.remove('active');
+      applyFilters();
+    });
+  });
+
+  // Close dropdown on outside click
+  document.addEventListener('click', function () {
+    document.querySelectorAll('.th-filter.active').forEach(function (f) { f.classList.remove('active'); });
+  });
+
+  var searchTimer = null;
+  document.getElementById('filterSearch').addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilters, 300);
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function () {
+    columnFilters = { status: '', region: '' };
+    document.getElementById('filterSearch').value = '';
+    document.querySelectorAll('.th-filter-option').forEach(function (o) { o.classList.remove('selected'); });
+    document.querySelectorAll('.th-filter-option[data-value=""]').forEach(function (o) { o.classList.add('selected'); });
+    applyFilters();
+  });
+
+  // ---- Page Size ----
+  document.getElementById('pageSizeSelect').addEventListener('change', function () {
+    pageSize = parseInt(this.value);
+    currentPage = 1;
+    selectedIds = {};
+    renderTable();
+  });
+
+  // ---- Page Jumper ----
+  document.getElementById('jumpPage').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var p = parseInt(this.value);
+      if (!isNaN(p)) {
+        goToPage(p);
+        this.value = '';
+      }
+    }
+  });
+
+  // ---- Prev / Next ----
+  document.getElementById('prevPage').addEventListener('click', function () {
+    if (!this.classList.contains('disabled')) goToPage(currentPage - 1);
+  });
+  document.getElementById('nextPage').addEventListener('click', function () {
+    if (!this.classList.contains('disabled')) goToPage(currentPage + 1);
+  });
+
+  // ---- Sidebar Menu Interaction ----
+  document.querySelectorAll('.menu-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      if (this.querySelector('.menu-arrow')) {
+        var submenu = this.nextElementSibling;
+        if (submenu && submenu.classList.contains('submenu')) {
+          this.classList.toggle('expanded');
+          submenu.style.display = submenu.style.display === 'none' ? 'block' : (this.classList.contains('expanded') ? 'block' : 'none');
+          return;
+        }
+      }
+      document.querySelectorAll('.sidebar .menu-item.active').forEach(function (a) { a.classList.remove('active'); });
+      this.classList.add('active');
+    });
+  });
+
+  // ---- Header Nav ----
+  document.querySelectorAll('.header-nav-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      document.querySelectorAll('.header-nav-item.active').forEach(function (a) { a.classList.remove('active'); });
+      this.classList.add('active');
+    });
+  });
+
+  // ---- Cancel batch selection ----
+  document.getElementById('btnCancelSelect').addEventListener('click', function () {
+    selectedIds = {};
+    document.querySelectorAll('.row-check').forEach(function (cb) { cb.checked = false; });
+    document.getElementById('checkAll').checked = false;
+    document.getElementById('checkAll').indeterminate = false;
+    updateBatchBar();
+  });
+
+  // ---- Initial Render ----
+  renderTable();
+
+})();
+</script>
+</body>
+</html>

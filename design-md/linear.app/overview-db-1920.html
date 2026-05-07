@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>产品概览 — 数据库平台 (Linear 风格, 1920px)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;510;590;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#08090a; --panel:#0f1011; --surface:#191a1b; --muted:#8a8f98; --text:#f7f8f8;
+      --brand-bg:#5e6ad2; --brand-accent:#7170ff; --border-sub:rgba(255,255,255,0.05); --border:rgba(255,255,255,0.08);
+      --success:#27a644; --maxw:1920px; --gap:24px;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter, -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{font-feature-settings: 'cv01' 1, 'ss03' 1;}
+    .wrap{max-width:var(--maxw);margin:0 auto;padding:28px 48px}
+
+    header{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-sub)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--brand-bg),var(--brand-accent));box-shadow:0 6px 20px rgba(0,0,0,0.6)}
+    .title{font-weight:510;font-size:16px}
+    .search{flex:1;margin:0 28px}
+    .search input{width:100%;padding:10px 14px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid var(--border);color:var(--text);outline:none}
+    .actions{display:flex;gap:12px;align-items:center}
+    .btn{padding:8px 12px;border-radius:6px;background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--text)}
+    .btn-primary{background:var(--brand-bg);color:#fff;border:none;padding:8px 14px;border-radius:6px;box-shadow:0 4px 14px rgba(81,79,191,0.12)}
+
+    .layout{display:grid;grid-template-columns:1fr 380px;gap:28px;margin-top:22px}
+
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid var(--border);border-radius:12px;padding:18px}
+    .row{display:flex;gap:18px}
+
+    /* Recent tiles */
+    .recent .tiles{display:flex;gap:12px}
+    .tile{flex:1;padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.02)}
+    .tile h4{margin:0;font-size:16px;font-weight:510}
+    .tile p{margin:8px 0 0;color:var(--muted);font-size:13px}
+
+    /* Stats */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{padding:16px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid var(--border)}
+    .stat .label{font-size:13px;color:var(--muted)}
+    .stat .num{font-size:22px;font-weight:590;color:var(--text);margin-top:6px}
+
+    /* Features */
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+    .feature{padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03)}
+    .feature h5{margin:0;font-size:16px;font-weight:590}
+    .feature p{margin:8px 0 0;color:var(--muted);font-size:14px}
+
+    /* Sidebar */
+    .sidebar .user{display:flex;gap:12px;align-items:center}
+    .avatar{width:56px;height:56px;border-radius:8px;background:linear-gradient(180deg,#0b0c0d,#141516);border:1px solid rgba(255,255,255,0.03)}
+    .badge{display:inline-block;padding:6px 10px;border-radius:9999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);color:var(--muted);font-size:13px}
+
+    .alerts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .alert{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03)}
+    .sev{color:#ff7b7b;font-weight:590;font-size:13px}
+
+    footer{margin-top:24px;color:var(--muted);text-align:center}
+
+    @media (max-width:1200px){.layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><div class="logo"></div><div class="title">数据库运维平台</div></div>
+      <div class="search"><input placeholder="搜索：PolarDB、ODM、Kingbase 等" /></div>
+      <div class="actions"><button class="btn">监控大屏</button><button class="btn">告警</button><button class="btn-primary">新建实例</button></div>
+    </header>
+
+    <div class="layout">
+      <main>
+        <section class="panel recent">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:590;font-size:18px">最近访问</div>
+            <div class="badge">全部产品</div>
+          </div>
+          <div class="tiles">
+            <div class="tile"><h4>QData for PolarDB</h4><p>PolarDB - 环境A</p></div>
+            <div class="tile"><h4>OceanBase Database Machine</h4><p>ODM - 上海集群</p></div>
+            <div class="tile"><h4>QData for Kingbase</h4><p>Kingbase - 广州</p></div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:590;font-size:18px">资源状态统计</div>
+            <div style="color:var(--muted)">更新时间：2026-04-13 10:12</div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="label">PolarDB - 环境A</div><div class="num">2212</div><div style="color:var(--success);margin-top:6px">正常 2212 · 异常 4</div></div>
+            <div class="stat"><div class="label">ODM - 上海数据库</div><div class="num">2781</div><div style="color:var(--success);margin-top:6px">正常 2781 · 异常 291</div></div>
+            <div class="stat"><div class="label">Kingbase - 广州</div><div class="num">320</div><div style="color:var(--success);margin-top:6px">正常 320 · 异常 21</div></div>
+          </div>
+
+          <div class="features">
+            <div class="feature"><h5>全球部署</h5><p>多可用区支持，跨区域同步与容灾。</p></div>
+            <div class="feature"><h5>自动化运维</h5><p>零停机升级、编排与自动修复。</p></div>
+            <div class="feature"><h5>企业安全</h5><p>内置加密、审计与细粒度权限控制。</p></div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sidebar">
+        <div class="panel user">
+          <div class="user"><div class="avatar"></div><div><div style="font-weight:590">User_ODM430</div><div style="color:var(--muted);font-size:13px">admin@woqutech.com</div></div></div>
+        </div>
+
+        <div class="panel">
+          <div style="font-weight:590;margin-bottom:10px">未解决告警数</div>
+          <div style="display:flex;gap:10px">
+            <div style="flex:1;padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)"><div style="color:var(--brand-accent);font-weight:590">3942</div><div style="color:var(--muted);margin-top:6px">PolarDB - 环境A</div></div>
+            <div style="flex:1;padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03)"><div style="color:var(--brand-accent);font-weight:590">2019</div><div style="color:var(--muted);margin-top:6px">ODM - 上海</div></div>
+          </div>
+        </div>
+
+        <div class="panel alerts">
+          <div style="font-weight:590;margin-bottom:8px">最新告警</div>
+          <div class="alert"><div>OBProxy 无法连接</div><div class="sev">严重</div></div>
+          <div class="alert"><div>OB集群 Observer 状态异常</div><div class="sev">严重</div></div>
+          <div style="text-align:center;color:var(--brand-accent);margin-top:8px">查看更多</div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>© 2026 数据库平台 — 生成自 Linear DESIGN.md 标准</footer>
+  </div>
+</body>
+</html>
