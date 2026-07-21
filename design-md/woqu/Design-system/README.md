@@ -1,0 +1,119 @@
+# Woqu Design System 文档协作指南
+
+> 本文档是 Woqu Design System 的**协作入口**。团队所有成员在编辑任何 Design System 文档前,请先阅读本文。
+
+---
+
+## 1. 权威目录(Canonical)
+
+**所有最新内容只维护在 [`design-md/woqu/Design-system/`](./)。**
+
+| 目录 | 角色 | 编辑策略 |
+|------|------|----------|
+| `design-md/woqu/Design-system/` | **权威目录** | ✅ 团队在此提交改动(走 PR) |
+| `design-md/moqu/Design-system/` | **历史归档** | ⚠️ 不再编辑,等待清理或删除 |
+
+### 为什么有两个目录?
+
+`moqu/` 是早期探索阶段的工作区,留下了三代内容混在一起:
+1. 早期中文"整合版"(已被 woqu/ 取代)
+2. 英文翻译草稿(部分未完成)
+3. A/B 分片文件(多数为空)
+
+`woqu/` 是整理后的清洁版本,**统一使用 UTF-8 无 BOM + CRLF 换行**,文件命名规范一致,内容已交叉引用。
+
+---
+
+## 2. 文件清单与状态(权威目录)
+
+| # | 文件 | 内容 | 状态 | Owner |
+|---|------|------|------|-------|
+| 00 | [00-DESIGN.md](./00-DESIGN.md) | 设计原则 | ✅ 已完成 | `@TBD` |
+| 01 | [01-Foundations.md](./01-Foundations.md) | 基础样式(色彩/字体/间距/阴影) | ✅ 已完成 | `@TBD` |
+| 02 | [02-Layout Guidelines.md](./02-Layout%20Guidelines.md) | 布局规范 | ✅ 已完成 | `@TBD` |
+| 03 | [03-General.md](./03-General.md) | 通用组件规范 | ✅ 已完成 | `@TBD` |
+| 03P | [03-GeneralProject.md](./03-GeneralProject.md) | 通用组件-项目实现说明(IconPark/Logo) | ✅ 已完成 | `@TBD` |
+| 04 | [04-Navigation.md](./04-Navigation.md) | 导航组件规范 | ✅ 已完成 | `@TBD` |
+| 05 | [05-Data Input Components.md](./05-Data%20Input%20Components.md) | 数据录入组件规范 | ✅ 已完成 | `@TBD` |
+| 06 | [06-Data Display Components.md](./06-Data%20Display%20Components.md) | 数据展示组件规范 | ✅ 已完成 | `@TBD` |
+| 07 | [07-Feedback Components.md](./07-Feedback%20Components.md) | 反馈组件规范 | ✅ 已完成 | `@TBD` |
+| 08 | [08-Chart Specifications.md](./08-Chart%20Specifications.md) | 图表规范 | ⬜ 空文件(待编写) | `@TBD` |
+| 09 | [09-Interaction Specifications.md](./09-Interaction%20Specifications.md) | 交互规范 | ⬜ 空文件(待编写) | `@TBD` |
+| — | [Woqu-Design-System-开发分享.md](./Woqu-Design-System-开发分享.md) | 给开发同事的介绍文档(why & how) | ✅ 已完成 | `@TBD` |
+
+> Owner 列的 `@TBD` 请在团队分工会上填入 GitHub/GitLab 用户名。
+
+---
+
+## 3. 历史归档清理(已完成 ✅)
+
+`moqu/Design-system/` 下的全部 23 个 `.md` 文件已于 2026-07-21 清理完毕:
+
+| 类别 | 数量 | 处理 |
+|------|------|------|
+| 中文"整合版"(已被 woqu/ 取代) | 9 | 🗑️ 删除 |
+| 英文版本(无国际化计划) | 6 | 🗑️ 删除 |
+| 空文件(0 字节) | 7 | 🗑️ 删除 |
+| `Woqu-Design-System-开发分享.md` | 1 | 🔀 迁移至 woqu/(见上方清单) |
+
+`moqu/Design-system/` 目录仍保留以下非 `.md` 资源(与设计文档无关,按需处理):
+- `cluster-list.html` / `dashboard.html` / `database-product-list.html` — 早期 HTML 原型
+- `index-entry_*.json` — 索引文件
+- `*.capsule.zip` — 历史快照备份
+
+---
+
+## 4. 团队协作流程
+
+### 4.1 日常编辑(异步)
+
+1. **认领文件**:在上方表格 Owner 列填入你的用户名
+2. **拉分支**:`git checkout -b docs/03-general-update-buttons`
+3. **改文档**:直接编辑 woqu/ 下对应文件
+4. **提 PR**:PR 描述里 @ 相关 reviewer
+5. **合入**:评审通过后合入 main
+
+### 4.2 实时协作(同步)
+
+当 2 人以上需要**同时编辑同一段落**时:
+
+1. 用 CollabMD 启动临时会话(参见会话开始方法)
+2. **会话期间**所有改动通过 CollabMD 工具完成,不要本地编辑
+3. **会话结束** → 把最终内容整理为一次 commit/PR
+4. 立刻 `stop_session` 关闭隧道
+
+> ⚠️ CollabMD 会话期间,本地文件会被协作服务器覆写,**不要同时用编辑器改本地文件**。
+
+### 4.3 章节负责人(Owner)职责
+
+- **收到 PR 请求时及时评审**(24 小时内回应)
+- **回答他人对你章节的疑问**
+- **定期校对**:章节里的链接、token 名、代码示例是否还有效
+- **发现跨章节冲突时**主动联系其他 Owner
+
+---
+
+## 5. 待办事项
+
+- [ ] **P0** 填写上方 Owner 表(开一次 30 分钟的分工会)
+- [x] ~~删除 woqu/06-Data Display ComponentsB.md~~ ✅ 2026-07-21
+- [x] ~~删除 moqu/ 下所有 0 字节空文件~~ ✅ 2026-07-21
+- [x] ~~删除 moqu/ 下所有"整合版"中文文件~~ ✅ 2026-07-21
+- [x] ~~删除 moqu/ 下英文版本~~ ✅ 2026-07-21
+- [x] ~~迁移 `Woqu-Design-System-开发分享.md` 到 woqu/~~ ✅ 2026-07-21
+- [ ] **P0** 把 `design-md/woqu/` 整个目录 `git add` 并提交,保留清理成果
+- [ ] **P3** 编写 woqu/08-Chart Specifications.md
+- [ ] **P3** 编写 woqu/09-Interaction Specifications.md
+
+---
+
+## 6. 命名与编码规范(给所有编辑者)
+
+| 规则 | 要求 |
+|------|------|
+| 文件命名 | `{序号}-{章节名}.md`,序号两位数,空格用半角 |
+| 编码 | UTF-8 **无 BOM** |
+| 换行 | CRLF(Windows)/ LF(Unix)皆可,但**单文件内必须一致** |
+| 标题层级 | 一级标题(`#`)仅用于文件标题,章节用 `##` |
+| 交叉引用 | 用相对路径链接,例如 `[03-General](./03-General.md)` |
+| Token 引用 | 一律用代码格式,例如 `colorPrimary` |
