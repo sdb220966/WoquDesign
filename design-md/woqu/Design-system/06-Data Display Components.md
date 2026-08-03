@@ -181,8 +181,17 @@ Table 用于以二维表格形式展示数据。每行表示一个对象，每�
 | 默认行高 | 48px |
 | 紧凑行高 | 40px |
 | 表头高度 | 48px |
+| 表头文字色 | N8 `#4e5b74`（`--color-neutral-8`） |
+| 表头字号 / 字重 | 14px / 500 |
 | 表格卡片圆角 | 8px |
 | 表格与筛选区间距 | 16px |
+
+表头文字色说明：
+
+- 表头属于"标签 / 辅助信息"层级，应使用 N8 次级文字色（`semantic.color.textSecondary`），而非 N10 主文字色。
+- 这样可以让数据行（N10）在视觉上更突出，让表头起到"指引列含义"的作用，而不是抢夺用户注意力。
+- 此规则适用于所有表格，包括数据表、配置表、查询结果表等。
+- 列标题若为可点击的排序按钮，hover 时颜色应切换为主色（`--color-primary-5`），不要直接跳到 N10。
 
 行操作规则：
 
@@ -231,7 +240,132 @@ Table 用于以二维表格形式展示数据。每行表示一个对象，每�
 | Expanded | 展示展开行内容 |
 | Disabled | 操作不可用或行不可操作 |
 
-### 4.7 内部产品场景
+### 4.7 横向滚动与固定列（sticky columns）
+
+当表格列数多、宽度超出容器时，必须采用「双层包裹 + sticky 固定列 + 方向感知阴影」的方案，保证关键列（复选框、名称、行操作）始终可见，同时用阴影提示用户「还有内容被遮挡」。
+
+#### 4.7.1 DOM 结构
+
+工具栏（toolbar）与滚动区域是**兄弟节点**，不嵌套。滚动区域用双层包裹：
+
+```
+.table-toolbar              ← 兄弟,独立块,不参与横向滚动
+.table-wrap-outer           ← position: relative; overflow: clip
+  .table-wrap               ← overflow-x: auto（真正的滚动容器）
+    .data-table
+```
+
+规则：
+
+- **toolbar 必须是 `.table-wrap-outer` 的兄弟**，不能是子节点。否则阴影会画到工具栏上，暗示工具栏属于滚动区（实际不是）。
+- **`.table-wrap-outer` 用 `overflow: clip`**，不是 `hidden`。`hidden` 会创建滚动容器并改变 sticky 的参照系；`clip` 只裁切溢出，不创建滚动容器，sticky 列仍以 `.table-wrap` 为参照。
+- **阴影画在 outer 上**（`.table-wrap-outer::before / ::after`），不能画在 `.table-wrap` 上 —— 后者会随内容滚动，无法固定在视口边缘。
+
+#### 4.7.2 固定列（sticky columns）
+
+| 固定位置 | 典型列 | 定位 |
+|---|---|---|
+| 左侧 | 复选框列 | `position: sticky; left: 0` |
+| 左侧 | 名称列 | `position: sticky; left: <复选框列宽>` |
+| 右侧 | 行操作列 | `position: sticky; right: 0` |
+
+z-index 层级（保证表头遮挡滚动的表体、阴影遮挡一切）：
+
+| 元素 | z-index |
+|---|---|
+| `thead` 的 sticky 单元格 | 2 |
+| `tbody` 的 sticky 单元格 | 1 |
+| 阴影伪元素（`::before` / `::after`） | 3 |
+
+> thead 的 sticky 单元格必须比 tbody 高一级，否则横向滚动时表体内容会从表头单元格下方漏出来。
+
+#### 4.7.3 固定列背景规则
+
+sticky 单元格必须为**每一种行状态显式设置背景色**，否则横向滚动时下方内容会透过来：
+
+| 行状态 | sticky 单元格背景 |
+|---|---|
+| 默认（奇数行） | `#fff` |
+| 斑马纹（偶数行） | `--color-neutral-1` |
+| hover | `--color-primary-1`（L1） |
+| selected | `--color-primary-1`（L1） |
+| 表头 | `--color-neutral-1` |
+
+> hover 与 selected 用同一个 `--color-primary-1`。每个 sticky 列（左 1、左 2、右末列）都要单独写一遍这四态背景，不能依赖 `tr` 的背景继承 —— sticky 单元格脱离了正常流，`tr` 背景透不过来。
+
+#### 4.7.4 方向感知的滚动阴影
+
+阴影的核心规则：**只在该方向确实有被遮挡内容时才出现**。
+
+| 滚动位置 | 左阴影（`::before`） | 右阴影（`::after`） |
+|---|---|---|
+| 未溢出（内容全显示） | 不显示 | 不显示 |
+| 溢出 + 滚到最左（`scrollLeft = 0`） | 不显示 | 显示 |
+| 溢出 + 中间位置 | 显示 | 显示 |
+| 溢出 + 滚到最右（`scrollLeft = max`） | 显示 | 不显示 |
+
+JS 在 `scroll` / `resize` / `ResizeObserver` 回调中切换三个类：
+
+```js
+const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+const hasOverflow = maxScroll > 1;
+outer.classList.toggle('has-overflow', hasOverflow);
+outer.classList.toggle('has-left-shadow', hasOverflow && wrap.scrollLeft > 1);
+outer.classList.toggle('has-right-shadow', hasOverflow && wrap.scrollLeft < maxScroll - 1);
+```
+
+阴影实现要点：
+
+- **用 `linear-gradient` 而非 `box-shadow`**。`box-shadow` 的 blur 会让最深色位置偏移，难以精确对齐 sticky 列边缘；渐变可以像素级控制最深色落在 sticky 列边界上。
+- **右阴影**：渐变从左（透明）到右（最深 `rgba(19,29,48,.09)`），最深色精确对齐右侧 sticky 列的 left edge。
+- **左阴影**：方向相反，渐变从左（最深）到右（透明），最深色对齐左侧 sticky 列的 right edge。
+- **阴影位置变量化**：右阴影 `right: var(--action-col-width)`，左阴影 `left: var(--sticky-left-width)`，由 JS 按实际列宽更新。
+- **不遮挡横向滚动条**：阴影 `bottom: 8px`（预留滚动条高度），配合 `.table-wrap` 的 8px 细滚动条。
+
+细滚动条规则：
+
+- Firefox：`scrollbar-width: thin`。
+- Chrome / Edge / Safari：`::-webkit-scrollbar { height: 8px }`，thumb 用 `--color-neutral-3`，hover 加深为 `--color-neutral-4`，track 透明。
+
+#### 4.7.5 操作列宽度自适应
+
+行操作列宽度不写死，由内容动态撑开，避免操作文字变化时列宽不变：
+
+- CSS 变量 `--action-col-width`，colgroup 最后一列 `<col style="width: var(--action-col-width)">`。
+- JS `updateActionColWidth()`：测首行 `.row-actions` 的 `offsetWidth`，加上左 padding（16）和右间距（24），写入 CSS 变量。
+- 在 IconPark 图标渲染完后再测（`requestAnimationFrame(updateActionColWidth)`），否则宽度不准。
+- 左侧 sticky 列的总宽度用 `--sticky-left-width`，供左阴影定位。
+
+#### 4.7.6 行 hover 过渡同步
+
+整行 hover 背景过渡时，**sticky 列必须和中间列同步变色**，不能出现「中间渐变、左右瞬间跳变」：
+
+- `.data-table tbody tr { transition: background .15s ease; }`
+- `.data-table tbody td { transition: background .15s ease; }`
+
+> 必须同时给 `tr` 和 `td` 加同一个 transition。sticky 列有自己的 background 规则（见 4.7.3），如果只有 `tr` 有 transition，sticky 的 `td` 会瞬间跳变，视觉不同步。
+
+DOM 结构参考：
+
+```html
+<div class="table-toolbar">…</div>
+<div class="table-wrap-outer">
+  <div class="table-wrap">
+    <table class="data-table">
+      <colgroup>
+        <col style="width: 40px" />                       <!-- 复选框,sticky 左 -->
+        <col style="width: 240px" />                      <!-- 名称,sticky 左 -->
+        …
+        <col style="width: var(--action-col-width)" />    <!-- 行操作,sticky 右 -->
+      </colgroup>
+      <thead>…</thead>
+      <tbody>…</tbody>
+    </table>
+  </div>
+</div>
+```
+
+### 4.8 内部产品场景
 
 | 场景 | 推荐方式 |
 |---|---|
@@ -481,9 +615,19 @@ Badge 用于表达数量提醒、状态提示、新内容提醒和特殊标记�
 |---|---:|---|
 | `table.cell.padding.inline` | 16px | 单元格横向内边距 |
 | `table.header.height` | 48px | 表头高度 |
+| `table.header.color` | N8 `#4e5b74` | 表头文字色（次级文字色，非主文字色 N10） |
+| `table.header.fontSize` | 14px | 表头字号 |
+| `table.header.fontWeight` | 500 | 表头字重 |
 | `table.row.height.md` | 48px | 默认行高 |
 | `table.row.height.sm` | 40px | 紧凑行高 |
 | `table.pagination.marginTop` | 16px | 分页与表格间距 |
+| `table.row.hover.bg` | `--color-primary-1` | 行 hover 背景（L1） |
+| `table.row.selected.bg` | `--color-primary-1` | 行选中背景（L1） |
+| `table.sticky.outer.overflow` | `clip` | 外层裁切方式（不可用 hidden） |
+| `table.sticky.shadow.color` | `rgba(19,29,48,.09)` | 滚动阴影最深色 |
+| `table.sticky.shadow.width` | 24px | 阴影渐变宽度 |
+| `table.scrollbar.size` | 8px | 横向滚动条高度 |
+| `table.scrollbar.color` | `--color-neutral-3` | 滚动条 thumb 色 |
 
 ### 11.3 Tag Token
 

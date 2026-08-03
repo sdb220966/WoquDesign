@@ -1,0 +1,13 @@
+{
+  "name": "cluster-list-scroll-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright 复现 cluster-list.html 横向滚动问题 + 回归测试",
+  "scripts": {
+    "capture": "node capture.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.0"
+  }
+}

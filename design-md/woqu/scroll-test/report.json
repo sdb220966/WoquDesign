@@ -1,0 +1,5687 @@
+{
+  "page": "file:///c:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/cluster-list.html",
+  "runs": [
+    {
+      "size": "1920x900",
+      "scroll": "0",
+      "screenshot": "1920x900_scroll0.png",
+      "wrap": {
+        "clientWidth": 1680,
+        "scrollWidth": 1680,
+        "scrollLeft": 0,
+        "maxScroll": 0
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "173px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 268,
+            "w": 52,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 389,
+            "right": 613,
+            "w": 224,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "173px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 492,
+            "right": 612,
+            "w": 121,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 612,
+            "right": 767,
+            "w": 155,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 767,
+            "right": 923,
+            "w": 155,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 923,
+            "right": 1095,
+            "w": 172,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 1095,
+            "right": 1319,
+            "w": 224,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1319,
+            "right": 1508,
+            "w": 190,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1508,
+            "right": 1767,
+            "w": 259,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1767,
+            "right": 1896,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 268,
+            "w": 52,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 389,
+            "right": 613,
+            "w": 224,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "173px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 492,
+            "right": 612,
+            "w": 121,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 612,
+            "right": 767,
+            "w": 155,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 767,
+            "right": 923,
+            "w": 155,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 923,
+            "right": 1095,
+            "w": 172,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 1095,
+            "right": 1319,
+            "w": 224,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1319,
+            "right": 1508,
+            "w": 190,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1508,
+            "right": 1767,
+            "w": 259,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1767,
+            "right": 1896,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "second",
+            "col_x": 492,
+            "secondRight": 613
+          },
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 612,
+            "secondRight": 613
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1920x900",
+      "scroll": "50",
+      "screenshot": "1920x900_scroll50.png",
+      "wrap": {
+        "clientWidth": 1680,
+        "scrollWidth": 1680,
+        "scrollLeft": 0,
+        "maxScroll": 0
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "173px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 268,
+            "w": 52,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 389,
+            "right": 613,
+            "w": 224,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "173px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 492,
+            "right": 612,
+            "w": 121,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 612,
+            "right": 767,
+            "w": 155,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 767,
+            "right": 923,
+            "w": 155,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 923,
+            "right": 1095,
+            "w": 172,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 1095,
+            "right": 1319,
+            "w": 224,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1319,
+            "right": 1508,
+            "w": 190,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1508,
+            "right": 1767,
+            "w": 259,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1767,
+            "right": 1896,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 268,
+            "w": 52,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 389,
+            "right": 613,
+            "w": 224,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "173px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 492,
+            "right": 612,
+            "w": 121,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 612,
+            "right": 767,
+            "w": 155,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 767,
+            "right": 923,
+            "w": 155,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 923,
+            "right": 1095,
+            "w": 172,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 1095,
+            "right": 1319,
+            "w": 224,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1319,
+            "right": 1508,
+            "w": 190,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1508,
+            "right": 1767,
+            "w": 259,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1767,
+            "right": 1896,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "second",
+            "col_x": 492,
+            "secondRight": 613
+          },
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 612,
+            "secondRight": 613
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1920x900",
+      "scroll": "100",
+      "screenshot": "1920x900_scroll100.png",
+      "wrap": {
+        "clientWidth": 1680,
+        "scrollWidth": 1680,
+        "scrollLeft": 0,
+        "maxScroll": 0
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "173px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 268,
+            "w": 52,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 389,
+            "right": 613,
+            "w": 224,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "173px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 492,
+            "right": 612,
+            "w": 121,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 612,
+            "right": 767,
+            "w": 155,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 767,
+            "right": 923,
+            "w": 155,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 923,
+            "right": 1095,
+            "w": 172,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 1095,
+            "right": 1319,
+            "w": 224,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1319,
+            "right": 1508,
+            "w": 190,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1508,
+            "right": 1767,
+            "w": 259,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1767,
+            "right": 1896,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 268,
+            "w": 52,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 389,
+            "right": 613,
+            "w": 224,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "173px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 492,
+            "right": 612,
+            "w": 121,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 612,
+            "right": 767,
+            "w": 155,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 767,
+            "right": 923,
+            "w": 155,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 923,
+            "right": 1095,
+            "w": 172,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 1095,
+            "right": 1319,
+            "w": 224,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1319,
+            "right": 1508,
+            "w": 190,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1508,
+            "right": 1767,
+            "w": 259,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1767,
+            "right": 1896,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "second",
+            "col_x": 492,
+            "secondRight": 613
+          },
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 612,
+            "secondRight": 613
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1680x900",
+      "scroll": "0",
+      "screenshot": "1680x900_scroll0.png",
+      "wrap": {
+        "clientWidth": 1440,
+        "scrollWidth": 1500,
+        "scrollLeft": 0,
+        "maxScroll": 60
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 460,
+            "right": 566,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 566,
+            "right": 703,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 703,
+            "right": 841,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 841,
+            "right": 993,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 993,
+            "right": 1191,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1191,
+            "right": 1358,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1358,
+            "right": 1587,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1527,
+            "right": 1656,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 460,
+            "right": 566,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 566,
+            "right": 703,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 703,
+            "right": 841,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 841,
+            "right": 993,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 993,
+            "right": 1191,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1191,
+            "right": 1358,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1358,
+            "right": 1587,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1527,
+            "right": 1656,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "second",
+            "col_x": 460,
+            "secondRight": 567
+          },
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 566,
+            "secondRight": 567
+          },
+          {
+            "col": 8,
+            "by": "last",
+            "col_right": 1587,
+            "lastX": 1527
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1680x900",
+      "scroll": "50",
+      "screenshot": "1680x900_scroll50.png",
+      "wrap": {
+        "clientWidth": 1440,
+        "scrollWidth": 1500,
+        "scrollLeft": 30,
+        "maxScroll": 60
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 430,
+            "right": 536,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 536,
+            "right": 673,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 673,
+            "right": 811,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 811,
+            "right": 963,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 963,
+            "right": 1161,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1161,
+            "right": 1328,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1328,
+            "right": 1557,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1527,
+            "right": 1656,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 430,
+            "right": 536,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 536,
+            "right": 673,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 673,
+            "right": 811,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 811,
+            "right": 963,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 963,
+            "right": 1161,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1161,
+            "right": 1328,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1328,
+            "right": 1557,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1527,
+            "right": 1656,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "second",
+            "col_x": 430,
+            "secondRight": 567
+          },
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 536,
+            "secondRight": 567
+          },
+          {
+            "col": 8,
+            "by": "last",
+            "col_right": 1557,
+            "lastX": 1527
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1680x900",
+      "scroll": "100",
+      "screenshot": "1680x900_scroll100.png",
+      "wrap": {
+        "clientWidth": 1440,
+        "scrollWidth": 1500,
+        "scrollLeft": 60,
+        "maxScroll": 60
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 400,
+            "right": 506,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 506,
+            "right": 643,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 643,
+            "right": 781,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 781,
+            "right": 933,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 933,
+            "right": 1131,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1131,
+            "right": 1298,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1298,
+            "right": 1527,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1527,
+            "right": 1656,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 400,
+            "right": 506,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 506,
+            "right": 643,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 643,
+            "right": 781,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 781,
+            "right": 933,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 933,
+            "right": 1131,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1131,
+            "right": 1298,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1298,
+            "right": 1527,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1527,
+            "right": 1656,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "second",
+            "col_x": 400,
+            "secondRight": 567
+          },
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 506,
+            "secondRight": 567
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1440x900",
+      "scroll": "0",
+      "screenshot": "1440x900_scroll0.png",
+      "wrap": {
+        "clientWidth": 1200,
+        "scrollWidth": 1500,
+        "scrollLeft": 0,
+        "maxScroll": 300
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 460,
+            "right": 566,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 566,
+            "right": 703,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 703,
+            "right": 841,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 841,
+            "right": 993,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 993,
+            "right": 1191,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1191,
+            "right": 1358,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1358,
+            "right": 1587,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1287,
+            "right": 1416,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 460,
+            "right": 566,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 566,
+            "right": 703,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 703,
+            "right": 841,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 841,
+            "right": 993,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 993,
+            "right": 1191,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1191,
+            "right": 1358,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1358,
+            "right": 1587,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1287,
+            "right": 1416,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "second",
+            "col_x": 460,
+            "secondRight": 567
+          },
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 566,
+            "secondRight": 567
+          },
+          {
+            "col": 7,
+            "by": "last",
+            "col_right": 1358,
+            "lastX": 1287
+          },
+          {
+            "col": 8,
+            "by": "last",
+            "col_right": 1587,
+            "lastX": 1287
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1440x900",
+      "scroll": "50",
+      "screenshot": "1440x900_scroll50.png",
+      "wrap": {
+        "clientWidth": 1200,
+        "scrollWidth": 1500,
+        "scrollLeft": 150,
+        "maxScroll": 300
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 310,
+            "right": 416,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 416,
+            "right": 553,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 553,
+            "right": 691,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 691,
+            "right": 843,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 843,
+            "right": 1041,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1041,
+            "right": 1208,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1208,
+            "right": 1437,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1287,
+            "right": 1416,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 310,
+            "right": 416,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 416,
+            "right": 553,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 553,
+            "right": 691,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 691,
+            "right": 843,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 843,
+            "right": 1041,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1041,
+            "right": 1208,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1208,
+            "right": 1437,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1287,
+            "right": 1416,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 416,
+            "secondRight": 567
+          },
+          {
+            "col": 4,
+            "by": "second",
+            "col_x": 553,
+            "secondRight": 567
+          },
+          {
+            "col": 8,
+            "by": "last",
+            "col_right": 1437,
+            "lastX": 1287
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1440x900",
+      "scroll": "100",
+      "screenshot": "1440x900_scroll100.png",
+      "wrap": {
+        "clientWidth": 1200,
+        "scrollWidth": 1500,
+        "scrollLeft": 300,
+        "maxScroll": 300
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 160,
+            "right": 266,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 266,
+            "right": 403,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 403,
+            "right": 541,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 541,
+            "right": 693,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 693,
+            "right": 891,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 891,
+            "right": 1058,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1058,
+            "right": 1287,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1287,
+            "right": 1416,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 160,
+            "right": 266,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 266,
+            "right": 403,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 403,
+            "right": 541,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 541,
+            "right": 693,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 693,
+            "right": 891,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 891,
+            "right": 1058,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1058,
+            "right": 1287,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1287,
+            "right": 1416,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 4,
+            "by": "second",
+            "col_x": 403,
+            "secondRight": 567
+          },
+          {
+            "col": 5,
+            "by": "second",
+            "col_x": 541,
+            "secondRight": 567
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1280x720",
+      "scroll": "0",
+      "screenshot": "1280x720_scroll0.png",
+      "wrap": {
+        "clientWidth": 1040,
+        "scrollWidth": 1500,
+        "scrollLeft": 0,
+        "maxScroll": 460
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 460,
+            "right": 566,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 566,
+            "right": 703,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 703,
+            "right": 841,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 841,
+            "right": 993,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 993,
+            "right": 1191,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 1191,
+            "right": 1358,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1358,
+            "right": 1587,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1127,
+            "right": 1256,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 460,
+            "right": 566,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 566,
+            "right": 703,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 703,
+            "right": 841,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 841,
+            "right": 993,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 993,
+            "right": 1191,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 1191,
+            "right": 1358,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1358,
+            "right": 1587,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1127,
+            "right": 1256,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "second",
+            "col_x": 460,
+            "secondRight": 567
+          },
+          {
+            "col": 3,
+            "by": "second",
+            "col_x": 566,
+            "secondRight": 567
+          },
+          {
+            "col": 6,
+            "by": "last",
+            "col_right": 1191,
+            "lastX": 1127
+          },
+          {
+            "col": 7,
+            "by": "last",
+            "col_right": 1358,
+            "lastX": 1127
+          },
+          {
+            "col": 8,
+            "by": "last",
+            "col_right": 1587,
+            "lastX": 1127
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1280x720",
+      "scroll": "50",
+      "screenshot": "1280x720_scroll50.png",
+      "wrap": {
+        "clientWidth": 1040,
+        "scrollWidth": 1500,
+        "scrollLeft": 230,
+        "maxScroll": 460
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 230,
+            "right": 336,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 336,
+            "right": 473,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 473,
+            "right": 611,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 611,
+            "right": 763,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 763,
+            "right": 961,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 961,
+            "right": 1128,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 1128,
+            "right": 1357,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1127,
+            "right": 1256,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 230,
+            "right": 336,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 336,
+            "right": 473,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 473,
+            "right": 611,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 611,
+            "right": 763,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 763,
+            "right": 961,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 961,
+            "right": 1128,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 1128,
+            "right": 1357,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1127,
+            "right": 1256,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 2,
+            "by": "first",
+            "col_x": 230,
+            "firstRight": 262
+          },
+          {
+            "col": 4,
+            "by": "second",
+            "col_x": 473,
+            "secondRight": 567
+          },
+          {
+            "col": 7,
+            "by": "last",
+            "col_right": 1128,
+            "lastX": 1127
+          },
+          {
+            "col": 8,
+            "by": "last",
+            "col_right": 1357,
+            "lastX": 1127
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    },
+    {
+      "size": "1280x720",
+      "scroll": "100",
+      "screenshot": "1280x720_scroll100.png",
+      "wrap": {
+        "clientWidth": 1040,
+        "scrollWidth": 1500,
+        "scrollLeft": 460,
+        "maxScroll": 460
+      },
+      "outerCs": {
+        "position": "relative",
+        "left": "0px",
+        "right": "0px",
+        "zIndex": "auto",
+        "overflow": "clip",
+        "overflowX": "clip",
+        "whiteSpace": "normal",
+        "background": "rgb(255, 255, 255)"
+      },
+      "stickyLeftWidth": "240px",
+      "actionColWidth": "129px",
+      "firstColWidth": "153px",
+      "colCount": 10,
+      "thead": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "OB集群",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "状态",
+          "rect": {
+            "x": 0,
+            "right": 106,
+            "w": 107,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "数据库版本",
+          "rect": {
+            "x": 106,
+            "right": 243,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "架构",
+          "rect": {
+            "x": 243,
+            "right": 381,
+            "w": 137,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "所属一体机",
+          "rect": {
+            "x": 381,
+            "right": 533,
+            "w": 152,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "OBServer节点分布",
+          "rect": {
+            "x": 533,
+            "right": 731,
+            "w": 198,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "CGroup启动状态",
+          "rect": {
+            "x": 731,
+            "right": 898,
+            "w": 168,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCP、OBShell Dashboar",
+          "rect": {
+            "x": 898,
+            "right": 1127,
+            "w": 229,
+            "y": 227
+          },
+          "cs": {
+            "position": "relative",
+            "left": "0px",
+            "right": "0px",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "操作",
+          "rect": {
+            "x": 1127,
+            "right": 1256,
+            "w": 129,
+            "y": 227
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "2",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "nowrap",
+            "background": "rgb(245, 248, 252)"
+          },
+          "clipped": false
+        }
+      ],
+      "firstRow": [
+        {
+          "idx": 0,
+          "text": "",
+          "rect": {
+            "x": 216,
+            "right": 262,
+            "w": 46,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "0px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 1,
+          "text": "ob-dev-bj-04",
+          "rect": {
+            "x": 369,
+            "right": 567,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "153px",
+            "right": "auto",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 2,
+          "text": "删除中",
+          "rect": {
+            "x": 0,
+            "right": 106,
+            "w": 107,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 3,
+          "text": "4.3.0 Beta",
+          "rect": {
+            "x": 106,
+            "right": 243,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 4,
+          "text": "单机",
+          "rect": {
+            "x": 243,
+            "right": 381,
+            "w": 137,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 5,
+          "text": "Woqu-BJ-11",
+          "rect": {
+            "x": 381,
+            "right": 533,
+            "w": 152,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 6,
+          "text": "1 节点 · 1 可用区",
+          "rect": {
+            "x": 533,
+            "right": 731,
+            "w": 198,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 7,
+          "text": "未启动",
+          "rect": {
+            "x": 731,
+            "right": 898,
+            "w": 168,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 8,
+          "text": "OCPOBShell",
+          "rect": {
+            "x": 898,
+            "right": 1127,
+            "w": 229,
+            "y": 275
+          },
+          "cs": {
+            "position": "static",
+            "left": "auto",
+            "right": "auto",
+            "zIndex": "auto",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "clipped": false
+        },
+        {
+          "idx": 9,
+          "text": "编辑更多.st0{fill:#fc7c7",
+          "rect": {
+            "x": 1127,
+            "right": 1256,
+            "w": 129,
+            "y": 275
+          },
+          "cs": {
+            "position": "sticky",
+            "left": "auto",
+            "right": "0px",
+            "zIndex": "1",
+            "overflow": "visible",
+            "overflowX": "visible",
+            "whiteSpace": "normal",
+            "background": "rgb(255, 255, 255)"
+          },
+          "clipped": false
+        }
+      ],
+      "issues": {
+        "misalign": [],
+        "stickyCover": [
+          {
+            "col": 4,
+            "by": "first",
+            "col_x": 243,
+            "firstRight": 262
+          },
+          {
+            "col": 5,
+            "by": "second",
+            "col_x": 381,
+            "secondRight": 567
+          },
+          {
+            "col": 6,
+            "by": "second",
+            "col_x": 533,
+            "secondRight": 567
+          }
+        ],
+        "clippedThs": [],
+        "clippedTds": []
+      }
+    }
+  ]
+}

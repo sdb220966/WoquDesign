@@ -343,26 +343,27 @@ Pagination 用于将长列表拆分为多个页面，一次只加载一页。它
 | 页码按钮（大） | 40px x 40px | 大尺寸 |
 | 页码按钮（小） | 24px x 24px | 小尺寸 |
 | 上一页 / 下一页按钮 | 与页码按钮一致 | 与页码按钮同尺寸 |
-| 快速跳转按钮 | 与页码按钮一致 | 与页码按钮同尺寸 |
+
+> **不使用「首页 / 末页」快速跳转按钮。** 内部产品的列表分页只保留「上一页 / 下一页 + 页码 + 跳页输入框」。首页 / 末页按钮会增加视觉噪音，且功能与跳页输入框重复。如需直达首尾页，用户可通过页码或跳页输入完成。
 
 间距规范：
 
+分页所有内部控件处于同一个 flex 容器中，统一使用 `gap: 8px`，不再为不同控件对设置不同的 16px 间距。
+
 | 间距类型 | 值 | Token | 说明 |
 |---|---:|---|---|
-| 页码按钮之间 | 8px | `spacing.xs` | 相邻页码按钮的水平间距 |
-| 翻页按钮与页码范围之间 | 16px | `spacing.md` | Previous / Next 与页码范围之间 |
-| 每页条数选择与页码范围之间 | 16px | `spacing.md` | 使用 `showSizeChanger` 时 |
-| 页码范围与快速跳转之间 | 16px | `spacing.md` | 使用 `showQuickJumper` 时 |
-| 总数展示与分页控件之间 | 16px | `spacing.md` | 使用 `showTotal` 时 |
-| 分页与周边内容之间 | 16px | `spacing.md` | 分页上下间距 |
+| 控件之间（统一） | 8px | `spacing.xs` | total / prev / 页码 / next / page-size / jumper 之间一律 8px |
+| 分页与周边内容之间 | 16px | `spacing.md` | 分页区域的上下 / 左右外间距（padding） |
 
 图标规范：
 
-| 图标类型 | 尺寸 | 说明 |
-|---|---:|---|
-| 上一页图标 | 12px x 12px | 翻到上一页 |
-| 下一页图标 | 12px x 12px | 翻到下一页 |
-| 更多页码图标 | 12px x 12px | 折叠页码 |
+| 图标类型 | 尺寸 | IconPark ID | 默认色 | 说明 |
+|---|---:|---:|---|---|
+| 上一页图标 | 12px x 12px | `1273586` | `--color-neutral-7` | 翻到上一页 |
+| 下一页图标 | 12px x 12px | `1273587` | `--color-neutral-7` | 翻到下一页 |
+| 更多页码图标 | 12px x 12px | - | `--color-neutral-6` | 折叠页码 |
+
+> 不使用「首页 / 末页」图标。翻页图标默认使用 N7 次级色，hover / active 时随按钮文字色变为主色。图标 ID 与项目 IconPark 接入绑定，资源脚本细节见《03 通用组件：项目实现说明》。
 
 ### 5.3 分页样式类型
 
@@ -376,13 +377,15 @@ Pagination 用于将长列表拆分为多个页面，一次只加载一页。它
 
 ### 5.4 数据量使用建议
 
-| 数据量 | 推荐方式 |
+| 数据量 / 页数 | 推荐方式 |
 |---|---|
 | 少于 20 条 | 可不展示分页 |
-| 20 - 100 条 | 使用默认分页 |
-| 100 条以上 | 展示总数和每页条数选择 |
-| 500 条以上 | 提供快速跳转 |
+| 20 条以上 | 使用默认分页（total + prev/next + 页码 + page-size） |
+| 总页数 ≤ 30 | 不展示跳页输入框 |
+| 总页数 > 30 | 展示跳页输入框（page-jumper） |
 | 实时数据 / 日志数据 | 优先结合筛选和时间范围，不依赖单纯翻页 |
+
+> 跳页输入框的显隐以**总页数**为依据（阈值 30 页），不以数据条数为依据。页数少时跳页意义不大，且会让分页栏变宽。
 
 ### 5.5 Pagination 组件 API
 
@@ -412,6 +415,113 @@ Pagination 用于将长列表拆分为多个页面，一次只加载一页。它
 - 总页数较多时建议展示 `showQuickJumper`。
 - 数据查询条件变化后，分页应回到第一页。
 - 分页位置通常放在表格底部右侧或底部两端布局。
+- **不使用「首页 / 末页」按钮**，只保留上一页 / 下一页 + 页码 + 跳页输入框。
+
+### 5.7 每页条数选择器（page-size）
+
+`showSizeChanger` 触发的「每页条数」选择器，**必须复用 Select 组件的下拉样式**，不使用浏览器原生 `<select>`。
+
+与原生 select 的差异：
+
+| 维度 | 原生 `<select>` | 复用 Select 组件 |
+|---|---|---|
+| 下拉面板 | 浏览器默认样式，各平台不一致 | 白色卡片、圆角、阴影、统一 option hover / 选中态 |
+| 箭头图标 | 浏览器默认 | IconPark 箭头（与筛选下拉一致，ID `1273585`） |
+| 主题适配 | 受系统主题影响 | 跟随设计 Token |
+| 可访问性 | 依赖浏览器 | 可统一控制 |
+
+结构规则：
+
+- **使用 custom-select 组件结构**：trigger + dropdown + option，与 [05-Data Input Components.md § 5.1 Select](./05-Data%20Input%20Components.md#51-select-选择器) 一致。
+- **单选行为**：点击 option 立即应用并关闭下拉（不同于 [§ 5.6 多选筛选下拉](./05-Data%20Input%20Components.md#56-多选筛选下拉-multi-select-filter-dropdown) 的「先选后提交」）。
+- **默认宽度 110px**：容纳「100 条 / 页」最宽选项 + 箭头 + 内边距，不浪费横向空间。
+
+向上展开（dropup）规则：
+
+- **分页位于页面 / 卡片底部时，page-size 下拉必须向上展开**，避免向下溢出被裁切或顶到屏幕边缘。
+- 通过 `.custom-select.dropup` 变体实现：`bottom: calc(100% + 4px); top: auto;`。
+- 判断原则：若 trigger 距离视口底部不足一个下拉高度（约 200px），使用 dropup；否则默认向下。
+
+默认选项：
+
+| 档位 | 值 |
+|---|---:|
+| 默认每页条数 | 10 |
+| 可选档位 | 10 / 20 / 50 / 100 |
+
+选项文案统一为「N 条 / 页」，例如 `10 条 / 页`、`100 条 / 页`。
+
+DOM 结构参考：
+
+```html
+<div class="custom-select page-size dropup" data-value="10">
+  <button type="button" class="select-trigger">
+    <span class="select-text">10 条 / 页</span>
+    <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+  </button>
+  <div class="select-dropdown">
+    <div class="select-option selected" data-value="10">10 条 / 页</div>
+    <div class="select-option" data-value="20">20 条 / 页</div>
+    <div class="select-option" data-value="50">50 条 / 页</div>
+    <div class="select-option" data-value="100">100 条 / 页</div>
+  </div>
+</div>
+```
+
+### 5.8 布局顺序与对齐
+
+分页栏内所有控件处于同一个 flex 容器（`.pagination`），顺序固定，不可调换：
+
+```
+pagination-total → page-prev → page-numbers → page-next → page-size → page-jumper
+```
+
+| 位置 | 元素 | 说明 |
+|---|---|---|
+| 1 | `pagination-total` | 共 N 条，作为整组的最左侧锚点 |
+| 2 | `page-prev` | 上一页按钮，距 total 8px |
+| 3 | `page-numbers` | 页码按钮组（含折叠省略号） |
+| 4 | `page-next` | 下一页按钮 |
+| 5 | `page-size` | 每页条数选择器（custom-select） |
+| 6 | `page-jumper` | 跳页输入框，**仅总页数 > 30 时出现**；不出现时 page-size 成为最右侧元素 |
+
+对齐规则：
+
+- **整组分页右对齐**：`.pagination-bar` 使用 `justify-content: flex-end`，整组控件贴分页栏右侧。page-size（或 page-jumper）落在最右侧。
+- **total 内联在组内**：`pagination-total` 不再独立左对齐，而是作为 `.pagination` 的第一个子节点，紧跟 page-prev。这样 total 与翻页控件形成一个紧凑整体。
+- **统一 8px 间距**：组内所有相邻控件 8px，由 flex `gap: 8px` 控制，不单独写 margin。
+
+跳页输入框显隐规则：
+
+- **默认隐藏**（`display: none`），避免页数少时分页栏过宽。
+- **总页数 > 30 时显示**：由 JS 在 `renderPagination` 中根据 `totalPages` 切换 `.page-jumper.show` 类。
+- 阈值是**页数**而非数据条数（见 § 5.4）。
+
+文字与数字样式：
+
+| 元素 | 字号 / 字重 / 颜色 | 说明 |
+|---|---|---|
+| `pagination-total` 文字「共 / 条」 | 14px / 400 / `--color-neutral-8` | 次级文字色 |
+| `pagination-total` 数字 | 14px / 400 / `--color-neutral-10` | **不加粗**，用主文字色区分 |
+| 页码按钮数字 | 14px / 400 / `--color-neutral-10` | `line-height: 1` 保证垂直居中 |
+| `page-jumper` 文字「跳至 / 页」 | 14px / 400 / `--color-neutral-8` | 次级文字色 |
+
+> 页码按钮必须用 `inline-flex + align-items: center + line-height: 1` 三件套保证数字垂直居中。仅用 flex 居中而不设 `line-height: 1` 时，继承的行高会让数字略偏。
+
+DOM 结构参考（完整分页栏）：
+
+```html
+<div class="pagination-bar">
+  <div class="pagination">
+    <div class="pagination-total">共 <span class="count">88</span> 条</div>
+    <button class="page-btn icon-only" id="page-prev">…</button>
+    <div id="page-numbers">…</div>
+    <button class="page-btn icon-only" id="page-next">…</button>
+    <div class="custom-select page-size dropup">…</div>
+    <div class="page-jumper">跳至 <input /> 页</div>
+  </div>
+</div>
+```
 
 ## 6. Dropdown 下拉菜单规范
 
@@ -640,9 +750,15 @@ StepItem 字段：
 | `pagination.item.size.default` | 32px | 默认页码按钮 |
 | `pagination.item.size.large` | 40px | 大号页码按钮 |
 | `pagination.item.size.small` | 24px | 小号页码按钮 |
-| `pagination.item.gap` | 8px | 页码按钮间距 |
-| `pagination.group.gap` | 16px | 分页功能组间距 |
+| `pagination.item.gap` | 8px | 控件统一间距（所有相邻控件） |
+| `pagination.group.gap` | 8px | 同 item.gap,组内统一 8px |
 | `pagination.icon.size` | 12px | 翻页图标尺寸 |
+| `pagination.icon.color` | `--color-neutral-7` | 翻页图标默认色 |
+| `pagination.align` | `flex-end` | 整组分页右对齐 |
+| `pagination.pageSize.width` | 110px | 每页条数选择器宽度 |
+| `pagination.pageSize.dropup` | true | 位于底部时下拉向上展开 |
+| `pagination.jumper.threshold` | 30 | 跳页输入框出现的总页数阈值 |
+| `pagination.total.number.weight` | 400 | total 数字不加粗 |
 
 ### 8.4 Dropdown Token
 

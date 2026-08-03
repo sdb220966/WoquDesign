@@ -327,6 +327,109 @@
 - 已选数量和总数应清晰展示。
 - 不适合层级复杂的数据，层级复杂时优先 TreeSelect。
 
+### 5.6 多选筛选下拉 Multi-select Filter Dropdown
+
+用于列表页表头筛选、filter-bar 筛选区中需要"多选 + 显式提交"的场景。它把 Select、Checkbox、操作按钮组合成一个复合下拉，让用户先勾选多个候选值，再通过 `确定` 显式应用，避免每次勾选都触发请求。
+
+与普通 Select multiple 的核心差异：
+
+| 维度 | Select multiple | 多选筛选下拉 |
+|---|---|---|
+| 选项展示 | 标签（Tag）形式回显在触发器内 | 触发器显示「全部 X」/ 单项名 / 「已选 N 项」 |
+| 提交时机 | 每次勾选立即生效 | 必须点击 `确定` 才生效 |
+| 关闭行为 | 选完即关 | 勾选不关，`确定` / 点击外部才关 |
+| 操作区 | 无 | 底部固定 `重置` + `确定` |
+| 重置能力 | 需手动逐项取消 | 一键清空 |
+
+结构规则：
+
+- **下拉分两个区域**：选项区域（可滚动）+ 操作区域（固定底部）。两个区域是兄弟节点，操作区域绝不能跟着选项一起滚动。
+- **选项区域** `.select-options` 用 `overflow-y: auto; flex: 1 1 auto; min-height: 0`，确保超出时仅此区域滚动。
+- **操作区域** `.select-dropdown-footer` 用 `flex-shrink: 0` 固定在底部，顶部 `border-top: 1px solid var(--color-neutral-3)` 作为分割线。
+- **整体 `.select-dropdown`** 不写 `overflow`，改用 `flex-direction: column` 让两区域垂直布局。
+- 整体 `max-height` 建议 320px，超出后由选项区域自行滚动。
+
+选项规则：
+
+| 项目 | 值 | 说明 |
+|---|---|---|
+| 选项高度 | 32px | 同 Dropdown 默认 |
+| 选项水平内边距 | 12px | 同 Dropdown 菜单项 |
+| 选项字号 | 14px | 同默认正文 |
+| Checkbox 尺寸 | 16px × 16px | 4px 圆角 |
+| Checkbox 与文字间距 | 8px | 对应 `spacing.xs` |
+| 选中项背景 | `--color-primary-1` | 浅蓝底，区分已选 |
+| 选中项文字 | `--color-primary-5` | 主色，字重 500 |
+| 选项 hover 背景 | `--color-neutral-2` | 同普通菜单项 |
+
+Checkbox 使用视觉占位（`<span class="checkbox">`）而非真实 `<input>`，由父级 `.select-option.selected` 类驱动样式，避免点击事件冒泡到 option 处理器。
+
+操作区域规则：
+
+| 元素 | 默认样式 | 交互样式 |
+|---|---|---|
+| `重置` 按钮 | 高度 24px，无边框，文字色 `--color-neutral-4` | 有选中项时文字变 `--color-primary-5`，hover 加深为 `--color-primary-4` |
+| `确定` 按钮 | 高度 24px，主色背景 `--color-primary-5`，白色文字 | hover 背景 `--color-primary-3` |
+| 按钮宽度 | 文字自身宽度 + `padding: 0 8px`，不使用 `flex: 1` 等分 | — |
+| 按钮排列 | `重置` 靠左、`确定` 靠右 | footer 用 `justify-content: space-between` |
+| 2 字按钮字间距 | 应用 `.char-2` 类（参考 [03-General.md § 2.7](./03-General.md#27-按钮文字排版规则)） | `重 置`、`确 定` |
+
+`重置` 按钮默认使用 `--color-neutral-4`（弱化色）表示"当前不可点 / 无意义"，一旦用户勾选了任意选项，颜色应切换为 `--color-primary-5`，提示"现在可以点击"。
+
+触发器文字回显规则：
+
+| 选中数量 | 触发器显示 | 示例 |
+|---:|---|---|
+| 0 | 默认占位文案（`全部状态` / `全部地域`） | `全部状态` |
+| 1 | 直接显示该项名称 | `运行中` |
+| ≥ 2 | `已选 N 项` | `已选 3 项` |
+
+`dataset.value` 存储逗号分隔的值（如 `running,creating`），便于现有的 `applyFilters` 直接消费。
+
+交互规则：
+
+- **点击选项**：toggle `selected` 类，**不关闭下拉**，立即更新触发器文字。
+- **点击 `重置`**：清除所有 `selected` 类，触发器文字回到默认占位，**不关闭下拉**。
+- **点击 `确定`**：关闭下拉。筛选应用时机由业务决定（可在此触发 `applyFilters`，也可不触发）。
+- **点击下拉外部**：关闭下拉（由全局 `document.click` 监听处理），不自动应用未确认的选择。
+- **支持 `Esc` 关闭**（可选增强）。
+
+DOM 结构参考：
+
+```html
+<div class="custom-select multi">
+  <button class="select-trigger">
+    <span class="select-text">全部状态</span>
+    <span class="select-arrow"></span>
+  </button>
+  <div class="select-dropdown">
+    <div class="select-options">
+      <div class="select-option" data-value="running">
+        <span class="checkbox"></span>
+        <span class="opt-label">运行中</span>
+      </div>
+      <!-- 更多选项 -->
+    </div>
+    <div class="select-dropdown-footer">
+      <button class="select-footer-btn select-footer-reset">重置</button>
+      <button class="select-footer-btn select-footer-confirm">确定</button>
+    </div>
+  </div>
+</div>
+```
+
+适用场景：
+
+- 列表页表头筛选：状态、类型、标签等多选维度。
+- filter-bar 中需要"先选后查"的筛选项（避免每次勾选都触发请求）。
+- 表格行操作中"更多"菜单的多选设置（少见，按需）。
+
+不建议使用：
+
+- 单选场景：直接用 Select。
+- 选项极少（≤ 3 项）：直接平铺为 Checkbox 组或 Tab，不藏在下拉里。
+- 选项层级复杂：使用 TreeSelect 多选。
+
 ## 6. 日期时间
 
 ### 6.1 DatePicker 日期选择框
@@ -601,6 +704,8 @@ Filter 用于数据列表、表格、日志和告警页面的查询条件组织�
 - 查询和重置按钮位置在同一产品内保持一致。
 - 筛选区与表格之间保持 16px 间距。
 - 时间筛选应提供快捷项。
+- 需要多选 + 显式提交的筛选项（如状态、标签），使用 [多选筛选下拉（§ 5.6）](#56-多选筛选下拉-multi-select-filter-dropdown)，避免每次勾选都触发请求。
+- **筛选区标题与 Tab 名称一致（全局规则）**：当 Filter 位于 Tab 导航（`tab-nav`）下方时，筛选区标题（`.filter-bar-title`）文案必须与当前激活的 `tab-item` 名称保持一致，作为该 Tab 内容区的名称标识。切换 Tab 时标题随激活项同步更新。例如「集群列表」Tab 下标题为「集群列表」，「列表效果展示」Tab 下标题为「列表效果展示」。每个 Tab 各自维护自己的 Filter 实例与状态时，标题也应各自独立、互不影响。
 
 数据库产品常见筛选项：
 

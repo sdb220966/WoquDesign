@@ -165,6 +165,7 @@ PageHeader 通常包含 Breadcrumb、页面标题、页面 Tabs 和 Action Area�
 PageHeader 使用原则：
 
 - 保留页面标题，保证用户明确当前位置。
+- **页面标题与选中菜单一致（全局规则）**：页面标题（`page-title`）文案必须与左侧 Sidebar 当前选中（`active`）的 `menu-item` 名称保持一致，作为"当前所在位置"的标识。页面初始加载时即同步，切换菜单时标题随之更新。例如选中「OB 集群」菜单时页面标题为「OB 集群」。页面标题对应模块/菜单位置，其下方的 Tab 与筛选区标题（`.filter-bar-title`）再对应具体子页面（见 [05-Data Input Components.md § 9.2](./05-Data%20Input%20Components.md#92-filter-筛选器)）。
 - 浅层页面优先使用返回按钮或页面标题，不强制展示面包屑。
 - 一个 PageHeader 中只保留一组页面级操作区。
 - 不要同时混用页面级操作和子模块操作。
