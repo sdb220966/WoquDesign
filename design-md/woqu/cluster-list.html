@@ -863,7 +863,7 @@
       /* 操作列固定为内容驱动宽 var(--action-col-width);数据列按原比例(分母 90)分配
          --data-cols(= 表宽 - 操作列)。--data-cols 由 JS updateActionColWidth 写入精确值;
          此处给默认 1371px(=1500-129,窗口化常见值),避免首帧 JS 未跑时 calc 失效致空 th 列塌缩。 */
-      --data-cols: 1371px;
+      --data-cols: 1331px;
     }
     .data-table thead th {
       position: relative;
@@ -918,7 +918,7 @@
     .data-table tbody tr:hover { background: var(--color-primary-1); }
     .data-table tbody tr.selected { background: var(--color-primary-1); }
     .data-table tbody td {
-      padding: 12px 16px 12px 12px;
+      padding: 12px 12px 12px 16px;
       font-size: 14px;
       line-height: 22px;
       color: var(--color-neutral-10);
@@ -1159,7 +1159,7 @@
     /* 独立展开列(Ant Design 风格):单元格内水平+垂直居中。
        用 table-cell 原生 text-align + vertical-align —— 不用 display:flex,
        因为 flex 会破坏 td 的 table-cell 行为,使 td 不随行高拉伸 → caret 贴顶无法垂直居中。 */
-    .cell-expand { text-align: center; vertical-align: middle; }
+    .cell-expand { padding: 0 0 0 24px; vertical-align: middle; }
     .cell-expand .tree-caret { margin-right: 0; vertical-align: middle; }
     .tree-caret {
       display: inline-flex;
@@ -1244,7 +1244,7 @@
     }
     .tree-subtable thead th {
       height: 46px;
-      padding: 0 12px;
+      padding: 0 12px 0 16px;
       text-align: left;
       font-weight: 500;
       color: var(--color-neutral-8);
@@ -1805,18 +1805,18 @@
         <div class="table-wrap">
           <table class="data-table tree-table">
             <colgroup>
-              <!-- 操作列固定为内容驱动宽 var(--action-col-width);数据列按原比例(分母 90)
-                   分配「剩余宽」calc(var(--data-cols) * n / 90),数据列+操作列合计恰为 100%,
-                   无余量 → 规避 Chrome colspan 行右侧空白;操作列也不再随表宽缩放变宽。 -->
-              <col style="width: calc(var(--data-cols) * 3 / 90)" />
-              <col style="width: calc(var(--data-cols) * 13 / 90)" />
-              <col style="width: calc(var(--data-cols) * 7 / 90)" data-col="status" />
-              <col style="width: calc(var(--data-cols) * 9 / 90)" data-col="version" />
-              <col style="width: calc(var(--data-cols) * 9 / 90)" data-col="arch" />
-              <col style="width: calc(var(--data-cols) * 10 / 90)" data-col="appliance" />
-              <col style="width: calc(var(--data-cols) * 13 / 90)" data-col="observers" />
-              <col style="width: calc(var(--data-cols) * 11 / 90)" data-col="cgroup" />
-              <col style="width: calc(var(--data-cols) * 15 / 90)" data-col="dashboard" />
+              <!-- 展开列固定 40px(padding-left 24 + 图标 16);操作列内容驱动 var(--action-col-width);
+                   其余 8 数据列按原比例(分母 87)分配「剩余宽」calc(var(--data-cols) * n / 87),
+                   --data-cols = 表宽 - 操作列 - 展开列(40),合计恰为表宽、无余量。 -->
+              <col style="width: 40px" />
+              <col style="width: calc(var(--data-cols) * 13 / 87)" />
+              <col style="width: calc(var(--data-cols) * 7 / 87)" data-col="status" />
+              <col style="width: calc(var(--data-cols) * 9 / 87)" data-col="version" />
+              <col style="width: calc(var(--data-cols) * 9 / 87)" data-col="arch" />
+              <col style="width: calc(var(--data-cols) * 10 / 87)" data-col="appliance" />
+              <col style="width: calc(var(--data-cols) * 13 / 87)" data-col="observers" />
+              <col style="width: calc(var(--data-cols) * 11 / 87)" data-col="cgroup" />
+              <col style="width: calc(var(--data-cols) * 15 / 87)" data-col="dashboard" />
               <col style="width: var(--action-col-width, 128px)" />
             </colgroup>
             <thead>
@@ -2578,23 +2578,30 @@
         if (!outer) return;
         const ths = table.querySelectorAll('thead th');
         const firstTh = ths[0];
-        // 首列(树形=展开列,平铺=checkbox)实测宽 → 第 2 列 sticky 的 left 偏移
-        if (firstTh && firstTh.offsetWidth) {
-          outer.style.setProperty('--first-col-width', Math.ceil(firstTh.getBoundingClientRect().width) + 'px');
-        }
-        // 操作列内容驱动(树形/平铺统一):padding-left(16) + row-actions 实测 + padding-right(24) + 4
-        // 操作列 colgroup 用 var(--action-col-width),故此处决定其宽度(不再随表宽缩放)
+        // 先设 --action-col-width / --data-cols(决定各列宽),再测首列宽 → --first-col-width。
+        // 顺序关键:若先测首列,此时 --data-cols 还是旧值(首帧为 CSS 默认 1331,宽表下数据列被
+        // 拉伸、首列也随之变宽),测得的首列宽偏大并残留为 stale 值 → 第 2 列 sticky 偏移错位、
+        // 出现白色空隙。放最后测,getBoundingClientRect 会强制同步 reflow,拿到新列宽布局下的首列宽。
         const firstRow = table.querySelector('tbody tr.tree-parent') || table.querySelector('tbody tr');
         if (firstRow) {
           const rowActions = firstRow.querySelector('.row-actions');
           if (rowActions && rowActions.offsetWidth) {
             const actionW = 16 + Math.ceil(rowActions.offsetWidth) + 24 + 4;
             outer.style.setProperty('--action-col-width', actionW + 'px');
-            // --data-cols = 表宽 - 操作列(内容驱动),供数据列 calc 按原比例分配。
-            // CSS 百分比无法引用表格自身宽(只引用包含块),故由 JS 写入精确 px。
             const tableW = Math.round(table.getBoundingClientRect().width);
-            if (tableW) table.style.setProperty('--data-cols', (tableW - actionW) + 'px');
+            if (tableW) table.style.setProperty('--data-cols', (tableW - actionW - 40) + 'px');
           }
+        }
+        // 设完 --data-cols/--action-col-width 后测首列(reflow 后的稳定值)
+        if (firstTh && firstTh.offsetWidth) {
+          outer.style.setProperty('--first-col-width', Math.ceil(firstTh.getBoundingClientRect().width) + 'px');
+        }
+        // sticky 左侧两列(展开+OB集群)总宽 = 第 2 列右边缘 → 左阴影 left 定位。
+        // 原硬编码 240 与 OB集群 实际右边缘不符(宽表下偏小),阴影叠在 OB集群 实色背景上显成"实色块";
+        // 改实测让阴影精确贴 OB集群 右边缘、只剩渐变投影。
+        const secondTh = ths[1];
+        if (secondTh && secondTh.offsetWidth) {
+          outer.style.setProperty('--sticky-left-width', Math.round(secondTh.getBoundingClientRect().right - table.getBoundingClientRect().left) + 'px');
         }
       }
       // 窗口尺寸变化时:重测操作列宽 + 更新子表钉视口的宽度变量 --table-vw

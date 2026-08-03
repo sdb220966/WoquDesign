@@ -376,6 +376,87 @@ DOM 结构参考：
 | 审计日志 | 高密度 Table + 时间筛选 |
 | 批量操作 | 勾选后出现批量操作区 |
 
+### 4.9 嵌套子表格（Nested Table）
+
+展开父表行后,在跨整行的 detail 单元格内渲染一张**独立的子表**(自己的列、滚动、固定列、表头),展示该行的从属数据(如集群下的 OBServer 实例)。遵循 Ant Design「嵌套子表格」模型——子表是独立 Table 实例,不与父表共用滚动/固定列。
+
+#### 4.9.1 DOM 结构
+
+```
+<tr class="tree-parent">…父行各列…</tr>
+<tr class="tree-detail">                          ← 展开行
+  <td colspan="N">                                ← 跨整行单格,必须 position:static(见 4.9.3)
+    <div class="tree-subtable-pin">               ← 外层:钉视口(解耦),非滚动
+      <div class="tree-subtable">                 ← 内层:独立横向滚动容器(overflow-x:auto)
+        <table>…子表列头 + 行…</table>
+      </div>
+    </div>
+  </td>
+</tr>
+```
+
+外层 `.tree-subtable-pin` 与内层 `.tree-subtable` **必须分离**:定位/transform 放外层、滚动放内层。若把 transform 直接设在滚动容器上,会破坏其内部 `position: sticky`(实测)。
+
+#### 4.9.2 解耦:子表钉视口
+
+父表横向滚动时,子表**原地不动、铺满可视区**,仅由自己的滚动条控制(不随父表横滚带走)。实现二选一:
+
+- **CSS sticky(推荐,零抖动)**:`.tree-subtable-pin { position: sticky; left: 0; width: var(--table-vw) }`;`--table-vw` 由 JS 在渲染/resize 时更新为 `.table-wrap` 可视宽。
+- **JS transform(备选)**:外层 `width = clientWidth` + `transform: translateX(+scrollLeft)` 反向抵消父表横滚,需在主表 scroll/resize 时同步。
+
+#### 4.9.3 detail 单元格规则(关键)
+
+detail 行的唯一 colspan `<td>` 同时是 `:first-child` 与 `:last-child`,会被主表 sticky 首/末列规则误伤。**必须复位为普通单元格**:
+
+```css
+.data-table .tree-detail > td {
+  position: static !important;
+  z-index: auto !important;
+  padding: 0 !important;
+  background: var(--color-neutral-1) !important; /* 展开行底色 */
+}
+```
+
+> 不复位的后果:sticky left+right 双钉 + 操作列 padding 会与解耦机制双重补偿,子表反被父表横滚带偏。
+
+#### 4.9.4 子表独立滚动与固定列
+
+- `.tree-subtable { overflow-x: auto; overscroll-behavior: contain }`,有自己的横向滚动条;子表上的 wheel/scroll 事件 `stopPropagation`,避免链式冒泡到主表。
+- 子表内部固定列(首列 `left:0`、操作列 `right:0`)sticky 相对**子表自身**滚动容器,独立于主表;背景随条纹/hover 同步(用 `!important` 压过主表后代选择器的泄漏)。
+
+#### 4.9.5 子表滚动阴影(挂非滚动外层)
+
+阴影 `::before`/`::after` 挂在**非滚动的外层 `.tree-subtable-pin`** 上(不是滚动容器 `.tree-subtable`),否则会随子表内容横移、贴不住列边缘。
+
+- 位置:`left: var(--sub-first-w)`、`right: var(--sub-last-w)`,由 JS `setupSubShadows` 实测子表首/末列宽写入(列宽变化时也准)。
+- 方向感知:左阴影 = 已向右滚(`scrollLeft > 1`)、右阴影 = 未到右(`scrollLeft < max - 1`),滚到尽头对应侧消失。
+- `z-index: 5`(高于子表卡片 4)确保可见。
+
+#### 4.9.6 层叠与遮盖
+
+| 层 | z-index | 作用 |
+|---|---|---|
+| 子表阴影(`.tree-subtable-pin::before/::after`) | 5 | 贴子表首/末列边缘 |
+| 子表卡片(`.tree-subtable-pin` / `.tree-subtable`) | 4 | 遮盖主表在 detail 行的投影 |
+| 主表 sticky 列阴影(`.table-wrap-outer::before/::after`) | 3 | 主表首/末列边缘 |
+| sticky 列(thead / tbody) | 2 / 1 | 固定列遮挡滚动内容 |
+
+子表卡片 z-index 4 > 主表阴影 3,故主表首/末列阴影**不延伸进子表区域**。
+
+#### 4.9.7 子表视觉规格
+
+- 表头高 46px、背景 `--color-neutral-1`;数据行高 46px。
+- 斑马纹:奇数行白底、偶数行 `--color-neutral-1`(规则置于 hover 之前,保证 hover 的 primary-1 优先)。
+- 横向滚动条样式同 `.app-sidebar`(6px、neutral-3 拇指、透明轨道、两端内缩圆角;横向做对称适配:height + 左右 border + 半径互换)。
+- 卡片视觉:`border-radius` + `box-shadow: var(--shadow-1-down)`;容器无 padding(表格铺满卡片)。
+
+#### 4.9.8 展开列(独立列)
+
+父表最前设**独立的展开列**(Ant Design 风格),± 图标单独成列、不与数据首列混排:
+
+- 列宽固定 = `padding-left(24) + 图标(16)`;图标用 `vertical-align: middle` 垂直居中(勿用 `display:flex`——会破坏 td 的 table-cell 行为、使 td 不随行高拉伸,图标贴顶)。
+- 第 2 列(数据首列)sticky `left: var(--first-col-width)` 紧随其后;`--first-col-width` 由 JS **在设完 `--data-cols` / `--action-col-width` 之后**实测(读取 `getBoundingClientRect` 会强制 reflow,拿到稳定值,避免首帧旧值残留致与展开列错位出现空隙)。
+
 ## 5. Tabs 标签页规范
 
 ### 5.1 设计目标
