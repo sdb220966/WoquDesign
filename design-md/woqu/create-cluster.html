@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>创建集群 · Woqu Design</title>
+  <!-- IconPark bundle (03-GeneralProject.md §2.1) — populates window.__iconpark__. ES2019, 1006 icons -->
+  <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_35059_1006.2437dd74f725e0b52e034ff3854da56a.js"></script>
+  <style>
+    /* =========================================================
+       Woqu Design Tokens  ·  01-Foundations.md
+    ========================================================= */
+    :root {
+      /* Neutral - 10 step */
+      --color-neutral-1: #f5f8fc;
+      --color-neutral-2: #f0f3f7;
+      --color-neutral-3: #e3e7ed;
+      --color-neutral-4: #c7cdd8;
+      --color-neutral-5: #a7b0c0;
+      --color-neutral-6: #8590a4;
+      --color-neutral-7: #6b778e;
+      --color-neutral-8: #4e5b74;
+      --color-neutral-9: #27334b;
+      --color-neutral-10: #131d30;
+
+      /* Primary - 6 step, L5 = #005aff default */
+      --color-primary-1: #e5f0ff;
+      --color-primary-2: #b8d4ff;
+      --color-primary-3: #7aadff;
+      --color-primary-4: #3b82ff;
+      --color-primary-5: #005aff;
+      --color-primary-6: #003fcc;
+
+      /* Functional - L1 bg / L5 default */
+      --color-success-bg: #e6faf2;  --color-success: #0ac185;
+      --color-warning-bg: #fff4e5;  --color-warning: #ffa21a;
+      --color-medium-bg:  #fff0e8;  --color-medium:  #ff7937;
+      --color-error-bg:   #fee8e8;  --color-error:   #f53f3f;
+      --color-critical-bg:#f8e6ef;  --color-critical:#b8004e;
+
+      /* Typography */
+      --font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                     "PingFang SC", "Microsoft YaHei", "Noto Sans",
+                     "Helvetica Neue", Arial, sans-serif,
+                     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+      /* Radius */
+      --radius-xs: 2px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      /* Shadows */
+      --shadow-1-down: 0 1px 2px -2px rgba(19,29,48,.06), 0 2px 4px 0 rgba(19,29,48,.04), 0 4px 8px 3px rgba(19,29,48,.02);
+      --shadow-1-up: 0 -1px 2px -2px rgba(19,29,48,.06), 0 -2px 4px 0 rgba(19,29,48,.04), 0 -4px 8px 3px rgba(19,29,48,.02);
+      --shadow-2-down: 0 3px 6px -4px rgba(19,29,48,.09), 0 5px 12px 0 rgba(19,29,48,.07), 0 7px 20px 3px rgba(19,29,48,.05);
+      --shadow-3-down: 0 6px 16px -8px rgba(19,29,48,.12), 0 9px 28px 0 rgba(19,29,48,.09), 0 12px 48px 16px rgba(19,29,48,.06);
+      --shadow-2-left: -3px 0 6px -4px rgba(19,29,48,.09), -5px 0 12px 0 rgba(19,29,48,.07), -7px 0 20px 3px rgba(19,29,48,.05);
+
+      /* Spacing - 8px base grid */
+      --size-xxs: 4px;
+      --size-xs: 8px;
+      --size-sm: 12px;
+
+      /* Sticky action column width — shared by colgroup and shadow overlay */
+      --action-col-width: 128px;
+      /* Sticky left columns: checkbox(40) + name(240) */
+      --sticky-left-width: 280px;
+      --size-md: 16px;
+      --size-lg: 20px;
+      --size-xl: 24px;
+      --size-xxl: 28px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    html { overflow-x: auto; }
+    body {
+      margin: 0;
+      min-width: 1280px;
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      background: var(--color-neutral-1);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+    ul { margin: 0; padding: 0; list-style: none; }
+
+    /* =========================================================
+       IconPark placeholders  ·  03-General.md §2.1 / 03-GeneralProject.md
+       Sidebar nav uses raw mode (preserve IconPark original colors);
+       Logo uses raw mode (ID 1643180) + wordmark fill #000000 (03-GeneralProject.md §5.4)
+    ========================================================= */
+    .ip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+    .ip-icon svg { display: block; }
+    /* fallback 图标颜色交由外部 color 控制(自然继承);
+       勿写 color: currentColor — 特异性 (0,2,0) 会压制外部单类选择器的设色 */
+    .ip-icon.fallback svg { width: 1em; height: 1em; }
+
+    /* =========================================================
+       Layout - T-shape  ·  02-Layout Guidelines.md
+       Header 48px + Sidebar 192px + Content padding 24px
+    ========================================================= */
+    .app {
+      position: relative;
+      display: grid;
+      grid-template-columns: 192px 1fr;
+      grid-template-rows: 48px 1fr;
+      grid-template-areas:
+        "header header"
+        "sidebar content";
+      height: 100vh;
+    }
+    /* =========================================================
+       Header (48px)  ·  02 §2.3
+    ========================================================= */
+    .app-header {
+      grid-area: header;
+      height: 48px;
+      background: #f5f8fc;
+      border-bottom: 1px solid var(--color-neutral-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 60px; }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 600; color: var(--color-neutral-10);
+    }
+    .brand .brand-logo {
+      height: 24px;
+      width: auto;
+      display: block;
+    }
+    .top-nav { display: flex; gap: 12px; height: 48px; align-items: center; }
+    .top-nav-item {
+      position: relative;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-9);
+      cursor: pointer;
+      height: 48px;
+      line-height: 48px;
+      transition: color .15s ease;
+    }
+    .top-nav-item:hover { color: var(--color-primary-5); }
+    .top-nav-item.active { color: var(--color-primary-5); font-weight: 500; }
+    .top-nav-item.active::after {
+      content: '';
+      position: absolute;
+      left: 20px; right: 20px;
+      bottom: 0;
+      height: 2px;
+      background: var(--color-primary-5);
+      border-radius: 1px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      background: transparent;
+      border: none;
+      color: var(--color-neutral-9);
+      font-size: 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .icon-btn:hover { background: var(--color-neutral-2); color: var(--color-neutral-10); }
+    .icon-btn.icon-only { padding: 0; width: 32px; justify-content: center; border: 1px solid var(--color-neutral-4); }
+    /* 激活态:用于「列管理」等带下拉的图标按钮,下拉打开时显示主色边框 + 主色图标(无背景色) */
+    .icon-btn.icon-only.active {
+      border: 1px solid var(--color-primary-5);
+      color: var(--color-primary-5);
+    }
+    .icon-btn.icon-only.active .ip-icon { color: var(--color-primary-5); }
+    .icon-btn .ip-icon { color: var(--color-neutral-7); font-size: 14px; display: inline-flex; align-items: center; }
+    .icon-btn .ip-icon svg { width: 14px; height: 14px; display: block; }
+
+    .avatar {
+      height: 24px;
+      padding: 0 12px;
+      border-radius: 24px;
+      background: #ffffff;
+      border: 1px solid #c7cdd8;
+      color: var(--color-neutral-9);
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center; justify-content: center;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    /* =========================================================
+       Sidebar (192px)  ·  04-Navigation.md + 03-General.md §2.1
+       Sidebar icons use raw mode (preserve IconPark original colors);
+       default + selected are two distinct icons toggled by CSS.
+    ========================================================= */
+    .app-sidebar {
+      grid-area: sidebar;
+      background: var(--color-neutral-1);
+      padding: 16px 0 16px 16px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .app-sidebar::-webkit-scrollbar { width: 6px; }
+    .app-sidebar::-webkit-scrollbar-track { background: transparent; }
+    .app-sidebar::-webkit-scrollbar-thumb {
+      background-color: var(--color-neutral-3);
+      background-clip: padding-box;
+      border-top: 20px solid transparent;
+      border-bottom: 20px solid transparent;
+      border-radius: 3px / 23px;
+    }
+    .app-sidebar::-webkit-scrollbar-thumb:hover { background-color: var(--color-neutral-4); }
+    .menu-group { margin-bottom: 8px; }
+    .menu-group + .menu-group {
+      padding-top: 16px;
+      margin-top: 0;
+      border-top: 1px solid transparent;
+      border-image: linear-gradient(90deg, rgb(193, 203, 224) 0%, rgba(193, 203, 224, 0) 100%) 1 / 1 / 0 stretch;
+    }
+    .menu-item {
+      position: relative;
+      height: 40px;
+      line-height: 40px;
+      padding: 0 16px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      border: .5px solid transparent;
+      border-radius: var(--radius-md);
+      transition: all .15s ease;
+    }
+    .menu-item:hover {
+      background-image: linear-gradient(to right, #e3e7ed, #f3f6fc), linear-gradient(90deg, #c7cdd8, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      font-weight: 500;
+    }
+    .menu-item .menu-icon { font-size: 18px; }
+    .menu-item .menu-icon.icon-def { display: inline-flex; }
+    .menu-item .menu-icon.icon-sel { display: none; }
+    .menu-item.active .menu-icon.icon-def,
+    .menu-item.has-sub.has-active .menu-icon.icon-def { display: none; }
+    .menu-item.active .menu-icon.icon-sel,
+    .menu-item.has-sub.has-active .menu-icon.icon-sel { display: inline-flex; }
+
+    .menu-item.active {
+      color: var(--color-primary-5);
+      background-image: linear-gradient(to right, #E5EEFF, #F4F8FF), linear-gradient(90deg, #b3ccff, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      font-weight: 500;
+      border-radius: 8px 0 0 8px;
+      margin-right: 0;
+    }
+
+    /* Sub-menu (level 2)  ·  04-Navigation.md §3.6 */
+    .menu-item.has-sub { position: relative; }
+    .menu-arrow {
+      margin-left: auto;
+      color: var(--color-neutral-7);
+      font-size: 12px;
+      transition: transform .2s ease;
+      flex-shrink: 0;
+    }
+    .menu-item.has-sub.expanded .menu-arrow { transform: rotate(90deg); }
+    .menu-sub {
+      margin-top: -16px;
+      margin-bottom: 16px;
+      padding-top: 4px;
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height .25s ease;
+    }
+    .menu-item.has-sub.expanded + .menu-sub { max-height: 320px; }
+    .menu-sub .menu-item.sub-item {
+      display: block;
+      height: 40px;
+      line-height: 40px;
+      padding: 0 8px 0 28px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      margin: 0 16px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-sub .menu-item.sub-item:hover { color: var(--color-neutral-10); font-weight: 500; }
+    .menu-sub .menu-item.sub-item.active {
+      color: var(--color-primary-5);
+      background-image: linear-gradient(to right, #E5EEFF, #F4F8FF), linear-gradient(90deg, #b3ccff, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      border-radius: var(--radius-md);
+      margin-right: 16px;
+      font-weight: 500;
+    }
+    .menu-item.has-sub.has-active {
+      color: var(--color-primary-5);
+      font-weight: 400;
+      background-image: none;
+    }
+    .menu-item.has-sub.has-active .menu-arrow { color: var(--color-primary-5); }
+    /* =========================================================
+       Content area  ·  24px padding
+    ========================================================= */
+    .app-content {
+      grid-area: content;
+      padding: 16px 24px 24px 24px;
+      overflow: auto;
+    }
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 40px;
+      margin-bottom: 16px;
+    }
+    .tab-nav {
+      display: flex;
+      gap: 24px;
+      height: 34px;
+      padding-bottom: 0px;
+      margin-bottom: 16px;
+    }
+    .tab-item {
+      position: relative;
+      padding-bottom: 12px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      cursor: pointer;
+      transition: color .15s ease;
+    }
+    .tab-item:hover { color: var(--color-primary-5); }
+    .tab-item.active {
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+    .tab-item.active::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 0;
+      height: 2px;
+      background: var(--color-primary-5);
+    }
+    /* Tab panes: only the active pane is shown */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .page-title-row { display: flex; flex-direction: column; gap: 4px; }
+    .page-title {
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--color-neutral-10);
+    }
+    .page-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .page-title-icon {
+      font-size: 14px;
+      color: var(--color-neutral-9);
+      cursor: pointer;
+    }
+    .page-actions { display: flex; gap: 8px; align-items: center; }
+    /* =========================================================
+       Buttons  ·  03-General.md
+       large 40 / middle 32 (default) / small 24
+    ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1px solid var(--color-neutral-4);
+      background: #fff;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s ease;
+    }
+    .btn:hover { color: var(--color-primary-5); border-color: var(--color-primary-5); }
+    .btn:active { color: var(--color-primary-6); border-color: var(--color-primary-6); }
+    .btn .ip-icon { color: var(--color-neutral-9); font-size: 14px; }
+    .btn:hover .ip-icon { color: var(--color-primary-5); }
+
+    .btn-primary {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+      color: #fff;
+    }
+    .btn-primary .ip-icon { color: #fff; }
+    .btn-primary:hover .ip-icon { color: #fff; }
+    .btn-primary:hover {
+      background: var(--color-primary-3);
+      border-color: var(--color-primary-3);
+      color: #fff;
+    }
+    .btn-primary:active {
+      background: var(--color-primary-6);
+      border-color: var(--color-primary-6);
+      color: #fff;
+    }
+
+    .btn-text {
+      background: transparent;
+      border-color: transparent;
+      color: var(--color-primary-5);
+      padding: 0 8px;
+    }
+    .btn-text:hover { background: var(--color-primary-1); color: var(--color-primary-5); border-color: transparent; }
+    .btn-text.danger { color: var(--color-error); }
+    .btn-text.danger:hover { background: var(--color-error-bg); }
+    .btn-text .ip-icon { color: inherit; }
+
+    .btn-large { height: 40px; padding: 0 16px; font-size: 16px; }
+    .btn-large .ip-icon { font-size: 16px; }
+    .btn-small { height: 28px; padding: 0 12px; font-size: 14px; }
+    .btn-small .ip-icon { font-size: 14px; }
+
+    .btn[disabled], .btn-primary[disabled] {
+      background: var(--color-neutral-2) !important;
+      border-color: var(--color-neutral-2) !important;
+      color: var(--color-neutral-4) !important;
+      cursor: not-allowed;
+    }
+    .btn[disabled] .ip-icon, .btn-primary[disabled] .ip-icon { color: var(--color-neutral-4) !important; }
+
+    /* 全局按钮标准:2 字按钮文字中间加空格(letter-spacing),
+       3 字及以上不处理。
+       仅适用于"有固定背景区域"的按钮(.btn / .btn-primary / .select-footer-btn 等),
+       纯文字按钮(.btn-text,如 row-actions 里的"编辑""更多")无背景区域,不参与此规则。
+       JS 检测按钮纯文字长度,只为 2 字按钮加 .char-2 类。 */
+    .btn.char-2, .select-footer-btn.char-2 {
+      letter-spacing: 0.25em;
+      text-indent: 0.25em;
+    }
+    .custom-select { position: relative; width: 180px; height: 32px; }
+    .custom-select .select-trigger {
+      position: relative;
+      width: 100%;
+      height: 32px;
+      padding: 0 32px 0 12px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--color-neutral-10);
+      background: #fff;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+      outline: none;
+      transition: all .15s ease;
+    }
+    .custom-select .select-trigger:hover { border-color: var(--color-primary-3); }
+    .custom-select.open .select-trigger {
+      border-color: var(--color-primary-5);
+      box-shadow: 0 0 0 2px var(--color-primary-2);
+    }
+    .custom-select .select-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 22px;
+    }
+    .custom-select .select-arrow {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-neutral-6);
+      transition: transform .15s ease;
+      pointer-events: none;
+      font-size: 12px;
+      display: inline-flex;
+    }
+    .custom-select.open .select-arrow { transform: translateY(-50%) rotate(180deg); }
+
+    .custom-select .select-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2-down);
+      z-index: 50;
+      max-height: 320px;
+      display: none;
+      flex-direction: column;
+    }
+    .custom-select.open .select-dropdown { display: flex; }
+    /* dropup 变体:下拉向上展开(用于分页等位于底部的场景) */
+    .custom-select.dropup .select-dropdown {
+      top: auto;
+      bottom: calc(100% + 4px);
+    }
+    /* 单选下拉沿用旧行为:整个 dropdown 滚动 */
+    .custom-select:not(.multi) .select-dropdown { overflow-y: auto; padding: 4px; }
+    .custom-select .select-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background .12s ease;
+    }
+    .custom-select .select-option:hover { background: var(--color-neutral-2); }
+    .custom-select .select-option.selected {
+      background: var(--color-primary-1);
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+    .custom-select .opt-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    /* =========================================================
+       Message Toast  ·  07-Feedback.md (Message)
+    ========================================================= */
+    .message-toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-3-down);
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .25s ease;
+    }
+    .message-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .message-toast .msg-icon { display: inline-flex; font-size: 16px; }
+    .message-toast.success .msg-icon { color: var(--color-success); }
+    .message-toast.info .msg-icon { color: var(--color-primary-5); }
+    .message-toast.warning .msg-icon { color: var(--color-warning); }
+    .message-toast.error .msg-icon { color: var(--color-error); }
+    /* =========================================================
+       创建集群 表单页(create-cluster.html)—— 独立步骤向导页,
+       顶部/左侧导航不变,主内容为分步表单。 11-Page Pattern - Wizard Page.md
+    ========================================================= */
+    .view-create { padding: 0; }
+    .cf-card { width: 100%; background: #fff; border-radius: 8px; box-shadow: var(--shadow-1-down); }
+    .cf-header { display: flex; align-items: center; gap: 8px; padding: 16px 24px; border-bottom: 1px solid var(--color-neutral-3); }
+    .cf-title { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--color-neutral-10); }
+    .cf-body { padding: 24px; }
+    .cf-section { margin-bottom: 24px; }
+    .cf-section:last-of-type { margin-bottom: 0; }
+    .cf-section-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--color-neutral-10); margin-bottom: 8px; }
+    .cf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 24px; }
+    .cf-field { display: flex; flex-direction: column; min-width: 0; }
+    .cf-field.full { grid-column: 1 / -1; }
+    .cf-label { font-size: 14px; line-height: 22px; color: var(--color-neutral-10); margin-bottom: 8px; height: 22px; }
+    /* 输入/下拉基础样式(高度/边框/圆角/字号)。注:拆分时曾被误删——
+       清理死规则 .cf-textarea 时连带命中了本条组合选择器末尾的 .cf-textarea */
+    .cf-input, .cf-select { height: 32px; padding: 0 12px; border: 1px solid var(--color-neutral-4); border-radius: var(--radius-md); font-size: 14px; color: var(--color-neutral-10); background: #fff; outline: none; transition: border-color .15s ease, box-shadow .15s ease; box-sizing: border-box; }
+    /* cf-select 复用 .select-trigger(组件-下拉框)视觉样式:hover/focus 同步 */
+    .cf-select { width: 100%; padding: 0 32px 0 12px; appearance: none; -webkit-appearance: none; cursor: pointer; text-align: left; font-family: inherit; transition: all .15s ease; }
+    .cf-select:hover { border-color: var(--color-primary-3); }
+    /* 表单里的 custom-select 铺满字段宽度 */
+    .cf-custom-select { width: 100%; }
+    .cf-input:focus, .cf-select:focus, .cf-textarea:focus { border-color: var(--color-primary-5); box-shadow: 0 0 0 2px var(--color-primary-2); }
+    .cf-input::placeholder, .cf-textarea::placeholder { color: var(--color-neutral-5); }
+    /* 步骤导航条 */
+    .steps-bar { display: flex; align-items: center; padding: 8px 24px 16px; }
+    .step-item { display: flex; align-items: center; gap: 8px; color: var(--color-neutral-6); font-size: 16px; white-space: nowrap; }
+    .step-item .step-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-neutral-3); color: var(--color-neutral-6); font-size: 14px; font-weight: 500; flex-shrink: 0; }
+    .step-item.active { color: var(--color-primary-5); font-weight: 500; }
+    .step-item.active .step-num { background: var(--color-primary-5); color: #fff; }
+    .step-item.done { color: var(--color-primary-5); }
+    .step-item.done .step-num { background: var(--color-primary-1); }
+    .step-item.done + .step-connector { background: var(--color-primary-5); }
+    .step-connector { flex: 1; height: 1px; background: var(--color-neutral-4); margin: 0 12px; min-width: 20px; }
+    /* 单选组 */
+    .radio-group { display: flex; align-items: center; height: 32px; gap: 24px; flex-wrap: wrap; }
+    .radio-item { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: var(--color-neutral-10); }
+    .radio-item input[type="radio"] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--color-neutral-4); border-radius: 50%; background: #fff; cursor: pointer; position: relative; transition: all .15s ease; }
+    .radio-item input[type="radio"]:checked { border-color: var(--color-primary-5); background: #fff; }
+    .radio-item input[type="radio"]:checked::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary-5); }
+    .radio-item input[type="radio"]:hover { border-color: var(--color-primary-5); }
+    /* radio-item 内嵌 checkbox(如「启动强密码」):16x16、倒角 2px、选中主色底白勾。
+       此前选择器只覆盖 type="radio",checkbox 落入浏览器原生渲染(尺寸/倒角/间距均不符) */
+    .radio-item input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--color-neutral-4); border-radius: 3px; background: #fff; cursor: pointer; position: relative; transition: all .15s ease; flex-shrink: 0; }
+    .radio-item input[type="checkbox"]:hover { border-color: var(--color-primary-5); }
+    .radio-item input[type="checkbox"]:checked { border-color: var(--color-primary-5); background: var(--color-primary-5); }
+    .radio-item input[type="checkbox"]:checked::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    /* 步骤内容 */
+    .step-pane { display: none; }
+    .step-pane.active { display: block; }
+    .step-actions { position: fixed; bottom: 0; left: 192px; right: 0; z-index: 50; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px; border-top: 1px solid var(--color-neutral-3); background: #ffffff; box-shadow: var(--shadow-1-up); }
+    .step-actions[hidden] { display: none; }
+    .step-actions .btn { height: 40px; }
+    .step-empty { padding: 64px 24px; text-align: center; color: var(--color-neutral-6); font-size: 14px; }
+    /* 一体机列表表 */
+    .appliance-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    .appliance-table th { height: 38px; padding: 0 12px 0 16px; text-align: left; color: var(--color-neutral-8); background: var(--color-neutral-1); border-bottom: 1px solid var(--color-neutral-3); white-space: nowrap; font-weight: 500; position: relative; }
+    .appliance-table th:not(:last-child)::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1px; height: 14px; background: #c7cdd8; }
+    .appliance-table td { height: 38px; padding: 0 12px 0 16px; color: var(--color-neutral-10); white-space: nowrap; line-height: 22px; }
+    .appliance-table tbody tr:last-child td { border-bottom: 1px solid var(--color-neutral-3); }
+    .appliance-table tbody tr:nth-child(even):not(:hover) td { background: var(--color-neutral-1); }
+    .appliance-table tbody tr:hover td { background: var(--color-primary-1); }
+    .status-dot { display: inline-flex; align-items: center; gap: 6px; }
+    .status-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--color-success); flex-shrink: 0; }
+    /* 开关组件 */
+    .cf-switch { display: inline-flex; align-items: center; height: 32px; }
+    .cf-switch-track { width: 36px; height: 20px; border-radius: 10px; background: var(--color-neutral-4); position: relative; cursor: pointer; transition: background .2s ease; flex-shrink: 0; }
+    .cf-switch-track::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s ease; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+    .cf-switch.on .cf-switch-track { background: var(--color-primary-5); }
+    .cf-switch.on .cf-switch-track::after { transform: translateX(16px); }
+    /* 提示图标 */
+    .cf-tip { display: inline-flex; justify-content: center; width: 16px; height: 16px; color: var(--color-neutral-6); cursor: help; margin-left: 4px; flex-shrink: 0; vertical-align: top; position: relative; top: 50%; transform: translateY(-50%); }
+    /* Tooltip(对齐 OceanBase Design 规范):白底、二级投影、在图标上方、4px间距、向下三角箭头 */
+    .cf-tip[data-tooltip]:not(.cf-tip-pop):hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 300px;
+      background: #ffffff;
+      color: var(--color-neutral-8);
+      font-size: 14px;
+      font-style: normal;
+      line-height: 22px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      box-shadow: var(--shadow-2-down);
+      z-index: 1000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    /* Tooltip 箭头:向下三角,8px宽,从框底部突出 */
+    .cf-tip[data-tooltip]:not(.cf-tip-pop):hover::before {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 6px solid #ffffff;
+      filter: drop-shadow(0 1px 1px rgba(19,29,48,.04));
+      z-index: 1001;
+      pointer-events: none;
+    }
+    /* Zone 配置网格(4列) */
+    .cf-zone-grid { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr 0.8fr; gap: 12px; margin-bottom: 12px; }
+    .cf-add-zone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 16px; border: none; border-radius: 6px; background: #fff; color: var(--color-neutral-10); font-size: 14px; cursor: pointer; position: relative; }
+    /* 虚线框 4px+4px:repeating-linear-gradient + mask 实现可圆角的虚线边框(border-image 不支持圆角) */
+    .cf-add-zone::before { content: ''; position: absolute; inset: 0; border-radius: 6px; padding: 1px; background:
+      repeating-linear-gradient(90deg, var(--color-neutral-4) 0 4px, transparent 4px 8px) top left / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, var(--color-neutral-4) 0 4px, transparent 4px 8px) bottom left / 100% 1px no-repeat,
+      repeating-linear-gradient(0deg, var(--color-neutral-4) 0 4px, transparent 4px 8px) left top / 1px 100% no-repeat,
+      repeating-linear-gradient(0deg, var(--color-neutral-4) 0 4px, transparent 4px 8px) right top / 1px 100% no-repeat; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude; pointer-events: none; }
+    .cf-add-zone .ip-icon { color: var(--color-neutral-8); }
+    /* Popover(帮助气泡):白底浮层,尺寸=内容+内边距(上下8px/左右12px) + 下箭头(与 cf-tip 图标居中对齐) */
+    .cf-popover { position: fixed; z-index: 1100; width: max-content; max-width: 300px; padding: 8px 12px; background: #fff; border-radius: var(--radius-md); box-shadow: var(--shadow-2-down); box-sizing: border-box; }
+    .cf-popover-content { font-size: 14px; line-height: 22px; color: var(--color-neutral-10); }
+    .cf-popover-arrow { position: absolute; bottom: -5px; width: 10px; height: 10px; background: #fff; transform: rotate(45deg); }
+    /* 新增 Zone 按钮:宽屏=前 4 列总宽 1332;窗口化=容器宽-删除列 24(随行收缩),右缘与 Zone优先级 列右缘对齐 */
+    .zone-actions-row .cf-add-zone { width: min(1332px, calc(100% - 24px)); justify-content: center; box-sizing: border-box; }
+    .cf-add-zone:hover { background: var(--color-primary-1); }
+    /* 参数配置表 */
+    .param-table-scroll { overflow-x: auto; }
+    .cf-param-table { width: 100%; min-width: 1332px; table-layout: fixed; border-collapse: collapse; font-size: 14px; line-height: 22px; margin-top: 8px; }
+    .cf-param-table th { height: 38px; padding: 0 8px 0 12px; text-align: left; color: var(--color-neutral-8); background: var(--color-neutral-1); border-bottom: 1px solid var(--color-neutral-3); white-space: nowrap; font-weight: 500; position: relative; }
+    .cf-param-table th:not(:last-child)::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1px; height: 14px; background: #c7cdd8; }
+    .cf-param-table td { height: 38px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--color-neutral-3); color: var(--color-neutral-10); font-size: 14px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cf-param-table td:last-child { color: var(--color-neutral-6); }
+    .cf-param-table td .cf-tip { vertical-align: middle; position: static; top: auto; transform: none; }
+    .cf-param-table .param-input { width: 100%; height: 28px; padding: 0 8px; border: 1px solid var(--color-neutral-4); border-radius: var(--radius-sm); font-size: 14px; color: var(--color-neutral-10); background: #fff; outline: none; box-sizing: border-box; }
+    .cf-param-table .param-input:focus { border-color: var(--color-primary-5); box-shadow: 0 0 0 2px var(--color-primary-2); }
+    /* 参数值数字步进器:右侧上下箭头(8x8)带横向分割线,步进时解析数字部分 ±1 并保留单位后缀(ms/s/M) */
+    .param-stepper { position: relative; display: flex; }
+    .param-stepper .param-input { padding-right: 20px; }
+    .param-stepper .stepper-btns { position: absolute; top: 0; bottom: 0; right: 1px; display: flex; flex-direction: column; width: 16px; border-left: 1px solid var(--color-neutral-4); }
+    .param-stepper .stepper-up { flex: 1; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 1px; border-bottom: 1px solid var(--color-neutral-4); }
+    .param-stepper .stepper-down { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding-top: 1px; }
+    .param-stepper .stepper-up svg { transform: translateY(-1px); }
+    .param-stepper .stepper-down svg { transform: translateY(1px); }
+    .param-stepper .stepper-btns .ip-icon { display: inline-flex; color: var(--color-neutral-6); cursor: pointer; }
+    .param-stepper .stepper-btns .ip-icon:hover { color: var(--color-primary-5); }
+    .param-stepper .stepper-btns svg { width: 8px; height: 8px; display: block; }
+    /* 说明列 hover 提示:复用 cf-tip 浮层(白底+投影+三角),浮层左对齐文字、宽度自适应换行 */
+    .cf-param-table .td-tip.cf-tip { display: inline; width: auto; height: auto; margin-left: 0; justify-content: flex-start; cursor: help; }
+    .cf-param-table .td-tip[data-tooltip]:hover::after { white-space: normal; width: max-content; max-width: 300px; left: 0; transform: none; text-align: left; }
+    .cf-param-table .td-tip[data-tooltip]:hover::before { left: 0; transform: none; }
+    .cf-param-table td:hover { overflow: visible; position: relative; z-index: 5; background: #fff; }
+    /* ONM 配置步骤(03) — 依据源文件结构树实测(0:47554「02表格」):
+       表头38 / 行高38不含1px分割线 / 控件224x32 / 标签列136(文字距左16) / 列距16 / 表宽620 */
+    .cf-optional { font-size: 14px; color: var(--color-neutral-6); }
+    .onm-table { width: 100%; max-width: 620px; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    .onm-table thead th { height: 38px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
+    .onm-table .onm-row-head { font-weight: 400; color: var(--color-neutral-10); white-space: nowrap; }
+    .onm-table tbody .onm-row-head { width: 136px; padding: 0 16px; background: none; text-align: left; }
+    .onm-table tbody td, .onm-table tbody th { border-bottom: 1px solid var(--color-neutral-3); }
+    .onm-table tbody td { height: 38px; padding: 3px 16px 3px 0; }
+    .onm-table .cf-input { width: 224px; }
+    .onm-table .cf-select { width: 224px; }
+    .onm-table .cf-custom-select { width: 224px; }
+    .onm-test-btn { margin-top: 16px; }
+    .onm-enable { display: flex; align-items: center; gap: 8px; margin-top: 24px; }
+    .onm-enable-label { font-size: 14px; color: var(--color-neutral-10); }
+    /* NUMA 绑定配置步骤(04) — 依据源文件结构树实测(0:46701):
+       表格840宽 / 表头38 / 行高38含1px底线 / 列起点 x16-x276-x636(下拉184x32) / 组标题-表格距8 / 组距及启用行距24 */
+    /* 启用行:NUMA 的是 cf-body 首元素,间距只来自 padding(24);ONM 的前面有表格,需 margin 24 */
+    .numa-enable, .onm-enable { display: flex; align-items: center; gap: 8px; }
+    .onm-enable { margin-top: 24px; }
+    .numa-host-group { margin-top: 24px; }
+    .numa-host-head { display: flex; align-items: center; justify-content: space-between; max-width: 840px; margin-bottom: 8px; }
+    .numa-host-name { font-size: 14px; color: var(--color-neutral-10); }
+    .numa-topo-link { font-size: 14px; color: var(--color-primary-5); cursor: pointer; }
+    .numa-table { width: 100%; max-width: 840px; border-collapse: collapse; font-size: 14px; }
+    .numa-table thead th { height: 38px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
+    /* cf-tip 的 top:50% 居中 hack 只适用于 flex 的 cf-label;th 内用 inline-flex wrapper 真居中 */
+    .th-inline { display: inline-flex; align-items: center; }
+    .numa-table thead th .cf-tip { position: static; top: auto; transform: none; }
+    .numa-table thead th:first-child { padding-left: 16px; }
+    .numa-table tbody td { height: 38px; padding: 3px 12px; color: var(--color-neutral-10); border-bottom: 1px solid var(--color-neutral-3); }
+    .numa-table tbody td:first-child { padding-left: 16px; }
+    .numa-table .cf-select { width: 184px; }
+    .numa-table .cf-custom-select { width: 184px; }
+    .numa-table .cf-custom-select .select-trigger { height: 32px; }
+    .numa-col-observer { width: 260px; }
+    .numa-col-path { width: 360px; }
+    .numa-path { max-width: 336px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* NUMA 拓扑弹窗(04-02) — 依据源文件结构树实测(0:46078): 796x469 @top100 水平居中;
+       Node卡748x313(N1底) / 信息行标签N6值N10 / 进度条400x10填充78% / CPU核54x28六列两栏列优先 40核 / 操作区右对齐含禁用下一步 */
+    .numa-modal-mask { position: fixed; inset: 0; background: rgba(19, 29, 48, .45); z-index: 100; }
+    .numa-modal { position: absolute; top: 100px; left: 50%; transform: translateX(-50%); width: 796px; height: 469px; box-sizing: border-box; background: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-3-down); padding: 20px 24px 24px; }
+    .numa-modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .numa-modal-title { font-size: 16px; font-weight: 500; color: var(--color-neutral-10); }
+    .numa-modal-close { position: absolute; top: 16px; right: 16px; color: var(--color-neutral-6); cursor: pointer; }
+    /* Node 卡:白底+1px 边框,仅顶部标题条(46px)有 N1 色带 — 源文件 0:46078 标题行独立 bg 746x46 */
+    .numa-node-card { margin-top: 24px; box-sizing: border-box; height: 313px; background: #fff; border: 1px solid var(--color-neutral-3); border-radius: var(--radius-md); padding: 0 0 16px; overflow: hidden; }
+    .numa-node-title { height: 46px; display: flex; align-items: center; padding: 0 15px; background: var(--color-neutral-1); font-size: 14px; color: var(--color-neutral-10); }
+    .numa-node-row { display: flex; align-items: center; margin-top: 16px; padding: 0 16px 0 15px; font-size: 14px; }
+    .numa-node-row.numa-node-info { display: grid; grid-template-columns: 373px 1fr; }
+    .numa-info-pair { display: flex; }
+    .numa-label { color: var(--color-neutral-8); }
+    .numa-value { color: var(--color-neutral-10); }
+    .numa-progress { width: 400px; height: 10px; border-radius: 5px; background: var(--color-neutral-3); overflow: hidden; margin: 0 8px; }
+    .numa-progress-fill { height: 100%; background: var(--color-primary-5); border-radius: 5px; }
+    .numa-progress-pct { color: var(--color-neutral-6); }
+    .numa-cpus { display: flex; gap: 6px; margin-top: 6px; padding: 0 16px 0 15px; }
+    .numa-cpu-col { display: flex; flex-direction: column; gap: 6px; }
+    .numa-cpu-row { display: flex; gap: 6px; }
+    .numa-cpu { width: 54px; height: 28px; display: flex; align-items: center; justify-content: center; background: var(--color-neutral-3); border-radius: var(--radius-sm); font-size: 14px; color: var(--color-neutral-10); }
+    /* 负载均衡配置步骤(05) — 依据源文件结构树实测(0:45642 新建 / 0:45211 外部):
+       radio距启用行24 / 表格距radio24 / 新建三列(输入框204-284-204, 列起点8/228/528, 表940) 外部两列(284-204, 列起点8/308, 表530) / 行38含1px底线 / 测试按钮距表格16 */
+    .lb-wrap { margin-top: 24px; }
+    .lb-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    #lb-create .lb-table { max-width: 940px; }
+    #lb-external .lb-table { max-width: 530px; }
+    .lb-table thead th { height: 38px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
+    .lb-table thead th:first-child { padding-left: 8px; }
+    .lb-table tbody td { height: 38px; padding: 3px 12px 3px 0; border-bottom: 1px solid var(--color-neutral-3); }
+    .lb-table tbody td:first-child { padding-left: 8px; }
+    .lb-table .cf-input { width: 100%; }
+    .lb-col-net { width: 220px; }
+    .lb-col-ip { width: 300px; }
+    .lb-table-external .lb-col-ip, #lb-external .lb-col-ip { width: 300px; }
+    .lb-test-btn { margin-top: 16px; }
+    /* 配置集群架构形态(02-01/02-02/02-03)与 OBServer 章节 — 依据源文件结构树实测(0:52634/0:51409/0:50287):
+       三形态 = 基本信息卡(单机无 OBProxy 软件包字段,标题「一体机基本信息」) + 副本卡(分布式/仲裁 3 Zone, 单机 1 Zone) + 共享 OBServer 大卡;
+       OBServer 子区标题 16px / 字段三列(输入框 442x32) / 端口标签块 50x24 间距 8 / 存储表按 QOB 分组 940 宽 / 规格字段含单位与推荐值提示 */
+    .arch-form[hidden] { display: none; }
+    .ob-subtitle { display: flex; align-items: center; font-size: 16px; font-weight: 500; color: var(--color-neutral-10); margin: 24px 0 16px; }
+    /* cf-tip 的 top:50% hack 只适用于 flex 的 cf-label;ob-subtitle 内用 flex align-items 居中 */
+    .ob-subtitle .cf-tip { position: static; top: auto; transform: none; }
+    .ob-subtitle:first-of-type { margin-top: 0; }
+    .ob-subtitle .cf-tip { vertical-align: -3px; }
+    .ob-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .ob-port-box { display: flex; gap: 4px; width: 100%; padding: 4px; border: 1px solid var(--color-neutral-4); border-radius: var(--radius-md); background: #fff; box-sizing: border-box; cursor: pointer; }
+    .ob-port-tag { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 24px; background: var(--color-neutral-1); border: 1px solid var(--color-neutral-3); border-radius: var(--radius-sm); font-size: 14px; color: var(--color-neutral-10); }
+    .ob-qob-title { font-size: 14px; color: var(--color-neutral-10); margin: 12px 0 8px; }
+    .ob-store-table { width: 100%; max-width: 940px; border-collapse: collapse; font-size: 14px; }
+    .ob-store-table th { height: 38px; padding: 0 8px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); position: relative; }
+    .ob-store-table th:not(:last-child)::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1px; height: 14px; background: #c7cdd8; }
+    .ob-store-table th:first-child { padding-left: 8px; }
+    .ob-store-table td { height: 38px; padding: 3px 8px; border-bottom: 1px solid var(--color-neutral-3); }
+    .ob-unit-field { display: flex; align-items: center; border: 1px solid var(--color-neutral-4); border-radius: var(--radius-md); background: #fff; }
+    .ob-unit-field:focus-within { border-color: var(--color-primary-5); box-shadow: 0 0 0 2px var(--color-primary-2); }
+    .ob-unit-field .cf-input { border: none; outline: none; box-shadow: none; flex: 1; min-width: 0; }
+    .ob-unit-field .cf-input:focus { box-shadow: none; }
+    .ob-unit { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-left: 1px solid var(--color-neutral-4); font-size: 14px; color: var(--color-neutral-10); }
+    .ob-hint { margin-top: 4px; font-size: 14px; color: var(--color-neutral-6); }
+    /* 副本设置动态增减(02) — div flex 行:行高32 行距8 列距8;列头纯文字22高;
+       主机列多选标签框(标签1px N4边框)支持下拉选择;行末删除icon ID 1263581 与输入行居中;单机无新增按钮 */
+    .zone-table { font-size: 14px; }
+    .zone-row { display: flex; align-items: center; height: 32px; margin-bottom: 8px; }
+    .zone-head { height: 22px; margin-bottom: 8px; }
+    .zone-cell { margin-right: 8px; min-width: 0; }
+    .zone-c1 { width: 252px; }
+    .zone-c2 { width: 472px; }
+    .zone-c3 { width: 412px; }
+    .zone-c4 { width: 172px; }
+    .zone-c5 { width: 16px; margin-right: 0; display: flex; justify-content: center; }
+    .zone-table .cf-input, .zone-table .cf-select, .zone-table .cf-custom-select, .zone-table .zone-host-box { width: 100%; box-sizing: border-box; min-width: 0; }
+    .zone-host-box { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 4px; border: 1px solid var(--color-neutral-4); border-radius: var(--radius-md); background: #fff; box-sizing: border-box; cursor: pointer; }
+    .zone-host-tags { display: flex; gap: 4px; flex: 1; min-width: 0; overflow: hidden; margin-right: 24px; }
+    .zone-host-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; background: var(--color-neutral-1); border: 1px solid var(--color-neutral-3); border-radius: var(--radius-sm); font-size: 14px; color: var(--color-neutral-10); white-space: nowrap; }
+    .zone-host-arrow { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--color-neutral-6); transition: transform .15s ease; }
+    .zone-host-box.open .zone-host-arrow { transform: translateY(-50%) rotate(180deg); }
+    .zone-host-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60; display: none; background: #fff; border-radius: var(--radius-md); box-shadow: var(--shadow-2-down); padding: 4px; max-height: 160px; overflow-y: auto; }
+    .zone-host-box.open .zone-host-dropdown { display: block; }
+    .zone-host-option { display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: var(--radius-sm); color: var(--color-neutral-10); cursor: pointer; }
+    .zone-host-option:hover { background: var(--color-neutral-2); }
+    .zone-host-option.selected { color: var(--color-primary-5); }
+    .zone-del { display: inline-flex; color: var(--color-neutral-7); cursor: pointer; }
+    .zone-actions-row { margin-bottom: 0; }
+    /* 保存集群汇总页(06) — 依据源文件结构树实测(0:44401 分布式&单机 / 0:43562 仲裁):
+       只读汇总,label N8 + value N10 / 只读表格 38 行高 + 1px N3 底线(矩阵表标准) / 仲裁独有章节 .arbiter-only 联动第 1 步集群架构 */
+    .sum-pair { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .sum-label { color: var(--color-neutral-8); }
+    .sum-value { color: var(--color-neutral-10); word-break: break-all; }
+    .sum-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .sum-grid-3 > .sum-pair { min-width: 0; }
+    .sum-grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+    .sum-grid-4 > .sum-pair { min-width: 0; }
+    .sum-grid-5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 16px; }
+    .sum-grid-5 > .sum-pair { min-width: 0; }
+    .sum-subtitle { font-size: 14px; font-weight: 500; color: var(--color-neutral-10); margin: 24px 0 12px; }
+    .sum-subtitle:first-of-type { margin-top: 0; }
+    .sum-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .sum-table th { height: 38px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
+    .sum-table td { height: 38px; padding: 0 12px; color: var(--color-neutral-10); border-bottom: 1px solid var(--color-neutral-3); }
+    .numa-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+    .numa-modal-actions .btn { height: 40px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ============== Header (48px) ============== -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand">
+          <!-- Logo: IconPark ID 1643180 — inlined as static SVG with only the 图层_1 layer preserved (03-GeneralProject.md §5.4) -->
+          <svg class="brand-logo" viewBox="0 0 1200 136" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ODM"><g data-name="图层_1"><path d="M209.06 77.22c-.06 2.24-.27 4.34-.63 6.3s-.95 3.79-1.76 5.5-1.97 3.32-3.49 4.83c-2.13 2.13-4.49 3.75-7.1 4.87-2.6 1.12-5.62 1.68-9.03 1.68s-6.44-.56-9.07-1.68c-2.63-1.12-5.01-2.74-7.14-4.87-1.51-1.51-2.67-3.12-3.49-4.83-.81-1.71-1.39-3.54-1.72-5.5-.34-1.96-.53-4.06-.59-6.3-.06-2.24-.08-4.65-.08-7.22s.03-4.98.08-7.22c.06-2.24.25-4.34.59-6.3.34-1.96.91-3.79 1.72-5.5.81-1.71 1.97-3.32 3.49-4.83 2.13-2.13 4.51-3.75 7.14-4.87s5.66-1.68 9.07-1.68 6.43.56 9.03 1.68c2.6 1.12 4.97 2.74 7.1 4.87 1.51 1.51 2.67 3.12 3.49 4.83.81 1.71 1.4 3.54 1.76 5.5.36 1.96.57 4.06.63 6.3.06 2.24.08 4.65.08 7.22s-.03 4.98-.08 7.22ZM197.34 62.9c-.08-1.88-.24-3.43-.46-4.66-.22-1.23-.53-2.23-.92-2.98-.39-.76-.87-1.44-1.43-2.06-.84-.95-1.89-1.72-3.15-2.31-1.26-.59-2.7-.88-4.33-.88s-3.08.29-4.37.88c-1.29.59-2.35 1.36-3.19 2.31-.56.62-1.02 1.3-1.39 2.06-.36.76-.66 1.75-.88 2.98-.22 1.23-.38 2.79-.46 4.66-.08 1.88-.13 4.24-.13 7.1s.04 5.22.13 7.1c.08 1.88.24 3.43.46 4.66.22 1.23.52 2.23.88 2.98.36.76.83 1.44 1.39 2.06.84.95 1.9 1.72 3.19 2.31 1.29.59 2.74.88 4.37.88s3.07-.29 4.33-.88c1.26-.59 2.31-1.36 3.15-2.31.56-.62 1.04-1.3 1.43-2.06.39-.76.7-1.75.92-2.98.22-1.23.38-2.79.46-4.66.08-1.88.13-4.24.13-7.1s-.04-5.22-.13-7.1ZM245.64 98.94c-2.32.98-5 1.47-8.02 1.47-2.18 0-4.44-.34-6.76-1.01-2.32-.67-4.42-1.86-6.3-3.57-1.88-1.71-3.43-4-4.66-6.89-1.23-2.88-1.85-6.54-1.85-10.96s.62-8.08 1.85-10.96c1.23-2.88 2.79-5.17 4.66-6.85 1.88-1.68 3.98-2.86 6.3-3.53 2.32-.67 4.58-1.01 6.76-1.01 3.02 0 5.7.48 8.02 1.43 2.32.95 4.47 2.44 6.43 4.45l-7.39 7.39c-1.12-1.23-2.21-2.11-3.28-2.65-1.06-.53-2.32-.8-3.78-.8-2.58 0-4.65.95-6.22 2.86-.84 1.06-1.46 2.35-1.85 3.86-.39 1.51-.59 3.44-.59 5.8 0 4.48.81 7.73 2.44 9.74 1.57 1.9 3.64 2.86 6.22 2.86 1.46 0 2.72-.27 3.78-.8 1.06-.53 2.16-1.41 3.28-2.65l7.39 7.31c-1.96 2.02-4.1 3.51-6.43 4.49ZM267.6 81.42c0 2.86.83 5.19 2.48 7.01 1.65 1.82 4.02 2.73 7.1 2.73 2.41 0 4.31-.34 5.71-1.01 1.4-.67 2.8-1.71 4.2-3.11l6.64 6.47c-1.12 1.12-2.24 2.1-3.36 2.94-1.12.84-2.34 1.55-3.65 2.14-1.32.59-2.76 1.04-4.33 1.34-1.57.31-3.33.46-5.29.46-2.58 0-5.08-.34-7.52-1.01s-4.59-1.86-6.47-3.57c-1.88-1.71-3.39-4-4.54-6.89-1.15-2.88-1.72-6.54-1.72-10.96 0-3.58.46-6.76 1.39-9.53s2.23-5.11 3.91-7.01c1.68-1.9 3.68-3.35 6.01-4.33 2.32-.98 4.91-1.47 7.77-1.47 3.02 0 5.73.53 8.11 1.6 2.38 1.06 4.38 2.52 6.01 4.37 1.62 1.85 2.86 4.05 3.7 6.59.84 2.55 1.26 5.33 1.26 8.36v4.87h-27.38Zm16.34-9.95c-.14-.7-.38-1.44-.71-2.23-.62-1.29-1.53-2.36-2.73-3.23-1.21-.87-2.73-1.3-4.58-1.3s-3.37.43-4.58 1.3a8.468 8.468 0 0 0-2.73 3.23c-.34.79-.57 1.53-.71 2.23s-.24 1.53-.29 2.48h16.63c-.06-.95-.15-1.78-.29-2.48ZM327.5 99.9v-3.78c-1.46 1.46-2.98 2.52-4.58 3.19-1.6.67-3.65 1.01-6.17 1.01-4.87 0-8.6-1.29-11.17-3.86-1.18-1.23-2.07-2.69-2.69-4.37-.62-1.68-.92-3.5-.92-5.46 0-1.74.31-3.37.92-4.91.62-1.54 1.54-2.88 2.77-4.03 1.23-1.15 2.78-2.06 4.66-2.73 1.88-.67 4.07-1.01 6.59-1.01h10.33v-2.18c0-2.41-.63-4.16-1.89-5.25-1.26-1.09-3.35-1.64-6.26-1.64-1.06 0-1.99.07-2.77.21-.79.14-1.5.35-2.14.63-.64.28-1.25.64-1.81 1.09-.56.45-1.12 1.01-1.68 1.68l-6.97-6.8c2.13-2.35 4.38-3.95 6.76-4.79 2.38-.84 5.39-1.26 9.03-1.26 6.16 0 10.81 1.29 13.94 3.86 3.14 2.58 4.7 6.44 4.7 11.59V99.9h-10.67Zm-.26-18.48h-8.65c-1.96 0-3.47.43-4.54 1.3-1.06.87-1.6 2.09-1.6 3.65s.52 2.73 1.55 3.65c1.04.92 2.62 1.39 4.75 1.39 1.51 0 2.8-.11 3.86-.34 1.06-.22 2.07-.81 3.02-1.76 1.06-1.01 1.6-2.86 1.6-5.54v-2.35ZM375.38 99.9V73.44c0-1.51-.21-2.77-.63-3.78-.42-1.01-.98-1.82-1.68-2.44-.7-.62-1.48-1.06-2.35-1.34-.87-.28-1.72-.42-2.56-.42s-1.69.14-2.56.42c-.87.28-1.65.73-2.35 1.34-.7.62-1.27 1.43-1.72 2.44-.45 1.01-.67 2.27-.67 3.78V99.9h-10.92V56.14h10.67v4.03c1.46-1.51 3.14-2.65 5.04-3.4 1.9-.76 3.86-1.13 5.88-1.13 2.18 0 4.14.34 5.88 1.01 1.73.67 3.22 1.62 4.45 2.86 1.79 1.79 2.98 3.71 3.57 5.75.59 2.04.88 4.27.88 6.68v27.97h-10.92ZM440.9 90.07c-.9 2.13-2.16 3.92-3.78 5.38-1.62 1.46-3.56 2.56-5.8 3.32-2.24.76-4.7 1.13-7.39 1.13H398.9V40.09h24.02c5.88 0 10.43 1.51 13.65 4.54 3.22 3.02 4.83 7.11 4.83 12.26 0 1.68-.24 3.19-.71 4.54-.48 1.34-1.09 2.53-1.85 3.57s-1.57 1.92-2.44 2.65c-.87.73-1.67 1.26-2.39 1.6.9.45 1.83 1.02 2.81 1.72s1.86 1.58 2.65 2.65c.78 1.06 1.44 2.34 1.97 3.82s.8 3.23.8 5.25c0 2.8-.45 5.26-1.34 7.39ZM427.75 52.4c-1.32-1.26-3.23-1.89-5.75-1.89h-11.42v13.78H422c2.52 0 4.44-.63 5.75-1.89 1.31-1.26 1.97-2.93 1.97-5s-.66-3.74-1.97-5Zm.92 24.53c-1.26-1.43-3.23-2.14-5.92-2.14h-12.18v14.7h12.18c2.69 0 4.66-.73 5.92-2.18 1.26-1.46 1.89-3.19 1.89-5.21s-.63-3.74-1.89-5.17ZM475.75 99.9v-3.78c-1.46 1.46-2.98 2.52-4.58 3.19-1.6.67-3.65 1.01-6.17 1.01-4.87 0-8.6-1.29-11.17-3.86-1.18-1.23-2.07-2.69-2.69-4.37-.62-1.68-.92-3.5-.92-5.46 0-1.74.31-3.37.92-4.91.62-1.54 1.54-2.88 2.77-4.03 1.23-1.15 2.78-2.06 4.66-2.73 1.88-.67 4.07-1.01 6.59-1.01h10.33v-2.18c0-2.41-.63-4.16-1.89-5.25-1.26-1.09-3.35-1.64-6.26-1.64-1.06 0-1.99.07-2.77.21-.79.14-1.5.35-2.14.63-.64.28-1.25.64-1.81 1.09-.56.45-1.12 1.01-1.68 1.68l-6.97-6.8c2.13-2.35 4.38-3.95 6.76-4.79 2.38-.84 5.39-1.26 9.03-1.26 6.16 0 10.81 1.29 13.94 3.86 3.14 2.58 4.7 6.44 4.7 11.59V99.9h-10.67Zm-.25-18.48h-8.65c-1.96 0-3.47.43-4.54 1.3-1.06.87-1.6 2.09-1.6 3.65s.52 2.73 1.55 3.65c1.04.92 2.62 1.39 4.75 1.39 1.51 0 2.8-.11 3.86-.34 1.06-.22 2.07-.81 3.02-1.76 1.06-1.01 1.6-2.86 1.6-5.54v-2.35ZM529.68 92.43c-.95 1.79-2.27 3.28-3.95 4.45-1.68 1.18-3.65 2.06-5.92 2.65-2.27.59-4.69.88-7.27.88-1.74 0-3.42-.07-5.04-.21-1.62-.14-3.22-.43-4.79-.88-1.57-.45-3.08-1.08-4.54-1.89-1.46-.81-2.88-1.92-4.28-3.32l7.14-7.14c1.79 1.79 3.77 2.93 5.92 3.4 2.15.48 4.07.71 5.75.71.95 0 1.89-.08 2.81-.25.92-.17 1.75-.43 2.48-.8a5.13 5.13 0 0 0 1.76-1.39c.45-.56.67-1.26.67-2.1 0-1.12-.34-2.03-1.01-2.73-.67-.7-1.88-1.13-3.61-1.3l-6.89-.67c-3.98-.39-7.1-1.52-9.37-3.4-2.27-1.88-3.4-4.83-3.4-8.86 0-2.24.46-4.23 1.39-5.96.92-1.73 2.16-3.19 3.7-4.37 1.54-1.18 3.33-2.07 5.38-2.69 2.04-.62 4.19-.92 6.43-.92 3.42 0 6.52.36 9.32 1.09 2.8.73 5.26 2.07 7.39 4.03l-6.72 6.8c-1.29-1.12-2.83-1.89-4.62-2.31-1.79-.42-3.64-.63-5.54-.63-2.18 0-3.77.42-4.75 1.26-.98.84-1.47 1.82-1.47 2.94 0 .39.05.8.17 1.22.11.42.34.8.67 1.13s.8.64 1.39.92c.59.28 1.36.45 2.31.5l6.89.67c4.37.45 7.63 1.78 9.79 3.99 2.15 2.21 3.23 5.17 3.23 8.86 0 2.41-.48 4.51-1.43 6.3ZM548.83 81.42c0 2.86.83 5.19 2.48 7.01 1.65 1.82 4.02 2.73 7.1 2.73 2.41 0 4.31-.34 5.71-1.01 1.4-.67 2.8-1.71 4.2-3.11l6.64 6.47c-1.12 1.12-2.24 2.1-3.36 2.94-1.12.84-2.34 1.55-3.65 2.14-1.32.59-2.76 1.04-4.33 1.34-1.57.31-3.33.46-5.29.46-2.58 0-5.08-.34-7.52-1.01s-4.59-1.86-6.47-3.57c-1.88-1.71-3.39-4-4.54-6.89-1.15-2.88-1.72-6.54-1.72-10.96 0-3.58.46-6.76 1.39-9.53s2.23-5.11 3.91-7.01c1.68-1.9 3.68-3.35 6.01-4.33 2.32-.98 4.91-1.47 7.77-1.47 3.02 0 5.73.53 8.11 1.6 2.38 1.06 4.38 2.52 6.01 4.37 1.62 1.85 2.86 4.05 3.7 6.59.84 2.55 1.26 5.33 1.26 8.36v4.87h-27.38Zm16.34-9.95c-.14-.7-.38-1.44-.71-2.23-.62-1.29-1.53-2.36-2.73-3.23-1.21-.87-2.73-1.3-4.58-1.3s-3.37.43-4.58 1.3a8.468 8.468 0 0 0-2.73 3.23c-.34.79-.57 1.53-.71 2.23s-.24 1.53-.29 2.48h16.63c-.06-.95-.15-1.78-.29-2.48ZM681.12 64v10.48h-74.08V64h74.08ZM710.8 35.52c-1.76 5.12-4 10.4-6.48 15.44v56.48h-9.12V66.56c-1.6 2.32-3.2 4.4-4.88 6.24-.88-2.32-3.52-7.6-5.28-10 6.72-7.28 13.04-18.72 16.72-30.08l9.04 2.8Zm18.48 11.2V32.8h9.36v13.92h22.16v9.12h-17.36c4.4 12.4 11.76 24.88 19.6 32.24-2.24 1.6-5.52 4.96-7.2 7.44-2.24-2.4-4.4-5.28-6.4-8.48v7.04h-10.8v12.88h-9.36V94.08h-10.56v-7.36c-2.24 3.44-4.64 6.48-7.12 9.04-1.6-2.24-4.72-5.6-6.88-7.28 8.16-7.28 15.6-19.92 20.08-32.64h-15.84v-9.12h20.32Zm0 18.56c-2.72 7.36-6.08 14.32-9.76 20.24h9.76V65.28Zm19.2 20.24c-3.76-6.16-7.12-13.44-9.84-21.04v21.04h9.84ZM788.64 32.4v16.56h10.4V58h-10.4v4.8c2.72 2.88 9.76 11.36 11.36 13.44L794.56 84c-1.28-2.56-3.6-6.4-5.92-10v33.52h-9.2v-32c-2.56 7.2-5.76 13.76-9.28 18.24-.88-2.64-3.04-6.56-4.56-8.96 5.28-6.4 10.08-17.12 12.64-26.8H767.6v-9.04h11.84V32.4h9.2Zm43.2 4.64v56.8c0 2.16 0 3.28.24 3.6.24.32.56.48.88.48h1.36c.4 0 .8-.16 1.04-.48.32-.4.4-1.12.56-2.88.08-1.76.24-5.6.24-10.4 1.84 1.52 4.56 3.04 6.88 3.84-.08 4.32-.4 10-.88 12.32-.48 2.4-1.28 3.92-2.64 4.96-1.28 1.04-3.12 1.44-4.96 1.44h-4.48c-1.92 0-4.24-.72-5.6-2.16-1.52-1.6-2.16-3.52-2.16-10.4V46.08h-10v16.88c0 13.6-1.84 32.88-13.44 44.48-1.52-1.76-5.28-4.96-7.44-6.16 10.64-10.56 11.6-26.24 11.6-38.32V37.04h28.8ZM866.24 33.6c-.56 1.52-1.12 3.04-1.76 4.56h19.12v6.56h-9.92c1.44 2.08 2.64 4.24 3.36 5.76l-8.16 2.96c-.8-2.32-2.8-5.76-4.8-8.72h-2.88c-2 3.6-4.32 6.88-6.64 9.36-1.92-1.28-6-3.28-8.32-4.32 4.56-4.32 8.48-11.28 10.64-17.92l9.36 1.76Zm20 14.96c1.2 1.84 2.48 4.16 3.28 6.16h29.04V68.8h-9.76v-6.88h-49.68v6.88h-9.2V54.72h29.92c-.64-1.52-1.44-3.12-2.16-4.48l8.56-1.68Zm22.32 16.72V83.2h-39.28v3.68h43.52v20.72h-9.52v-2.08h-34v2.16h-9.76v-42.4h49.04ZM869.28 76.4h29.92v-4.24h-29.92v4.24Zm34 17.52h-34v4.48h34v-4.48Zm-2.8-60.4c-.48 1.52-.96 3.12-1.6 4.64h21.28v6.56h-11.12c1.52 1.92 2.88 3.84 3.6 5.36l-7.92 3.6c-.96-2.4-3.44-6-5.92-8.96h-3.12c-1.36 2.48-2.96 4.64-4.56 6.48-1.76-1.28-5.76-3.28-7.92-4.24 3.68-3.68 6.56-9.44 8.08-15.12l9.2 1.68ZM935.68 87.68v-18.8h-8.08v-8.8h8.08V45.92h-8.8v-8.88h26.56v8.88h-8.56v14.16h7.2v8.8h-7.2v16l7.76-2.48 1.68 9.12c-8.88 3.04-18.56 6.24-26.24 8.72l-2.16-9.76 9.76-2.8Zm36.8 8.64v-7.6h-16.56v-8.64h16.56V73.2H956.4V35.84h42.08V73.2h-16.16v6.88h16.96v8.64h-16.96v7.6H1002v8.72h-51.68v-8.72h22.16Zm-7.36-45.68h8.24v-6.72h-8.24v6.72Zm0 14.4h8.24v-6.8h-8.24v6.8Zm16.32-14.4h7.84v-6.72h-7.84v6.72Zm0 14.4h7.84v-6.8h-7.84v6.8ZM1038.96 71.28v-24.4h-27.04v-9.52h64v9.52h-26.96v24.4h31.6v9.68h-31.6v26.56h-10V80.96h-31.28v-9.68h31.28Zm-13.44-21.84c2.72 5.2 5.52 11.92 6.48 16.4l-9.36 2.96c-.8-4.32-3.28-11.36-5.92-16.72l8.8-2.64Zm47.12 2.4c-2.88 6.16-6.16 12.64-8.88 16.8l-8.4-2.48c2.56-4.64 5.44-11.68 6.96-16.96l10.32 2.64ZM1091.12 57.6c2.16-.48 4.08-2.08 6.72-4.56 2.8-2.56 11.52-12.32 17.04-21.92l9.68 4.16c-5.2 7.44-11.44 14.56-17.6 20.48l32.96-1.12c-3.12-3.44-6.32-6.88-9.36-9.84l7.52-5.04c7.28 6.96 16.88 16.88 21.12 23.6l-8.08 5.92c-1.04-1.84-2.48-3.92-4.16-6.16-42.72 2.08-48.48 2.32-52.72 3.68-.4-1.84-2-6.64-3.12-9.2Zm60 14.56v35.28h-10.32v-4h-34.08v4.08h-9.84V72.16h54.24Zm-10.32 22v-12.8h-34.08v12.8h34.08Z"/><g fill-rule="evenodd"><path d="M125.03 59.88v37.25c0 2.16-1.24 4.33-3.25 5.56L71.09 131.9c-2.01 1.08-4.48 1.08-6.34 0l-50.69-29.21c-2.01-1.08-3.25-3.25-3.25-5.56V60.04c0-1.85 1.39-3.25 3.25-3.25.62 0 1.08.15 1.55.46l14.22 8.19c2.01 1.08 3.25 3.25 3.25 5.56v14.84c0 1.55.77 2.94 2.01 3.55l30.75 17.77c1.24.62 2.94.62 4.17 0l30.75-17.77c1.24-.62 2.01-2.16 2.01-3.55V70.85c0-2.16 1.24-4.33 3.25-5.56l14.22-8.19c1.55-.77 3.4-.46 4.33 1.08.31.62.46 1.24.46 1.7ZM71.25 3.94l51.31 29.52c2.01 1.08 2.78 3.71 1.55 5.87-.46.62-.93 1.08-1.55 1.55l-12.52 7.26c-2.01 1.08-4.48 1.08-6.34 0L70.32 28.82c-1.24-.62-2.94-.62-4.17 0L32.61 48.14c-2.01 1.08-4.33 1.08-6.18 0l-12.52-7.11c-2.01-1.08-2.78-3.71-1.55-5.87.46-.62.93-1.24 1.55-1.55L65.22 3.78c1.55-1.08 4.02-1.08 6.03.15Z" fill="#006dff"/><path d="m106.17 65.45 14.22-8.35c1.55-.77 3.4-.46 4.33 1.08.31.46.46.93.46 1.55v15.45l-22.1 12.83V70.7c-.15-2.16 1.08-4.17 3.09-5.25Z" fill="#040d2b"/><path d="M82.68 62.97v10.05c0 2.16-1.24 4.33-3.25 5.56l-8.65 4.95c-2.01 1.08-4.48 1.08-6.34 0l-8.65-4.95c-2.01-1.08-3.25-3.25-3.25-5.56V62.97c0-2.16 1.24-4.33 3.25-5.56l8.65-4.95c2.01-1.08 4.48-1.08 6.34 0l8.65 4.95c2.01 1.24 3.25 3.4 3.25 5.56Z" fill="#006dff"/></g></g></svg>
+        </div>
+        <nav class="top-nav">
+          <span class="top-nav-item active">ODM 云管</span>
+          <span class="top-nav-item">容灾平台</span>
+          <span class="top-nav-item">OCP 云平台</span>
+          <span class="top-nav-item">QDataAI</span>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" title="任务管理">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>'></span>
+          任务管理
+        </button>
+        <button class="icon-btn" title="告警">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3l-1.5 2.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5z"/><path d="M6 13a2 2 0 0 0 4 0"/></svg>'></span>
+          告警
+        </button>
+        <button class="icon-btn" title="操作历史">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l2.5 2"/></svg>'></span>
+          操作历史
+        </button>
+        <div class="avatar" title="admin">
+          <i class="ip-icon" data-ip="1258290" data-ip-size="14" data-ip-mode="raw"></i>
+          admin
+        </div>
+      </div>
+    </header>
+
+    <!-- ============== Sidebar (192px) — IconPark raw mode, default + selected pairs ============== -->
+    <aside class="app-sidebar">
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269514" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622965" data-ip-size="18" data-ip-mode="raw"></i>
+          概览
+        </div>
+        <div class="menu-item active">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269515" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622928" data-ip-size="18" data-ip-mode="raw"></i>
+          OB 集群
+        </div>
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269516" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622942" data-ip-size="18" data-ip-mode="raw"></i>
+          OB 租户
+        </div>
+        <div class="menu-item has-sub" id="menu-yitiji">
+          <i class="ip-icon menu-icon icon-def" data-ip="1440770" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622954" data-ip-size="18" data-ip-mode="raw"></i>
+          一体机管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">硬件设施管理</div>
+          <div class="menu-item sub-item">OSM文件系统</div>
+          <div class="menu-item sub-item">QLink存储管理</div>
+          <div class="menu-item sub-item">ONM网络加速</div>
+          <div class="menu-item sub-item">NUMA智能管理</div>
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1303364" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622949" data-ip-size="18" data-ip-mode="raw"></i>
+          全链路观测
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">链路概览</div>
+          <div class="menu-item sub-item">链路追踪</div>
+          <div class="menu-item sub-item">健康体检</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269518" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622925" data-ip-size="18" data-ip-mode="raw"></i>
+          备份还原
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269523" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622966" data-ip-size="18" data-ip-mode="raw"></i>
+          租户容灾
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1593185" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1642926" data-ip-size="18" data-ip-mode="raw"></i>
+          Agent管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">Skill 管理</div>
+          <div class="menu-item sub-item">大模型管理</div>
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1272916" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622931" data-ip-size="18" data-ip-mode="raw"></i>
+          告警中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">告警详情</div>
+          <div class="menu-item sub-item">告警配置</div>
+          <div class="menu-item sub-item">告警收发</div>
+        </div>
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269520" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622934" data-ip-size="18" data-ip-mode="raw"></i>
+          事件中心
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1303362" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622944" data-ip-size="18" data-ip-mode="raw"></i>
+          硬件中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">健康概览</div>
+          <div class="menu-item sub-item">服务器列表</div>
+          <div class="menu-item sub-item">交换机列表</div>
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1305832" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622933" data-ip-size="18" data-ip-mode="raw"></i>
+          日志中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">日志检索</div>
+          <div class="menu-item sub-item">日志追溯</div>
+          <div class="menu-item sub-item">日志搜集</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269522" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622946" data-ip-size="18" data-ip-mode="raw"></i>
+          系统管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">平台租户管理</div>
+          <div class="menu-item sub-item">用户管理</div>
+          <div class="menu-item sub-item">角色管理</div>
+          <div class="menu-item sub-item">后台管理</div>
+          <div class="menu-item sub-item">授权管理</div>
+        </div>
+      </div>
+    </aside>
+    <main class="app-content">
+      <!-- Page Header (始终可见;切换视图时改标题) -->
+      <div class="page-header">
+        <div class="page-title-row">
+          <div class="page-title-wrap">
+            <i class="page-back-icon ip-icon js-page-back" data-ip="1524739" data-ip-size="16" title="返回" style="cursor:pointer; color:var(--color-neutral-8); margin-right:8px;"></i>
+            <h1 class="page-title" id="page-title">创建集群</h1>
+            <i class="page-title-icon ip-icon" data-ip="1282640" data-ip-size="14"></i>
+          </div>
+        </div>
+        <div class="page-actions">
+          <!-- 页面级操作按约定全部下放到 filter-bar(因为这些操作实际作用于当前 Tab 数据) -->
+        </div>
+      </div>
+      <div class="view-create" id="view-create">
+        <!-- 步骤导航条(独立条,置于 page-header 下方 16px) -->
+        <div class="steps-bar" id="steps-bar">
+          <div class="step-item active" data-step="0"><span class="step-num">1</span>选择一体机</div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="1"><span class="step-num">2</span>配置集群</div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="2"><span class="step-num">3</span>ONM 配置</div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="3"><span class="step-num">4</span>NUMA 绑定配置</div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="4"><span class="step-num">5</span>负载均衡配置</div>
+          <div class="step-connector"></div>
+          <div class="step-item" data-step="5"><span class="step-num">6</span>保存集群</div>
+        </div>
+        <div id="step-panes" style="padding: 0 0 64px;">
+            <!-- Step 1: 选择一体机 -->
+            <div class="step-pane active" data-step="0">
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">一体机基本信息</span></div>
+                <div class="cf-body">
+                  <div class="cf-section">
+                    <div class="cf-section-title">集群部署模式</div>
+                    <div class="radio-group">
+                      <label class="radio-item"><input type="radio" name="deploy-mode" value="bare" checked> 裸机模式</label>
+                      <label class="radio-item"><input type="radio" name="deploy-mode" value="container"> 容器模式</label>
+                    </div>
+                  </div>
+                  <div class="cf-section">
+                    <div class="cf-section-title">集群架构</div>
+                    <div class="radio-group">
+                      <label class="radio-item"><input type="radio" name="arch-mode" value="distributed" checked> 分布式架构</label>
+                      <label class="radio-item"><input type="radio" name="arch-mode" value="arbiter"> 仲裁副本架构</label>
+                      <label class="radio-item"><input type="radio" name="arch-mode" value="standalone"> 单机集中式架构</label>
+                    </div>
+                  </div>
+                  <div class="cf-section">
+                    <div class="cf-field cf-field-appliance" style="max-width:320px; margin-bottom:16px;">
+                      <label class="cf-label">一体机</label>
+                      <select class="cf-select"><option value="">请选择一体机</option><option>QOB1</option><option>QOB2</option><option>QOB3</option></select>
+                    </div>
+                    <table class="appliance-table">
+                      <thead><tr>
+                        <th>主机名</th><th>主机状态</th><th>主机类型</th><th>管理 IP 地址</th>
+                        <th>高速内联网状态</th><th>高速内联 IP 地址</th><th>备份网卡状态</th>
+                        <th>备份 IP 地址</th><th>存储池名称</th><th>副本数</th>
+                      </tr></thead>
+                      <tbody>
+                        <tr><td>QOB1</td><td><span class="status-dot">在线</span></td><td>计算存储一体</td><td>10.1.8.50</td><td><span class="status-dot">正常</span></td><td>192.168.1.50</td><td><span class="status-dot">正常</span></td><td>10.2.1.50</td><td>/data,/redo</td><td>1</td></tr>
+                        <tr><td>QOB2</td><td><span class="status-dot">在线</span></td><td>计算存储一体</td><td>10.1.8.51</td><td><span class="status-dot">正常</span></td><td>192.168.1.51</td><td><span class="status-dot">正常</span></td><td>10.2.1.51</td><td>/data,/redo</td><td>1</td></tr>
+                        <tr><td>QOB3</td><td><span class="status-dot">在线</span></td><td>计算存储一体</td><td>10.1.8.52</td><td><span class="status-dot">正常</span></td><td>192.168.1.52</td><td><span class="status-dot">正常</span></td><td>10.2.1.52</td><td>/data,/redo</td><td>1</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Steps 2-6: placeholder -->
+            <!-- Step 2: 配置集群 -->
+            <div class="step-pane" data-step="1">
+              <!-- 架构形态: 分布式(02-01) — 集群架构选「分布式架构」时显示 -->
+              <div class="arch-form" data-arch="distributed">
+              <!-- 卡片1: 集群基本信息 -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">集群基本信息</span></div>
+                <div class="cf-body">
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field cf-field-sys-password">
+                      <label class="cf-label">集群名称<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="集群名称规则详细介绍"></i></label>
+                      <input class="cf-input" type="text" placeholder="请输入" />
+                    </div>
+                    <div class="cf-field cf-field-sys-password-confirm">
+                      <label class="cf-label">root@sys 密码<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="position: relative; flex: 1; min-width: 0;">
+                          <input class="cf-input js-pwd-input" type="password" placeholder="请再次输入密码" value="Clisly0620!" style="width: 100%; padding-right: 40px;" />
+                          <i class="ip-icon js-pwd-toggle" data-ip="1257585" data-ip-size="16" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--color-neutral-7); cursor: pointer; z-index: 1;"></i>
+                        </div>
+                        <label class="radio-item" style="white-space: nowrap;"><input type="checkbox" checked> 启动强密码</label>
+                      </div>
+                    </div>
+                    <div class="cf-field cf-field-ob-version">
+                      <label class="cf-label">OceanBase 版本<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <select class="cf-select"><option>oceanbase-4.2.1.8-108010012024082314.el7.x86_64.rpm</option><option>oceanbase-4.3.5.1-100010012024081321.el7.x86_64.rpm</option></select>
+                    </div>
+                    <div class="cf-field cf-field-obproxy">
+                      <label class="cf-label">OBProxy 软件包<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <select class="cf-select"><option>obproxy-4.2.1.0-108010012024082314.el7.x86_64.rpm</option><option>obproxy-4.3.0.0.el7.x86_64.rpm</option></select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- 卡片2: 副本设置(动态增减 Zone 行,每行带删除;源文件 0:52634/0:51409) -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">副本设置</span></div>
+                <div class="cf-body">
+                  <div class="zone-table" data-init="3">
+                    <div class="zone-row zone-head">
+                      <div class="zone-cell zone-c1">Zone名称</div>
+                      <div class="zone-cell zone-c2">主机</div>
+                      <div class="zone-cell zone-c3">RootService部署</div>
+                      <div class="zone-cell zone-c4">Zone优先级</div>
+                      <div class="zone-cell zone-c5"></div>
+                    </div>
+                  </div>
+                  <div class="zone-row zone-actions-row">
+                    <button type="button" class="cf-add-zone js-zone-add"><i class="ip-icon" data-ip="1290296" data-ip-size="14"></i>新增 Zone</button>
+                  </div>
+                </div>
+              </div>
+              </div><!-- /arch-form distributed -->
+
+              <!-- 架构形态: 仲裁(02-02) — 集群架构选「仲裁副本架构」时显示(现有实现) -->
+              <div class="arch-form" data-arch="arbiter" hidden>
+              <!-- 卡片1: 集群基本信息 -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">集群基本信息</span></div>
+                <div class="cf-body">
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field cf-field-sys-password">
+                      <label class="cf-label">集群名称<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="集群名称规则详细介绍"></i></label>
+                      <input class="cf-input" type="text" placeholder="请输入" />
+                    </div>
+                    <div class="cf-field cf-field-sys-password-confirm">
+                      <label class="cf-label">root@sys 密码<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="position: relative; flex: 1; min-width: 0;">
+                          <input class="cf-input js-pwd-input" type="password" placeholder="请再次输入密码" value="Clisly0620!" style="width: 100%; padding-right: 40px;" />
+                          <i class="ip-icon js-pwd-toggle" data-ip="1257585" data-ip-size="16" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--color-neutral-7); cursor: pointer; z-index: 1;"></i>
+                        </div>
+                        <label class="radio-item" style="white-space: nowrap;"><input type="checkbox" checked> 启动强密码</label>
+                      </div>
+                    </div>
+                    <div class="cf-field cf-field-ob-version">
+                      <label class="cf-label">OceanBase 版本<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <select class="cf-select"><option>oceanbase-4.2.1.8-108010012024082314.el7.x86_64.rpm</option><option>oceanbase-4.3.5.1-100010012024081321.el7.x86_64.rpm</option></select>
+                    </div>
+                    <div class="cf-field cf-field-obproxy">
+                      <label class="cf-label">OBProxy 软件包<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <select class="cf-select"><option>obproxy-4.2.1.0-108010012024082314.el7.x86_64.rpm</option><option>obproxy-4.3.0.0.el7.x86_64.rpm</option></select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- 卡片2: 副本设置(动态增减 Zone 行,每行带删除;源文件 0:52634/0:51409) -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">副本设置</span></div>
+                <div class="cf-body">
+                  <div class="zone-table" data-init="3">
+                    <div class="zone-row zone-head">
+                      <div class="zone-cell zone-c1">Zone名称</div>
+                      <div class="zone-cell zone-c2">主机</div>
+                      <div class="zone-cell zone-c3">RootService部署</div>
+                      <div class="zone-cell zone-c4">Zone优先级</div>
+                      <div class="zone-cell zone-c5"></div>
+                    </div>
+                  </div>
+                  <div class="zone-row zone-actions-row">
+                    <button type="button" class="cf-add-zone js-zone-add"><i class="ip-icon" data-ip="1290296" data-ip-size="14"></i>新增 Zone</button>
+                  </div>
+                </div>
+              </div>
+              <!-- 卡片: 仲裁服务设置 — 依据源文件 0:51409(02-02 仲裁架构) 副本设置之后 -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">仲裁服务设置</span></div>
+                <div class="cf-body">
+                  <div class="ob-subtitle">OB Server基础设置</div>
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field">
+                      <label class="cf-label">主机</label>
+                      <select class="cf-select"><option selected>10.10.100.41（QOB1）</option><option>10.10.100.43（QOB3）</option><option>10.10.100.44（QOB5）</option></select>
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">属主用户<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <input class="cf-input" type="text" value="admin" style="width: 100%;" />
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">软件安装路径</label>
+                      <input class="cf-input" type="text" value="/home/admin" style="width: 100%;" />
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">服务端口</label>
+                      <input class="cf-input" type="text" value="2882" style="width: 100%;" />
+                    </div>
+                  </div>
+                  <div class="ob-actions">
+                    <button type="button" class="btn char-2">测试</button>
+                    <button type="button" class="btn">恢复默认</button>
+                  </div>
+                </div>
+              </div>
+              </div><!-- /arch-form arbiter -->
+
+              <!-- 架构形态: 单机集中式(02-03) — 集群架构选「单机集中式架构」时显示;基本信息无 OBProxy 软件包字段,副本仅 1 Zone -->
+              <div class="arch-form" data-arch="standalone" hidden>
+              <!-- 卡片1: 一体机基本信息 -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">一体机基本信息</span></div>
+                <div class="cf-body">
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field cf-field-sys-password">
+                      <label class="cf-label">集群名称<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="集群名称规则详细介绍"></i></label>
+                      <input class="cf-input" type="text" placeholder="请输入" />
+                    </div>
+                    <div class="cf-field cf-field-sys-password-confirm">
+                      <label class="cf-label">root@sys 密码<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="position: relative; flex: 1; min-width: 0;">
+                          <input class="cf-input js-pwd-input" type="password" placeholder="请再次输入密码" value="Clisly0620!" style="width: 100%; padding-right: 40px;" />
+                          <i class="ip-icon js-pwd-toggle" data-ip="1257585" data-ip-size="16" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--color-neutral-7); cursor: pointer; z-index: 1;"></i>
+                        </div>
+                        <label class="radio-item" style="white-space: nowrap;"><input type="checkbox" checked> 启动强密码</label>
+                      </div>
+                    </div>
+                    <div class="cf-field cf-field-ob-version">
+                      <label class="cf-label">OceanBase 版本<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <select class="cf-select"><option>oceanbase-4.2.1.8-108010012024082314.el7.x86_64.rpm</option><option>oceanbase-4.3.5.1-100010012024081321.el7.x86_64.rpm</option></select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- 卡片2: 副本设置(单机: 1 行,无新增按钮;源文件 0:50287) -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">副本设置</span></div>
+                <div class="cf-body">
+                  <div class="zone-table" data-init="1">
+                    <div class="zone-row zone-head">
+                      <div class="zone-cell zone-c1">Zone名称</div>
+                      <div class="zone-cell zone-c2">主机</div>
+                      <div class="zone-cell zone-c3">RootService部署</div>
+                      <div class="zone-cell zone-c4">Zone优先级</div>
+                      <div class="zone-cell zone-c5"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </div><!-- /arch-form standalone -->
+
+              <!-- 卡片3: OBServer&OBProxy设置(三形态共享 — 源文件 0:52634/0:50287/0:51409 均含此章) -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">OBserver&amp;OBProxy设置</span></div>
+                <div class="cf-body">
+                  <div class="ob-subtitle">OB Server基础设置</div>
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field">
+                      <label class="cf-label">属主用户</label>
+                      <input class="cf-input" type="text" value="admin" style="width: 100%;" />
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">单台主机OBServer数量<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <input class="cf-input" type="text" value="4" style="width: 100%;" />
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">软件安装路径</label>
+                      <input class="cf-input" type="text" value="/home/admin" style="width: 100%;" />
+                    </div>
+                  </div>
+                  <div class="ob-actions">
+                    <button type="button" class="btn char-2">测试</button>
+                    <button type="button" class="btn">恢复默认</button>
+                  </div>
+                  <div class="ob-subtitle">OB Server端口设置</div>
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field">
+                      <label class="cf-label">SQL端口</label>
+                      <div class="ob-port-box">
+                        <span class="ob-port-tag">2881</span><span class="ob-port-tag">3881</span><span class="ob-port-tag">4881</span><span class="ob-port-tag">5881</span>
+                      </div>
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">RPC端口</label>
+                      <div class="ob-port-box">
+                        <span class="ob-port-tag">2881</span><span class="ob-port-tag">3881</span><span class="ob-port-tag">4881</span><span class="ob-port-tag">5881</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ob-actions">
+                    <button type="button" class="btn char-2">测试</button>
+                    <button type="button" class="btn">恢复默认</button>
+                  </div>
+                  <div class="ob-subtitle">OB Server存储设置<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></div>
+                  <div class="ob-qob-title">QOB1</div>
+                  <table class="ob-store-table">
+                    <thead><tr><th style="width:260px">OBServer名称</th><th style="width:340px">数据存储池</th><th>日志存储池</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td><select class="cf-select" style="width: 220px;"><option selected>observer1</option><option>observer2</option></select></td>
+                        <td><input class="cf-input" type="text" value="/data OSM 500GB" style="width: 100%;" /></td>
+                        <td><select class="cf-select" style="width: 300px;"><option selected>/data OSM 500GB</option></select></td>
+                      </tr>
+                      <tr>
+                        <td><select class="cf-select" style="width: 220px;"><option>observer1</option><option selected>observer2</option></select></td>
+                        <td><input class="cf-input" type="text" value="/data OSM 500GB" style="width: 100%;" /></td>
+                        <td><select class="cf-select" style="width: 300px;"><option selected>/data OSM 500GB</option></select></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="ob-qob-title">QOB2</div>
+                  <table class="ob-store-table">
+                    <thead><tr><th style="width:260px">OBServer名称</th><th style="width:340px">数据存储池</th><th>日志存储池</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td><select class="cf-select" style="width: 220px;"><option selected>observer1</option><option>observer2</option></select></td>
+                        <td><input class="cf-input" type="text" value="/data OSM 500GB" style="width: 100%;" /></td>
+                        <td><select class="cf-select" style="width: 300px;"><option selected>/data OSM 500GB</option></select></td>
+                      </tr>
+                      <tr>
+                        <td><select class="cf-select" style="width: 220px;"><option>observer1</option><option selected>observer2</option></select></td>
+                        <td><input class="cf-input" type="text" value="/data OSM 500GB" style="width: 100%;" /></td>
+                        <td><select class="cf-select" style="width: 300px;"><option selected>/data OSM 500GB</option></select></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="ob-subtitle">OB Server规格设置</div>
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field">
+                      <label class="cf-label">CPU核数</label>
+                      <input class="cf-input" type="text" value="30" style="width: 100%;" />
+                      <div class="ob-hint">推荐值：CPUs/observer个数(N)</div>
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">内存阈值</label>
+                      <div class="ob-unit-field"><input class="cf-input" type="text" value="4" style="width: 100%;" /><span class="ob-unit">G</span></div>
+                      <div class="ob-hint">最大值：(85%/*OS总内存-8)/N-8</div>
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">500租户预留内存</label>
+                      <div class="ob-unit-field"><input class="cf-input" type="text" value="5" style="width: 100%;" /><span class="ob-unit">G</span></div>
+                      <div class="ob-hint">推荐值：3～5 G</div>
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">数据盘大小</label>
+                      <div class="ob-unit-field"><input class="cf-input" type="text" value="1024" style="width: 100%;" /><span class="ob-unit">G</span></div>
+                    </div>
+                    <div class="cf-field">
+                      <label class="cf-label">日志盘大小</label>
+                      <div class="ob-unit-field"><input class="cf-input" type="text" value="40" style="width: 100%;" /><span class="ob-unit">G</span></div>
+                      <div class="ob-hint">推荐值：(内存阈值)*3～（内存阈值*4）</div>
+                    </div>
+                  </div>
+                  <div class="ob-actions">
+                    <button type="button" class="btn">恢复默认</button>
+                  </div>
+                  <div class="ob-subtitle">OBProxy设置</div>
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field">
+                      <label class="cf-label">OBProxy端口</label>
+                      <input class="cf-input" type="text" value="2883" style="width: 100%;" />
+                    </div>
+                  </div>
+                  <div class="ob-actions">
+                    <button type="button" class="btn char-2">测试</button>
+                    <button type="button" class="btn">恢复默认</button>
+                  </div>
+                </div>
+              </div>
+              <!-- 卡片3: 集群参数设置 -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">集群参数设置</span></div>
+                <div class="cf-body">
+                  <div class="cf-field cf-field-param-template" style="max-width: 360px; margin-bottom: 12px;">
+                    <label class="cf-label">参数模版</label>
+                    <select class="cf-select"><option>system-oceanbase-4.2</option><option>default</option><option>custom</option></select>
+                  </div>
+                  <div class="param-table-scroll">
+                  <table class="cf-param-table">
+                    <colgroup>
+                      <col class="col-param-name" />
+                      <col style="width: 120px" />
+                      <col style="width: 160px" />
+                      <col style="width: 120px" />
+                      <col style="width: 160px" />
+                      <col class="col-param-desc" />
+                    </colgroup>
+                    <thead><tr>
+                      <th>参数名称</th><th>取值类型</th><th>取值范围</th><th>默认值</th><th>修改参数值</th><th>说明</th>
+                    </tr></thead>
+                    <tbody>
+                      <tr><td><span class="th-inline">bf_cache_miss_count_threshold<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>int</td><td>1 ~ 65535</td><td>100</td><td><div class="param-stepper"><input class="param-input" value="100" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="用于控制bloomfilter cache的触发次数，当宏块未命中次数达到这个值时，给创建缓存">用于控制bloomfilter cache的触发次数，当宏块未命中次数达到这个值时，给创建缓存</span></td></tr>
+                      <tr><td><span class="th-inline">builtin_db_data_verify_cycle<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>int</td><td>0 ~ 360</td><td>20</td><td><div class="param-stepper"><input class="param-input" value="20" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="数据坏块自检周期，单位为天。值0表示不检查">数据坏块自检周期，单位为天。值0表示不检查</span></td></tr>
+                      <tr><td><span class="th-inline">fuse_row_cache_priority<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>int</td><td>1 ~ 99</td><td>1</td><td><div class="param-stepper"><input class="param-input" value="1" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="融合行缓存在缓存系统中的优先级">融合行缓存在缓存系统中的优先级</span></td></tr>
+                      <tr><td><span class="th-inline">large_query_threshold<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>input</td><td>[1-1800000]ms</td><td>5000ms</td><td><div class="param-stepper"><input class="param-input" value="5000ms" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="一个查询执行时间超过该阈值会被判断为大查询，执行大查询调度策略">一个查询执行时间超过该阈值会被判断为大查询，执行大查询调度策略</span></td></tr>
+                      <tr><td><span class="th-inline">location_cache_refresh_min_interval<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>input</td><td>[0-10000]ms</td><td>100ms</td><td><div class="param-stepper"><input class="param-input" value="100ms" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="位置缓存刷新请求的最小间隔，防止产生过多刷新请求造成系统压力过大">位置缓存刷新请求的最小间隔，防止产生过多刷新请求造成系统压力过大</span></td></tr>
+                      <tr><td><span class="th-inline">location_fetch_concurrency<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>int</td><td>1 ～ 1000</td><td>20</td><td><div class="param-stepper"><input class="param-input" value="20" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="位置缓存信息刷新的最大并发度">位置缓存信息刷新的最大并发度</span></td></tr>
+                      <tr><td><span class="th-inline">location_refresh_thread_count<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>int</td><td>2 ~ 64</td><td>4</td><td><div class="param-stepper"><input class="param-input" value="4" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="用于位置缓存刷新的线程数">用于位置缓存刷新的线程数</span></td></tr>
+                      <tr><td><span class="th-inline">memory_reserved<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>input</td><td>[10,+∞]M</td><td>500M</td><td><div class="param-stepper"><input class="param-input" value="500M" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="预留内存大小。单位为M">预留内存大小。单位为M</span></td></tr>
+                      <tr><td><span class="th-inline">micro_block_merge_verify_level<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>int</td><td>0 ~ 3</td><td>2</td><td><div class="param-stepper"><input class="param-input" value="2" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="控制合并时宏块的校验级别">控制合并时宏块的校验级别</span></td></tr>
+                      <tr><td><span class="th-inline">virtual_table_location_cache_expire_time<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></span></td><td>input</td><td>[1-3600]s</td><td>8s</td><td><div class="param-stepper"><input class="param-input" value="8s" /><span class="stepper-btns"><i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i><i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i></span></div></td><td><span class="cf-tip td-tip" data-tooltip="虚拟表的位置信息缓存过期时间">虚拟表的位置信息缓存过期时间</span></td></tr>
+                    </tbody>
+                  </table>
+                  </div><!-- /param-table-scroll -->
+                </div>
+              </div>
+              <!-- 卡片4: 集群监控设置 -->
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">集群监控设置</span><span class="cf-optional">（可选）</span></div>
+                <div class="cf-body">
+                  <div class="cf-field full cf-field-monitor-user-type" style="margin-bottom: 16px;">
+                    <label class="cf-label">用户类型<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                    <div class="radio-group">
+                      <label class="radio-item"><input type="radio" name="monitor-user" value="root"> 使用root用户</label>
+                      <label class="radio-item"><input type="radio" name="monitor-user" value="other" checked> 使用其他用户</label>
+                    </div>
+                  </div>
+                  <div class="cf-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 24px 32px;">
+                    <div class="cf-field cf-field-monitor-username">
+                      <label class="cf-label">用户名</label>
+                      <input class="cf-input" type="text" placeholder="请输入" style="width: 100%;" />
+                    </div>
+                    <div class="cf-field cf-field-monitor-password">
+                      <label class="cf-label">密码<span class="cf-optional">（可选）</span><i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <div style="position: relative;">
+                        <input class="cf-input" type="password" placeholder="请输入" style="width: 100%; padding-right: 40px;" />
+                        <i class="ip-icon js-pwd-toggle" data-ip="1257585" data-ip-size="16" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--color-neutral-7); cursor: pointer; z-index: 1;"></i>
+                      </div>
+                    </div>
+                    <div class="cf-field cf-field-monitor-strong-password">
+                      <label class="cf-label">启用强密码<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                      <div class="cf-switch on"><div class="cf-switch-track"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- 卡片5: CGroup设置 -->
+              <div class="cf-card">
+                <div class="cf-header"><span class="cf-title">CGroup 设置</span></div>
+                <div class="cf-body">
+                  <div class="cf-field full cf-field-cgroup">
+                    <label class="cf-label">启用 CGroup<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14"></i></label>
+                    <div class="cf-switch on"><div class="cf-switch-track"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Step 3: ONM 配置 — 依据 Figma 0:47533 / 0:47554 -->
+            <div class="step-pane" data-step="2">
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">ONM设置</span><span class="cf-optional">（可选）</span></div>
+                <div class="cf-body">
+                  <div class="cf-section">
+                    <div class="cf-section-title">ONM可用性测试</div>
+                    <table class="onm-table">
+                      <thead><tr><th class="onm-row-head"></th><th>服务端</th><th>客户端</th></tr></thead>
+                      <tbody>
+                        <tr>
+                          <th class="onm-row-head">主机</th>
+                          <td><select class="cf-select"><option selected>172.16.130.11</option><option>172.16.130.12</option><option>172.16.130.13</option></select></td>
+                          <td><select class="cf-select"><option>172.16.130.11</option><option selected>172.16.130.12</option><option>172.16.130.13</option></select></td>
+                        </tr>
+                        <tr>
+                          <th class="onm-row-head">端口</th>
+                          <td><input class="cf-input" type="text" value="33333" /></td>
+                          <td><select class="cf-select"><option selected>/data OSM 500GB</option><option>/data OSM 300GB</option></select></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <button type="button" class="btn char-2 onm-test-btn">测试</button>
+                    <div class="onm-enable">
+                      <span class="onm-enable-label">启用ONM：</span>
+                      <div class="cf-switch on"><div class="cf-switch-track"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Step 4: NUMA 绑定配置 — 依据源文件 0:46701(设计稿「启用MUNA绑定」为 NUMA 笔误,已纠正) -->
+            <div class="step-pane" data-step="3">
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">NUMA绑定设置</span><span class="cf-optional">（可选）</span></div>
+                <div class="cf-body">
+                  <div class="numa-enable">
+                    <span class="onm-enable-label">启用NUMA绑定：</span>
+                    <div class="cf-switch on"><div class="cf-switch-track"></div></div>
+                  </div>
+                  <div class="numa-host-group">
+                    <div class="numa-host-head">
+                      <span class="numa-host-name">主机：com41</span>
+                      <a class="numa-topo-link">查看主机NUMA拓扑</a>
+                    </div>
+                    <table class="numa-table">
+                      <thead><tr>
+                        <th class="numa-col-observer">OBServer</th>
+                        <th class="numa-col-path">启动路径</th>
+                        <th><span class="th-inline">NUMA节点<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="OBServer 进程绑定的 NUMA 节点"></i></span></th>
+                      </tr></thead>
+                      <tbody><tr>
+                        <td class="numa-col-observer">10.10.100.41-2881-server</td>
+                        <td class="numa-col-path numa-path">/home/admin/observer1/bin/observer</td>
+                        <td><select class="cf-select"><option selected>0</option><option>1</option></select></td>
+                      </tr></tbody>
+                    </table>
+                  </div>
+                  <div class="numa-host-group">
+                    <div class="numa-host-head">
+                      <span class="numa-host-name">主机：com42</span>
+                      <a class="numa-topo-link">查看主机NUMA拓扑</a>
+                    </div>
+                    <table class="numa-table">
+                      <thead><tr>
+                        <th class="numa-col-observer">OBServer</th>
+                        <th class="numa-col-path">启动路径</th>
+                        <th><span class="th-inline">NUMA节点<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="OBServer 进程绑定的 NUMA 节点"></i></span></th>
+                      </tr></thead>
+                      <tbody><tr>
+                        <td class="numa-col-observer">10.10.100.41-2881-server</td>
+                        <td class="numa-col-path numa-path">/home/admin/observer1/bin/observer</td>
+                        <td><select class="cf-select"><option selected>0</option><option>1</option></select></td>
+                      </tr></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <!-- 查看主机NUMA拓扑 弹窗 — 依据源文件 0:46078(796x469 @top100 水平居中) -->
+              <div class="numa-modal-mask" id="numa-topo-modal" hidden>
+                <div class="numa-modal">
+                  <div class="numa-modal-head">
+                    <span class="numa-modal-title">查看主机NUMA拓扑</span>
+                    <i class="ip-icon numa-modal-close" data-ip-svg='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l10 10M12 2L2 12"/></svg>' title="关闭"></i>
+                  </div>
+                  <div class="numa-node-card">
+                    <div class="numa-node-title">NUMA Node-0</div>
+                    <div class="numa-node-row numa-node-info">
+                      <span class="numa-info-pair"><span class="numa-label">总内存：</span><span class="numa-value">382.49 GB</span></span>
+                      <span class="numa-info-pair"><span class="numa-label">空闲内存：</span><span class="numa-value">345.58 GB</span></span>
+                    </div>
+                    <div class="numa-node-row numa-node-usage">
+                      <span class="numa-label">内存使用率：</span>
+                      <div class="numa-progress"><div class="numa-progress-fill" style="width:78%"></div></div>
+                      <span class="numa-progress-pct">78%</span>
+                    </div>
+                    <div class="numa-node-row"><span class="numa-label">CPU核：</span></div>
+                    <div class="numa-cpus" id="numa-cpus"></div>
+                  </div>
+                  <div class="numa-modal-actions">
+                    <button type="button" class="btn js-topo-skip">跳过此步</button>
+                    <button type="button" class="btn" data-close>上一步</button>
+                    <button type="button" class="btn btn-primary" disabled>下一步</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Step 5: 负载均衡配置 — 依据源文件 0:45642(新建)/0:45211(外部) radio 切换两种表格形态;
+                 设计稿「启用MUNA绑定」为复制残留笔误,纠正为「启用负载均衡」;端口列占位 /data OSM 500GB 按语义改为端口输入 -->
+            <div class="step-pane" data-step="4">
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">负载均衡配置</span></div>
+                <div class="cf-body">
+                  <div class="numa-enable">
+                    <span class="onm-enable-label">启用负载均衡：</span>
+                    <div class="cf-switch on"><div class="cf-switch-track"></div></div>
+                  </div>
+                  <div class="radio-group" style="margin-top: 24px;">
+                    <label class="radio-item"><input type="radio" name="lb-mode" value="create" checked> 新建负载均衡</label>
+                    <label class="radio-item"><input type="radio" name="lb-mode" value="external"> 使用外部负载均衡</label>
+                  </div>
+                  <div class="lb-wrap" id="lb-create">
+                    <table class="lb-table">
+                      <thead><tr>
+                        <th class="lb-col-net">负载均衡网口</th>
+                        <th class="lb-col-ip">负载均衡IP</th>
+                        <th class="lb-col-port">负载均衡端口</th>
+                      </tr></thead>
+                      <tbody><tr>
+                        <td><input class="cf-input" type="text" value="bond0" /></td>
+                        <td><input class="cf-input" type="text" value="10.10.90.11" /></td>
+                        <td><input class="cf-input" type="text" value="2881" /></td>
+                      </tr></tbody>
+                    </table>
+                  </div>
+                  <div class="lb-wrap" id="lb-external" hidden>
+                    <table class="lb-table">
+                      <thead><tr>
+                        <th class="lb-col-ip">负载均衡IP</th>
+                        <th class="lb-col-port">负载均衡端口</th>
+                      </tr></thead>
+                      <tbody><tr>
+                        <td><input class="cf-input" type="text" value="10.10.90.11" /></td>
+                        <td><input class="cf-input" type="text" value="2881" /></td>
+                      </tr></tbody>
+                    </table>
+                  </div>
+                  <button type="button" class="btn char-2 lb-test-btn">测试</button>
+                </div>
+              </div>
+            </div>
+            <!-- Step 6: 保存集群 — 依据源文件 0:44401(分布式&单机)/0:43562(仲裁) 全流程配置只读汇总;
+                 前序步骤配置回显,仲裁架构独有「仲裁服务设置」「备份路径设置」两章节(.arbiter-only 联动第 1 步集群架构) -->
+            <div class="step-pane" data-step="5">
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">基本信息</span></div>
+                <div class="cf-body">
+                  <div class="sum-grid-3">
+                    <div class="sum-pair"><span class="sum-label">集群名称：</span><span class="sum-value">OB Cluster1</span></div>
+                    <div class="sum-pair"><span class="sum-label">root@sys密码：</span><span class="sum-value">Cljslrl0620！</span></div>
+                    <div class="sum-pair"><span class="sum-label">OceanBase版本：</span><span class="sum-value">oceanbase-4.2.1.8-108010012024082314.el7.x86_64.rpm</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">副本设置</span></div>
+                <div class="cf-body">
+                  <table class="sum-table">
+                    <thead><tr><th style="width:260px">Zone名称</th><th style="width:460px">主机</th><th style="width:410px">RootService部署</th><th>Zone 优先级</th></tr></thead>
+                    <tbody>
+                      <tr><td>Zone1</td><td>10.10.100.41(QOB1),10.10.100.42(QOB2)</td><td>10.10.100.41(QOB1)</td><td>1</td></tr>
+                      <tr><td>Zone2</td><td>10.10.100.41(QOB1),10.10.100.42(QOB2)</td><td>10.10.100.41(QOB1)</td><td>1</td></tr>
+                      <tr><td>Zone3</td><td>10.10.100.43(QOB3)</td><td>10.10.100.41(QOB1)</td><td>1</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="cf-card arbiter-only" hidden style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">仲裁服务设置</span></div>
+                <div class="cf-body">
+                  <div class="sum-grid-4">
+                    <div class="sum-pair"><span class="sum-label">主机：</span><span class="sum-value">10.10.100.41(QOB1)</span></div>
+                    <div class="sum-pair"><span class="sum-label">属主用户：</span><span class="sum-value">admin</span></div>
+                    <div class="sum-pair"><span class="sum-label">服务端口：</span><span class="sum-value">2882</span></div>
+                    <div class="sum-pair"><span class="sum-label">软件安装路径：</span><span class="sum-value">/home/admin</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">OBServer&amp;OBProxy设置</span></div>
+                <div class="cf-body">
+                  <div class="sum-subtitle">OBServer基础设置</div>
+                  <div class="sum-grid-3">
+                    <div class="sum-pair"><span class="sum-label">单台主机OBServer数量：</span><span class="sum-value">4</span></div>
+                    <div class="sum-pair"><span class="sum-label">属主用户：</span><span class="sum-value">admin</span></div>
+                    <div class="sum-pair"><span class="sum-label">软件安装路径：</span><span class="sum-value">/home/admin</span></div>
+                  </div>
+                  <div class="sum-subtitle">OBServer端口设置</div>
+                  <div class="sum-grid-3">
+                    <div class="sum-pair"><span class="sum-label">RPC端口：</span><span class="sum-value">2882</span></div>
+                    <div class="sum-pair"><span class="sum-label">SQL端口：</span><span class="sum-value">2881</span></div>
+                  </div>
+                  <div class="sum-subtitle">OB Server存储设置</div>
+                  <table class="sum-table">
+                    <thead><tr><th style="width:260px">OBServer名称</th><th style="width:340px">数据存储池</th><th>日志存储池</th></tr></thead>
+                    <tbody>
+                      <tr><td>observer1</td><td>/data OSM 500GB</td><td>/data OSM 500GB</td></tr>
+                      <tr><td>observer2</td><td>/data OSM 500GB</td><td>/data OSM 500GB</td></tr>
+                    </tbody>
+                  </table>
+                  <div class="sum-subtitle">OBServer规格设置</div>
+                  <div class="sum-grid-5">
+                    <div class="sum-pair"><span class="sum-label">CPU核数：</span><span class="sum-value">4</span></div>
+                    <div class="sum-pair"><span class="sum-label">内存阈值：</span><span class="sum-value">30</span></div>
+                    <div class="sum-pair"><span class="sum-label">数据盘大小：</span><span class="sum-value">40G</span></div>
+                    <div class="sum-pair"><span class="sum-label">日志盘大小：</span><span class="sum-value">4G</span></div>
+                    <div class="sum-pair"><span class="sum-label">系统预留内存：</span><span class="sum-value">40G</span></div>
+                  </div>
+                  <div class="sum-subtitle">OBProxy设置</div>
+                  <div class="sum-pair"><span class="sum-label">OBProxy端口：</span><span class="sum-value">2883</span></div>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">集群参数设置</span></div>
+                <div class="cf-body">
+                  <div class="sum-pair" style="margin-bottom: 16px;"><span class="sum-label">参数模版：</span><span class="sum-value">system-oceanbase-4.2</span></div>
+                  <table class="sum-table">
+                    <thead><tr><th>参数名称</th><th style="width:180px">参数值</th><th style="width:160px">取值类型</th><th style="width:220px">取值范围</th></tr></thead>
+                    <tbody>
+                      <tr><td>bf_cache_miss_count_threshold</td><td>100</td><td>INT</td><td>[0,10000]</td></tr>
+                      <tr><td>builtin_db_data_verify_cycle</td><td>43200s</td><td>INT</td><td>[0,65535]</td></tr>
+                      <tr><td>fuse_row_cache_priority</td><td>1</td><td>INT</td><td>[1,99]</td></tr>
+                      <tr><td>large_query_threshold</td><td>150</td><td>TIME</td><td>[100ms,]</td></tr>
+                      <tr><td>location_cache_refresh_min_interval</td><td>50</td><td>INT</td><td>[1ms,10000ms]</td></tr>
+                      <tr><td>location_fetch_concurrency</td><td>100</td><td>INT</td><td>[1,16]</td></tr>
+                      <tr><td>location_refresh_thread_count</td><td>150</td><td>INT</td><td>[1,16]</td></tr>
+                      <tr><td>virtual_table_location_cache_expire_time</td><td>FALSE</td><td>ENUM</td><td>[TRUE,FALSE]</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">集群监控设置</span></div>
+                <div class="cf-body">
+                  <div class="sum-pair"><span class="sum-label">用户类型：</span></div>
+                  <div class="radio-group" style="margin-top: 8px;">
+                    <label class="radio-item"><input type="radio" name="sum-monitor" checked> 使用root用户</label>
+                    <label class="radio-item"><input type="radio" name="sum-monitor"> 使用其他用户</label>
+                  </div>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">CGroup设置</span></div>
+                <div class="cf-body">
+                  <div class="sum-pair"><span class="sum-label">启用CGroup：</span><div class="cf-switch on"><div class="cf-switch-track"></div></div></div>
+                </div>
+              </div>
+              <div class="cf-card arbiter-only" hidden style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">备份路径设置</span></div>
+                <div class="cf-body">
+                  <div class="sum-pair"><span class="sum-label">路径：</span><span class="sum-value">/hanan</span></div>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">ONM设置</span></div>
+                <div class="cf-body">
+                  <div class="sum-pair"><span class="sum-label">启动ONM：</span><div class="cf-switch on"><div class="cf-switch-track"></div></div></div>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">NUMA绑定设置</span></div>
+                <div class="cf-body">
+                  <div class="sum-pair"><span class="sum-label">NUMA绑定设置：</span><div class="cf-switch on"><div class="cf-switch-track"></div></div></div>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">负载均衡配置</span></div>
+                <div class="cf-body">
+                  <table class="sum-table">
+                    <thead><tr><th style="width:220px">负载均衡网口</th><th style="width:280px">负载均衡IP</th><th style="width:240px">负载均衡端口</th><th>负载均衡网关</th></tr></thead>
+                    <tbody><tr><td>bond0</td><td>10.10.90.11</td><td>33333</td><td><span class="cf-tip td-tip" data-tooltip="10.10.90.254">10.10.90.254</span></td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="cf-card" style="margin-bottom: 16px;">
+                <div class="cf-header"><span class="cf-title">推送集群至OCP</span></div>
+                <div class="cf-body">
+                  <div class="sum-pair"><span class="sum-label">启用推送：</span><div class="cf-switch on"><div class="cf-switch-track"></div></div></div>
+                  <div class="sum-grid-3" style="margin-top: 16px;">
+                    <div class="sum-pair"><span class="sum-label">主机SSH端口：</span><span class="sum-value">22</span></div>
+                    <div class="sum-pair"><span class="sum-label">主机SSH用户：</span><span class="sum-value">admin</span></div>
+                    <div class="sum-pair"><span class="sum-label">主机SSH密码：</span><span class="sum-value">******</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- 步骤导航按钮 -->
+        </div>
+    <!-- 步骤导航按钮(从 app-content 提取,fixed 吸附视口底部;仅创建视图显示) -->
+    <div class="step-actions" id="step-actions-bar">
+      <button type="button" class="btn js-step-prev">取消</button>
+      <button type="button" class="btn btn-primary js-step-next">下一步</button>
+    </div>
+  </div>
+
+  <!-- Message Toast (shared global feedback) -->
+  <div class="message-toast" id="message-toast">
+    <span class="msg-icon ip-icon" id="msg-icon"></span>
+    <span id="msg-text">操作成功</span>
+  </div>
+  <script>
+    /* =========================================================
+       IconPark JS renderer  ·  03-General.md §2.1
+       Scans .ip-icon elements, looks up data-ip in window.__iconpark__,
+       injects SVG. Supports:
+       - data-ip: numeric ID or name (e.g., "1643180" or "Search")
+       - data-ip-size: pixel size (defaults to 16)
+       - data-ip-mode: "raw" preserves original IconPark colors;
+                       "theme"/omitted replaces neutral color with currentColor
+       - data-ip-svg: inline SVG fallback (used when icon not in bundle, e.g., action icons)
+    ========================================================= */
+    function getIconData(name) {
+      const store = window.__iconpark__;
+      if (!store || !name) return null;
+      let entry = store[name];
+      // Resolve name → ID reference
+      if (typeof entry === 'number' || (typeof entry === 'string' && /^\d+$/.test(entry))) {
+        entry = store[String(entry)];
+      }
+      if (entry && typeof entry === 'object' && entry.content) return entry;
+      return null;
+    }
+
+    function buildIconSvg(name, size, mode) {
+      const data = getIconData(name);
+      if (!data) return '';
+      let content = data.content;
+      const viewBox = data.viewBox || '0 0 96 96';
+      // Theme mode: replace IconPark neutral color (#4e5969) with currentColor
+      if (mode !== 'raw') {
+        content = content.replace(/#4e5969/gi, 'currentColor');
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + viewBox +
+             '" width="' + size + '" height="' + size +
+             '" preserveAspectRatio="xMidYMid meet">' + content + '</svg>';
+    }
+
+    function renderIconPark(scope) {
+      const root = scope || document;
+      const nodes = root.querySelectorAll('.ip-icon:not([data-ip-rendered])');
+      nodes.forEach(el => {
+        // 1) If data-ip present, look up in IconPark bundle
+        if (el.dataset.ip) {
+          const svg = buildIconSvg(
+            el.dataset.ip,
+            parseInt(el.dataset.ipSize || '16', 10),
+            el.dataset.ipMode || 'theme'
+          );
+          if (svg) {
+            el.innerHTML = svg;
+            el.setAttribute('data-ip-rendered', 'true');
+            return;
+          }
+        }
+        // 2) Fallback to inline SVG (data-ip-svg)
+        if (el.dataset.ipSvg) {
+          el.classList.add('fallback');
+          el.innerHTML = el.dataset.ipSvg;
+          el.setAttribute('data-ip-rendered', 'true');
+          return;
+        }
+        // 3) Nothing to render — mark rendered to skip retry
+        el.setAttribute('data-ip-rendered', 'pending');
+      });
+    }
+
+    // Wait for IconPark bundle to populate window.__iconpark__
+    function ensureIconParkLoaded() {
+      if (window.__iconpark__ && Object.keys(window.__iconpark__).length) {
+        renderIconPark();
+        return Promise.resolve();
+      }
+      return new Promise(resolve => {
+        let tries = 0;
+        const t = setInterval(() => {
+          tries++;
+          if (window.__iconpark__ && Object.keys(window.__iconpark__).length) {
+            clearInterval(t);
+            renderIconPark();
+            resolve();
+          } else if (tries > 100) { // ~5s timeout
+            clearInterval(t);
+            renderIconPark(); // renders fallbacks only
+            resolve();
+          }
+        }, 50);
+      });
+    }
+    /* =========================================================
+       Shared helpers (module scope) — toast + 2-char spacing + global click closer
+    ========================================================= */
+    let toastTimer;
+    const ICONS = {
+      success: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.5l2 2 4-4.5"/></svg>',
+      info:    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 5v.5"/></svg>',
+      warning: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l6 11H2z"/><path d="M8 7v3M8 11.5v.5"/></svg>',
+      error:   '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg>'
+    };
+    function showToast(type, text) {
+      const t = document.getElementById('message-toast');
+      t.className = 'message-toast ' + type;
+      document.getElementById('msg-icon').innerHTML = ICONS[type] || ICONS.info;
+      document.getElementById('msg-text').textContent = text;
+      requestAnimationFrame(() => t.classList.add('show'));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+    // 全局按钮标准:2 字按钮加 char-2 类,中间加空格;3 字及以上不加。
+    // 仅扫描有固定背景区域的按钮(.btn / .select-footer-btn),
+    // 纯文字按钮(.btn-text,如 row-actions 编辑/更多)无背景,不参与此规则。
+    // 跳过内有图标的按钮(按 .ip-icon 子元素判断)。
+    const applyChar2 = btn => {
+      if (btn.querySelector('.ip-icon')) return;
+      const text = btn.textContent.trim();
+      // toggle 而非 add:按钮文案动态切换(如 取消↔上一步)时,非 2 字须移除残留的 char-2
+      btn.classList.toggle('char-2', [...text].length === 2);
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureIconParkLoaded();
+
+      // Sidebar sub-menu toggle (04-Navigation.md §3.6)
+      document.querySelectorAll('.menu-item.has-sub').forEach(item => {
+        item.addEventListener('click', e => {
+          e.stopPropagation();
+          item.classList.toggle('expanded');
+        });
+      });
+
+      // Page title reflects the selected sidebar nav item
+      const pageTitle = document.getElementById('page-title');
+      const initialTitle = pageTitle.textContent.trim();
+      document.querySelectorAll('.app-sidebar .menu-item').forEach(item => {
+        if (item.classList.contains('has-sub')) return;
+        item.addEventListener('click', e => {
+          e.stopPropagation();
+          document.querySelectorAll('.app-sidebar .menu-item').forEach(i => i.classList.remove('active'));
+          document.querySelectorAll('.app-sidebar .menu-item.has-sub').forEach(i => i.classList.remove('has-active'));
+          item.classList.add('active');
+          // sub-item lives in .menu-sub, whose previous sibling is the parent .menu-item.has-sub
+          const subMenu = item.closest('.menu-sub');
+          const parentSub = subMenu ? subMenu.previousElementSibling : null;
+          if (parentSub && parentSub.matches('.menu-item.has-sub')) {
+            parentSub.classList.add('has-active');
+          }
+          pageTitle.textContent = item.textContent.trim() || initialTitle;
+        });
+      });
+
+      // 全局规则:page-title 跟随当前选中的侧边菜单名(初始同步)
+      const activeMenu = document.querySelector('.app-sidebar .menu-item.active');
+      if (activeMenu && pageTitle) pageTitle.textContent = activeMenu.textContent.trim();
+
+      /* =========================================================
+         创建集群向导(独立页面版) — 11-Page Pattern - Wizard Page.md
+         全部监听器只在顶层绑定一次。旧内嵌版本随 initClusterCard 对
+         list/demo 两个 pane 各执行一次而双绑,导致「下一步」一次跳两级、
+         密码显隐开关连点两次互相抵消;拆分为独立页面后顺带修复。
+      ========================================================= */
+      // 独立向导页:标题固定「创建集群」(覆盖上面的侧边菜单初始同步)+ 返回箭头常显
+      if (pageTitle) pageTitle.textContent = '创建集群';
+      const pageBackIcon = document.querySelector('.js-page-back');
+      if (pageBackIcon) pageBackIcon.style.display = 'inline-flex';
+      const sab = document.getElementById('step-actions-bar');
+      const backToList = () => { window.location.href = 'cluster-list.html'; };
+      if (pageBackIcon) pageBackIcon.addEventListener('click', backToList);
+      // step-actions 横向跟随:position:fixed 不随 body 横滚,用 JS 同步 left (04-Navigation.md §7.8.4)
+      const syncStepActionsLeft = () => { if (sab) sab.style.left = (192 - window.scrollX) + 'px'; };
+      syncStepActionsLeft();
+      window.addEventListener('scroll', syncStepActionsLeft, { passive: true });
+      window.addEventListener('resize', syncStepActionsLeft);
+      // 步骤向导:上一步 / 下一步
+      const stepItems = document.querySelectorAll('#steps-bar .step-item');
+      const stepPanes = document.querySelectorAll('#step-panes .step-pane');
+      const stepPrev = document.querySelector('.js-step-prev');
+      const stepNext = document.querySelector('.js-step-next');
+      const TOTAL_STEPS = 6;
+      let curStep = 0;
+      function gotoStep(i) {
+        if (i < 0 || i >= TOTAL_STEPS) return;
+        curStep = i;
+        stepItems.forEach((item, idx) => {
+          item.classList.toggle('active', idx === i);
+          item.classList.toggle('done', idx < i);
+          const num = item.querySelector('.step-num');
+          if (idx < i) {
+            num.innerHTML = '<i class="ip-icon" data-ip="1290294" data-ip-size="14" style="color: var(--color-primary-5)"></i>';
+          } else {
+            num.textContent = String(idx + 1);
+          }
+        });
+        renderIconPark(document.getElementById('steps-bar'));
+        stepPanes.forEach((pane, idx) => pane.classList.toggle('active', idx === i));
+        // 2 字按钮标准:重新赋值文字后重扫 char-2(03-General.md §2.7)
+        if (stepPrev) { stepPrev.textContent = (i === 0) ? '取消' : '上一步'; applyChar2(stepPrev); }
+        if (stepNext) { stepNext.textContent = (i === TOTAL_STEPS - 1) ? '保存' : '下一步'; applyChar2(stepNext); }
+      }
+      if (stepNext) stepNext.addEventListener('click', () => {
+        if (curStep < TOTAL_STEPS - 1) gotoStep(curStep + 1);
+        else { showToast('success', '集群创建完成(原型)'); backToList(); }
+      });
+      if (stepPrev) stepPrev.addEventListener('click', () => { if (curStep === 0) backToList(); else gotoStep(curStep - 1); });
+      stepItems.forEach((item) => item.addEventListener('click', () => gotoStep(parseInt(item.dataset.step))));
+      // 密码可见性切换(事件委托,避免 IconPark 渲染后元素替换导致监听丢失)
+      document.addEventListener('click', (e) => {
+        const toggle = e.target.closest('.js-pwd-toggle');
+        if (!toggle) return;
+        const wrap = toggle.parentElement;
+        if (!wrap) return;
+        const input = wrap.querySelector('.js-pwd-input');
+        if (!input) return;
+        const isPwd = input.type === 'password';
+        input.type = isPwd ? 'text' : 'password';
+        // 切换图标:清除 rendered 标记 + innerHTML,再重新渲染
+        toggle.removeAttribute('data-ip-rendered');
+        toggle.setAttribute('data-ip', isPwd ? '1257584' : '1257585');
+        toggle.innerHTML = '';
+        renderIconPark(toggle.parentElement);
+      });
+      // 表单 native select → 转为 .custom-select 组件(下拉样式与列表页 Select 一致)
+      // 抽成函数:动态新增的行(如副本设置「新增 Zone」)插入后,需对新 select 再次调用
+      const convertCfSelect = sel => {
+        const options = Array.from(sel.options);
+        const selIdx = sel.selectedIndex;
+        const cs = document.createElement('div');
+        cs.className = 'custom-select cf-custom-select';
+        cs.innerHTML =
+          '<button class="select-trigger" type="button">' +
+            '<span class="select-text">' + (options[selIdx] ? options[selIdx].textContent : '') + '</span>' +
+            '<span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>' +
+          '</button>' +
+          '<div class="select-dropdown">' +
+            options.map((o, i) => '<div class="select-option' + (i === selIdx ? ' selected' : '') + '" data-value="' + o.value + '">' + o.textContent + '</div>').join('') +
+          '</div>';
+        sel.parentNode.replaceChild(cs, sel);
+        const trigger = cs.querySelector('.select-trigger');
+        trigger.addEventListener('click', e => {
+          e.stopPropagation();
+          const willOpen = !cs.classList.contains('open');
+          document.querySelectorAll('.cf-custom-select.open').forEach(o => { if (o !== cs) o.classList.remove('open'); });
+          cs.classList.toggle('open', willOpen);
+        });
+        cs.querySelectorAll('.select-option').forEach(opt => {
+          opt.addEventListener('click', () => {
+            cs.querySelector('.select-text').textContent = opt.textContent;
+            cs.setAttribute('data-value', opt.dataset.value);
+            cs.querySelectorAll('.select-option').forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            cs.classList.remove('open');
+          });
+        });
+      };
+      // 副本设置(02):动态增减 Zone 行(div flex 行) — 主机列多选下拉选择,选中显示为标签
+      const ZONE_HOSTS = ['10.10.100.41（QOB1）', '10.10.100.43（QOB3）', '10.10.100.44（QOB5）'];
+      const zoneRowHTML = (name, rs, priority) =>
+        '<div class="zone-row zone-tr">' +
+          '<div class="zone-cell zone-c1"><input class="cf-input zone-name-input" type="text" value="' + name + '" /></div>' +
+          '<div class="zone-cell zone-c2">' +
+            '<div class="zone-host-box">' +
+              '<div class="zone-host-tags"><span class="zone-host-tag">' + ZONE_HOSTS[0] + '</span></div>' +
+              '<i class="ip-icon zone-host-arrow" data-ip="1273585" data-ip-size="12"></i>' +
+              '<div class="zone-host-dropdown">' +
+                ZONE_HOSTS.map(h => '<div class="zone-host-option">' + h + '</div>').join('') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="zone-cell zone-c3"><select class="cf-select">' +
+            ZONE_HOSTS.map(h => '<option' + (h === rs ? ' selected' : '') + '>' + h + '</option>').join('') +
+          '</select></div>' +
+          '<div class="zone-cell zone-c4"><select class="cf-select">' +
+            ['1', '2', '3'].map(p => '<option' + (p === priority ? ' selected' : '') + '>' + p + '</option>').join('') +
+          '</select></div>' +
+          '<div class="zone-cell zone-c5"><i class="ip-icon zone-del" data-ip="1263581" data-ip-size="14" title="删除"></i></div>' +
+        '</div>';
+      const initZoneTable = table => {
+        const init = parseInt(table.dataset.init || '3', 10);
+        const presets = [
+          ['Zone 1', ZONE_HOSTS[0], '1'],
+          ['Zone 2', ZONE_HOSTS[1], '2'],
+          ['Zone 3', ZONE_HOSTS[2], '3']
+        ];
+        for (let i = 0; i < init; i++) {
+          const p = presets[i] || ['Zone ' + (i + 1), ZONE_HOSTS[0], '1'];
+          table.insertAdjacentHTML('beforeend', zoneRowHTML(p[0], p[1], p[2]));
+        }
+        table.querySelectorAll('select.cf-select').forEach(convertCfSelect);
+      };
+      // 全局转换静态 select(NUMA 端口下拉等);动态新增的行在插入后单独转换
+      document.querySelectorAll('#view-create select.cf-select').forEach(convertCfSelect);
+      document.querySelectorAll('.zone-table').forEach(initZoneTable);
+      document.querySelectorAll('.js-zone-add').forEach(btn => btn.addEventListener('click', () => {
+        const table = btn.closest('.cf-body').querySelector('.zone-table');
+        const n = table.querySelectorAll('.zone-tr').length + 1;
+        table.insertAdjacentHTML('beforeend', zoneRowHTML('Zone ' + n, ZONE_HOSTS[0], '1'));
+        const newRow = table.querySelector('.zone-tr:last-child');
+        newRow.querySelectorAll('select.cf-select').forEach(convertCfSelect);
+        renderIconPark(newRow);
+      }));
+      document.addEventListener('click', e => {
+        const del = e.target.closest('.zone-del');
+        if (del) {
+          const table = del.closest('.zone-table');
+          if (table.querySelectorAll('.zone-tr').length > 1) del.closest('.zone-tr').remove();
+          return;
+        }
+        const opt = e.target.closest('.zone-host-option');
+        if (opt) {
+          const box = opt.closest('.zone-host-box');
+          const tags = box.querySelector('.zone-host-tags');
+          const val = opt.textContent;
+          if (![...tags.children].some(t => t.textContent === val)) {
+            const tag = document.createElement('span');
+            tag.className = 'zone-host-tag';
+            tag.textContent = val;
+            tags.appendChild(tag);
+          }
+          box.classList.remove('open');
+          return;
+        }
+        const boxToggle = e.target.closest('.zone-host-box');
+        if (boxToggle) {
+          const wasOpen = boxToggle.classList.contains('open');
+          document.querySelectorAll('.zone-host-box.open').forEach(b => b.classList.remove('open'));
+          boxToggle.classList.toggle('open', !wasOpen);
+          return;
+        }
+        document.querySelectorAll('.zone-host-box.open').forEach(b => b.classList.remove('open'));
+      });
+      // 参数值步进:解析数字部分 ±1,保留单位后缀(ms/s/M)
+      document.addEventListener('click', e => {
+        const up = e.target.closest('.stepper-up');
+        const down = e.target.closest('.stepper-down');
+        if (!up && !down) return;
+        const input = (up || down).closest('.param-stepper').querySelector('.param-input');
+        const m = input.value.match(/^([+-]?\d+(?:\.\d+)?)(.*)$/);
+        if (!m) return;
+        input.value = (parseFloat(m[1]) + (up ? 1 : -1)) + m[2];
+      });
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.cf-custom-select.open').forEach(cs => cs.classList.remove('open'));
+      });
+      renderIconPark(document.getElementById('view-create'));
+      // NUMA 拓扑弹窗:CPU 核矩阵按源文件排布生成(左栏 0-17,右栏 18-35,末行 36-39)
+      const numaCpus = document.getElementById('numa-cpus');
+      if (numaCpus) {
+        const cpu = n => { const el = document.createElement('div'); el.className = 'numa-cpu'; el.textContent = n; return el; };
+        const row = nums => { const r = document.createElement('div'); r.className = 'numa-cpu-row'; nums.forEach(n => r.appendChild(cpu(n))); return r; };
+        const col = rows => { const c = document.createElement('div'); c.className = 'numa-cpu-col'; rows.forEach(r => c.appendChild(row(r))); return c; };
+        numaCpus.appendChild(col([[0, 1, 2, 3, 4, 5], [12, 13, 14, 15, 16, 17], [24, 25, 26, 27, 28, 29], [36, 37, 38, 39]]));
+        numaCpus.appendChild(col([[6, 7, 8, 9, 10, 11], [18, 19, 20, 21, 22, 23], [30, 31, 32, 33, 34, 35]]));
+      }
+      const topoModal = document.getElementById('numa-topo-modal');
+      const closeTopoModal = () => { if (topoModal) topoModal.hidden = true; };
+      document.querySelectorAll('.numa-topo-link').forEach(link =>
+        link.addEventListener('click', () => { if (topoModal) topoModal.hidden = false; }));
+      if (topoModal) {
+        topoModal.querySelector('.numa-modal-close').addEventListener('click', closeTopoModal);
+        topoModal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeTopoModal));
+        topoModal.querySelector('.js-topo-skip').addEventListener('click', () => { closeTopoModal(); showToast('info', '已跳过 NUMA 绑定（原型）'); });
+        topoModal.addEventListener('click', e => { if (e.target === topoModal) closeTopoModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTopoModal(); });
+      }
+      // 底部操作栏 2 字按钮扫描(取消)
+      document.querySelectorAll('.step-actions .btn').forEach(applyChar2);
+      // 配置集群(02)/ONM(03)/NUMA(04)/负载均衡(05) 步骤:开关可点击切换;
+      // 第 1 步无开关,第 6 步保存集群为只读汇总,开关保持静态
+      document.querySelectorAll(
+        '.step-pane[data-step="1"] .cf-switch, .step-pane[data-step="2"] .cf-switch, ' +
+        '.step-pane[data-step="3"] .cf-switch, .step-pane[data-step="4"] .cf-switch')
+        .forEach(sw => sw.addEventListener('click', () => sw.classList.toggle('on')));
+      // 负载均衡(05):radio 切换 新建/外部 两种表格形态
+      const lbModeRadios = document.querySelectorAll('input[name="lb-mode"]');
+      const lbCreate = document.getElementById('lb-create');
+      const lbExternal = document.getElementById('lb-external');
+      lbModeRadios.forEach(r => r.addEventListener('change', () => {
+        const isCreate = document.querySelector('input[name="lb-mode"]:checked').value === 'create';
+        if (lbCreate) lbCreate.hidden = !isCreate;
+        if (lbExternal) lbExternal.hidden = isCreate;
+      }));
+      // 参数表列宽:名称/说明 = 剩余宽(表宽-560px 固定列)的 45%/55%;表宽 = max(滚动区可视宽, 最小宽 1332)
+      // 基准必须取滚动容器而非表宽(col 像素会钉死表 min-width 造成自引用死锁);窗口化时表保持 1332 由容器横向滚动
+      const syncParamCols = () => {
+        const table = document.querySelector('.cf-param-table');
+        const scroll = table && table.closest('.param-table-scroll');
+        if (!scroll) return;
+        const remain = Math.max(scroll.clientWidth, 1332) - 560;
+        if (remain <= 0) return;
+        table.querySelector('.col-param-name').style.width = (remain * 0.45) + 'px';
+        table.querySelector('.col-param-desc').style.width = (remain * 0.55) + 'px';
+      };
+      syncParamCols();
+      const paramScroll = document.querySelector('.param-table-scroll');
+      if (paramScroll && window.ResizeObserver) new ResizeObserver(syncParamCols).observe(paramScroll);
+      window.addEventListener('resize', syncParamCols);
+      // cf-tip 升级为 Popover 形态:标题 = 所属 cf-label 文字;正文 = data-tooltip 具体说明(缺省为「label 文字+详细介绍」)
+      const cfPop = { el: null, source: null };
+      const closeCfPopover = () => { if (cfPop.el) { cfPop.el.remove(); cfPop.el = null; cfPop.source = null; } };
+      document.addEventListener('mouseover', e => {
+        const tip = e.target.closest('.cf-tip');
+        if (!tip || tip === cfPop.source) return;
+        closeCfPopover();
+        const label = tip.closest('.cf-label');
+        let title = '';
+        if (label) {
+          const clone = label.cloneNode(true);
+          clone.querySelectorAll('svg, style, .cf-tip').forEach(x => x.remove());
+          title = clone.textContent.replace(/\s+/g, ' ').trim();
+        }
+        const content = tip.dataset.tooltip || (title ? title + '详细介绍' : '详细介绍');
+        const pop = document.createElement('div');
+        pop.className = 'cf-popover';
+        pop.innerHTML = '<div class="cf-popover-content">' + content + '</div><i class="cf-popover-arrow"></i>';
+        document.body.appendChild(pop);
+        const r = tip.getBoundingClientRect();
+        let left = r.left + r.width / 2 - pop.offsetWidth / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - pop.offsetWidth - 8));
+        pop.style.left = left + 'px';
+        pop.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+        const arrow = pop.querySelector('.cf-popover-arrow');
+        arrow.style.left = Math.max(10, Math.min(r.left + r.width / 2 - left - 5, pop.offsetWidth - 15)) + 'px';
+        cfPop.el = pop;
+        cfPop.source = tip;
+        tip.classList.add('cf-tip-pop');
+      });
+      document.addEventListener('mouseout', e => {
+        const tip = e.target.closest('.cf-tip');
+        if (tip && e.relatedTarget && tip.contains(e.relatedTarget)) return;
+        if (tip) closeCfPopover();
+      });
+      // 集群架构联动:第 1 步「集群架构」→ 02 配置集群三形态(distributed/arbiter/standalone) + 06 保存集群仲裁独有章节
+      const syncArchForms = () => {
+        const checked = document.querySelector('input[name="arch-mode"]:checked');
+        const arch = checked ? checked.value : 'distributed';
+        document.querySelectorAll('.arch-form').forEach(f => { f.hidden = f.dataset.arch !== arch; });
+        const isArbiter = arch === 'arbiter';
+        document.querySelectorAll('.arbiter-only').forEach(el => { el.hidden = !isArbiter; });
+      };
+      document.querySelectorAll('input[name="arch-mode"]').forEach(r =>
+        r.addEventListener('change', syncArchForms));
+      syncArchForms();
+      // 初始定位到第 1 步
+      gotoStep(0);
+    });
+  </script>
+</body>
+</html>

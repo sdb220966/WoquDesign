@@ -717,6 +717,44 @@ StepItem 字段：
 - 错误步骤应明确展示错误状态和处理入口。
 - 小屏、抽屉或窄布局中建议使用纵向 Steps。
 
+### 7.8 Woqu 实现规则（cluster-list 原型）
+
+以下为 `cluster-list.html` 创建集群向导中步骤条的实际实现规则，后续沿用。
+
+#### 7.8.1 步骤条布局
+
+- 步骤条独立于表单卡片，置于 `page-header` 下方（`padding: 8px 24px 16px`）。
+- 横向排列：`.step-item`（圆圈 + 标题）与 `.step-connector`（连接线）交替，flex 布局。
+- 步骤标题字号 16px / line-height 24px（遵循 [[feedback_typography_line_height]]）。
+- 圆圈（`.step-num`）尺寸 32×32px，内部数字/图标 14px。
+
+#### 7.8.2 步骤状态视觉
+
+| 状态 | 圆圈样式 | 圆圈内容 | 文字颜色 | 连接线颜色 |
+|---|---|---|---|---|
+| **Wait**（未到达） | 背景 `--color-neutral-3`，文字 `--color-neutral-6` | 步骤数字 | `--color-neutral-6` | `--color-neutral-4` |
+| **Process**（当前） | 背景 `--color-primary-5`，文字 `#fff` | 步骤数字 | `--color-primary-5` | `--color-neutral-4`（前方连接线已是 primary-5） |
+| **Finish**（已完成） | 背景 `--color-primary-1` | **勾选图标**（IconPark ID `1290294`，14×14px，颜色 `--color-primary-5`） | `--color-primary-5` | `--color-primary-5` |
+
+关键规则：
+- **已完成步骤的圆圈**不显示数字，改为 IconPark 勾选图标（ID `1290294`），由 JS 在 `gotoStep` 时动态替换。
+- **已完成步骤后面的连接线**（即当前步骤之前的连接线）变为 `--color-primary-5`，表示进度已到达。
+- 未到达步骤之间的连接线保持 `--color-neutral-4`。
+
+#### 7.8.3 交互规则
+
+- 步骤标题可点击跳转（`.step-item` 绑定 click → `gotoStep(index)`）。
+- 第一步的「上一步」按钮显示为「取 消」（点击返回列表）；其他步骤显示「上一步」。
+- 最后一步的「下一步」按钮显示为「保存集群」；其他步骤显示「下一步」。
+- 切换步骤时 JS 同步更新：圆圈内容（数字 ↔ 勾选图标）、连接线颜色、按钮文字。
+
+#### 7.8.4 底部操作栏
+
+- 操作栏（上一步 / 下一步）从表单卡片提取，`position: fixed; bottom: 0`，吸附视口底部。
+- 背景 `#ffffff` + `box-shadow: var(--shadow-1-up)` + 顶部 1px 分割线。
+- 按钮高度 40px（大按钮）。
+- 仅在创建向导视图显示（列表页隐藏）。
+
 ## 8. 导航组件 Token 参考
 
 ### 8.1 Menu Token

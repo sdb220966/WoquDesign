@@ -149,12 +149,21 @@
 
 尺寸同 Input：40px / 32px / 28px / 24px。
 
-附加尺寸：
+附加尺寸（右侧步进器区域，全局标准）：
 
-| 项目 | 建议值 |
+| 项目 | 标准值 |
 |---|---:|
-| 步进按钮宽度 | 32px |
-| 步进图标 | 12px x 12px |
+| 步进器区域宽 | 16px，紧贴输入框右侧（距右边框 1px），上下贯穿输入框全高（`top: 0; bottom: 0`，不留缝） |
+| 区域左分割线 | 1px solid `--color-neutral-4`（分隔值区与步进区） |
+| 上/下箭头块 | 各占区域一半（flex: 1），中间横向分割线 1px solid `--color-neutral-4` |
+| 步进图标 | 8px x 8px（`--color-neutral-6`，hover 主色），上箭头上移 1px / 下箭头下移 1px 视觉居中 |
+| 输入框让位 | `padding-right: 20px` 预留步进区 |
+
+实现注意：
+
+- 步进区域高度必须与输入框**完全一致**（贯穿上下边框）——若用垂直居中定位且高度只有内容高，分割线上下会露出缝隙。
+- 像素列宽/步进区域不要反向参与容器尺寸计算，避免「容器缩、内容不缩」的死锁。
+- 参考实现：`create-cluster.html` 的 `.param-stepper` / `.stepper-btns`（含步进逻辑：解析数字部分 ±1 并保留单位后缀，如 5000ms → 5001ms）。
 
 使用规则：
 
@@ -216,6 +225,18 @@
 | 选项高度 | 32px |
 | 选项字号 | 14px |
 | 多选标签高度 | 24px 默认，32px 大尺寸，16px 小尺寸 |
+
+**下拉箭头（全局标准）**：
+
+| 参数 | 建议值 |
+|---|---:|
+| 图标 | IconPark `1273585`（下拉展开，theme 模式跟随文字色） |
+| 尺寸 | 12px x 12px |
+| 位置 | 距触发框**右侧 10px**、垂直居中（`top: 50%` + `translateY(-50%)`） |
+| 默认颜色 | `--color-neutral-6` |
+| 展开态 | 旋转 180°（transform 需**保留** `translateY(-50%)`，写作 `translateY(-50%) rotate(180deg)`） |
+
+> 实现注意：旋转规则若单独写成 `transform: rotate(180deg)` 会丢失垂直居中的 `translateY` 偏移（同选择器后置规则覆盖），箭头会上下不居中——两条 transform 必须写在同一条声明里。所有下拉类组件（Select、多选标签选择框、级联等）的箭头均按此标准执行。
 
 使用规则：
 
@@ -500,9 +521,19 @@ DOM 结构参考：
 | 项目 | 建议值 |
 |---|---:|
 | 复选框尺寸 | 16px x 16px |
+| 倒角 | 3px |
+| 边框 | 1px solid `--color-neutral-4`，底色白 |
 | 文案字号 | 14px |
 | 图标与文案间距 | 8px |
 | 纵向选项间距 | 8px |
+
+视觉状态：
+
+| 状态 | 表现 |
+|---|---|
+| 默认 | 白底 + N4 边框 |
+| hover | 边框切换主色 P5 |
+| 选中 | 背景 P5 + 边框 P5 + 白色对勾（4px x 8px，线宽 2px，旋转 45°） |
 
 使用规则：
 
@@ -510,6 +541,28 @@ DOM 结构参考：
 - 全选状态应支持 indeterminate。
 - 危险确认项可使用 Checkbox，但文案必须明确。
 - 选项超过 7 个时建议纵向排列或分组。
+- **禁止浏览器原生渲染**：checkbox 必须用 `appearance: none` 重绘，否则尺寸（原生约 13px）、倒角、与文字的视觉间距均不可控。
+- **选择器必须同时覆盖 `input[type="radio"]` 与 `input[type="checkbox"]`**：同一 label 容器（如 `.radio-item`）内可能混用两种控件，只写 radio 会让 checkbox 落入原生样式盲区（教训来自「启动强密码」勾选框）。
+
+参考实现（全局标准，示例选择器为 `.radio-item` 容器，其他容器同参）：
+
+```css
+.radio-item input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; margin: 0;
+  border: 1px solid var(--color-neutral-4); border-radius: 3px;
+  background: #fff; cursor: pointer; position: relative;
+  transition: all .15s ease; flex-shrink: 0;
+}
+.radio-item input[type="checkbox"]:hover { border-color: var(--color-primary-5); }
+.radio-item input[type="checkbox"]:checked { border-color: var(--color-primary-5); background: var(--color-primary-5); }
+.radio-item input[type="checkbox"]:checked::after {
+  content: ''; position: absolute; left: 4px; top: 1px;
+  width: 4px; height: 8px;
+  border: solid #fff; border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+```
 
 ### 7.2 Radio 单选框
 
@@ -679,6 +732,19 @@ Form 用于组织输入控件、校验规则和提交行为。
 - 失焦校验适合名称、IP、端口等字段。
 - 实时校验适合格式、长度、范围限制。
 - 错误提示应靠近字段展示。
+
+**字段下方提示词（Hint）全局标准**：
+
+| 参数 | 标准值 |
+|---|---:|
+| 位置 | 字段输入框正下方，宽度随字段容器 100% |
+| 与输入框间距 | margin-top 4px |
+| 字号 | 14px |
+| 颜色 | `--color-neutral-6` |
+
+- 典型内容：推荐值、最大值、取值说明等**常态辅助文案**（如「推荐值：CPUs/observer个数(N)」「最大值：(85%/*OS总内存-8)/N-8」）。
+- 与校验错误区分：Hint 是常态展示的辅助信息（N6 灰），校验错误使用 error 色并紧跟字段。
+- 参考实现：`create-cluster.html` 的 `.ob-hint`（OB Server规格设置等字段）。
 
 ### 9.2 Filter 筛选器
 
