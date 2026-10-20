@@ -52,6 +52,7 @@
 
       /* Shadows */
       --shadow-1-down: 0 1px 2px -2px rgba(19,29,48,.06), 0 2px 4px 0 rgba(19,29,48,.04), 0 4px 8px 3px rgba(19,29,48,.02);
+      --shadow-1-up: 0 -1px 2px -2px rgba(19,29,48,.06), 0 -2px 4px 0 rgba(19,29,48,.04), 0 -4px 8px 3px rgba(19,29,48,.02);
       --shadow-2-down: 0 3px 6px -4px rgba(19,29,48,.09), 0 5px 12px 0 rgba(19,29,48,.07), 0 7px 20px 3px rgba(19,29,48,.05);
       --shadow-3-down: 0 6px 16px -8px rgba(19,29,48,.12), 0 9px 28px 0 rgba(19,29,48,.09), 0 12px 48px 16px rgba(19,29,48,.06);
       --shadow-2-left: -3px 0 6px -4px rgba(19,29,48,.09), -5px 0 12px 0 rgba(19,29,48,.07), -7px 0 20px 3px rgba(19,29,48,.05);
@@ -102,7 +103,6 @@
       line-height: 0;
     }
     .ip-icon svg { display: block; }
-    .ip-icon.fallback { color: currentColor; }
     .ip-icon.fallback svg { width: 1em; height: 1em; }
 
     /* =========================================================
@@ -110,6 +110,7 @@
        Header 48px + Sidebar 192px + Content padding 24px
     ========================================================= */
     .app {
+      position: relative;
       display: grid;
       grid-template-columns: 192px 1fr;
       grid-template-rows: 48px 1fr;
@@ -468,7 +469,16 @@
     .btn-small { height: 28px; padding: 0 12px; font-size: 14px; }
     .btn-small .ip-icon { font-size: 14px; }
 
-    .btn[disabled], .btn-primary[disabled] {
+    /* 按钮禁用态全局标准(03-General.md §2.2):
+       背景 N2 / 边框 N3(比背景深一档,描边可见)/ 文字 N5(再深一档,可读)。
+       Primary 禁用暂维持旧灰化(N2/N2/N4),与通用标准分开,待设计定稿后另改。 */
+    .btn[disabled] {
+      background: var(--color-neutral-2) !important;
+      border-color: var(--color-neutral-3) !important;
+      color: var(--color-neutral-5) !important;
+      cursor: not-allowed;
+    }
+    .btn-primary[disabled] {
       background: var(--color-neutral-2) !important;
       border-color: var(--color-neutral-2) !important;
       color: var(--color-neutral-4) !important;
@@ -597,6 +607,7 @@
     }
     .custom-select .select-text {
       flex: 1;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1001,6 +1012,28 @@
     .data-table.hide-createdAt [data-col="createdAt"] { display: none; }
 
     .cell-cluster { display: flex; flex-direction: column; gap: 0px; }
+    /* name 行:名称文字撑满单元格区域,修改图标(1263570,14×14 主色)钉在区域最右缘,
+       与 name 区域间距 8px(margin-left)——重命名入口 */
+    .cell-cluster-name-row { display: flex; align-items: center; }
+    .cell-cluster-name-row .name { flex: 1; min-width: 0; }
+    .cell-cluster-edit {
+      margin-left: 8px;
+      color: var(--color-primary-5);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cell-cluster-edit:hover { color: var(--color-primary-4); }
+    /* meta 行:副信息(ID / IP)+ 复制图标(1263572,14×14 主色)钉在区域最右缘,
+       与 meta 区域间距 8px(margin-left)——复制入口;行高仍由 12px 文字行盒决定(18px) */
+    .cell-cluster-meta-row { display: flex; align-items: center; line-height: 18px; }
+    .cell-cluster-meta-row .meta { flex: 1; min-width: 0; }
+    .cell-cluster-copy {
+      margin-left: 8px;
+      color: var(--color-primary-5);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cell-cluster-copy:hover { color: var(--color-primary-4); }
     .cell-cluster .name {
       color: var(--color-primary-5);
       cursor: pointer;
@@ -1149,6 +1182,16 @@
       background: transparent;
       color: var(--color-primary-6);
     }
+
+    /* =========================================================
+       Param template table(集群参数模板 tab)· Figma 170-2
+       表格复用 .data-table 全局规则(斑马纹 even 行 N1 / hover 主色 L1 /
+       仅底线 / sticky 列 / 操作列内容驱动)——零新增表格样式;
+       筛选走列头 th-filter(隐藏多选下拉,同主列表模式,无页面特化 CSS)。
+========================================================= */
+    .param-table { min-width: 1440px; --param-data-cols: 1222px; }
+    /* 「删除」按钮禁用态三色(边框 N3 / 文字 N5 / 背景 N2)已升级为全局
+       .btn[disabled] 标准(03-General.md §2.2),此处不再需要局部覆盖。 */
 
     /* =========================================================
        Tree table(集群列表 树形展开)· 仅 .tree-table
@@ -1554,6 +1597,8 @@
     .density-pop-item:hover { background: var(--color-neutral-2); }
     .density-pop-item.selected { color: var(--color-primary-5); background: var(--color-primary-1); }
     .density-pop-item .ip-icon { font-size: 14px; color: var(--color-primary-5); }
+    /* 视图显隐:列表页仅保留 list 视图(创建向导已拆分至 create-cluster.html) */
+    .view-list[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -1718,7 +1763,7 @@
 
     <!-- ============== Content ============== -->
     <main class="app-content">
-      <!-- Page Header -->
+      <!-- Page Header (始终可见;切换视图时改标题) -->
       <div class="page-header">
         <div class="page-title-row">
           <div class="page-title-wrap">
@@ -1731,6 +1776,8 @@
         </div>
       </div>
 
+      <!-- 列表视图(默认显示) -->
+      <div class="view-list" id="view-list">
       <!-- Tab navigation -->
       <div class="tab-nav">
         <div class="tab-item active" data-tab="list">集群列表</div>
@@ -1918,14 +1965,109 @@
       <!-- Tab content: 列表效果展示 — mirrors 集群列表 via JS clone -->
       <div class="tab-pane" data-tab="demo"></div>
 
-      <!-- Tab content: 集群参数模板 (placeholder) -->
+      <!-- Tab content: 集群参数模板 — Figma 170-2(斑马纹平铺表,静态数据 + 轻交互)
+           结构同列表页 .card(filter-bar / table-wrap-outer / pagination-bar),
+           表格复用 .data-table 全局样式;交互由 initParamCard 提供(独立于 initClusterCard)。 -->
       <div class="tab-pane" data-tab="params">
-        <div class="empty-state">
-          <span class="empty-icon ip-icon" data-ip-svg='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="12" width="48" height="36" rx="2"/><path d="M8 22h48M20 36h12M20 42h8"/></svg>'></span>
-          <div class="empty-title">集群参数模板</div>
-          <div class="empty-desc">该页面尚未实现</div>
+        <div class="card">
+          <!-- Hidden version filter: triggered by 数据库引擎版本 th-filter-icon -->
+          <div style="position: absolute; left: -9999px; top: -9999px;" aria-hidden="true">
+            <div class="custom-select multi js-param-filter" data-filter="version" data-value="" data-placeholder="数据库引擎版本">
+              <button type="button" class="select-trigger">
+                <span class="select-text">数据库引擎版本</span>
+                <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+              </button>
+              <div class="select-dropdown">
+                <div class="select-options">
+                  <div class="select-option" data-value="4.4"><span class="checkbox"></span><span class="opt-label">4.4</span></div>
+                </div>
+                <div class="select-dropdown-footer">
+                  <button type="button" class="select-footer-btn select-footer-reset">重置</button>
+                  <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Filter bar -->
+          <div class="filter-bar">
+            <div class="filter-bar-title">集群参数模板</div>
+            <div class="filter-spacer"></div>
+            <div class="filter-item input-search">
+              <input type="text" class="input js-param-search" placeholder="请输入模板名称" />
+              <button type="button" class="input-search-icon ip-icon" data-ip="1271772" data-ip-size="14" title="查询" aria-label="查询"></button>
+            </div>
+            <button class="btn js-param-delete" disabled>删除</button>
+            <button class="btn btn-primary js-param-create">新建</button>
+          </div>
+
+          <!-- Table(斑马纹表:even 行 N1 底、仅底线,均为 .data-table 全局默认) -->
+          <div class="table-wrap-outer">
+          <div class="table-wrap">
+            <table class="data-table param-table">
+              <colgroup>
+                <!-- checkbox 40px;操作列内容驱动 var(--action-col-width);
+                     6 数据列按 Figma 170-2 列宽比例(280/160/140/130/200/312,分母 1222)
+                     分配 --param-data-cols(= 表宽 - checkbox - 操作列,JS 实测写入)。 -->
+                <col style="width: 40px" />
+                <col style="width: calc(var(--param-data-cols, 1222px) * 280 / 1222)" />
+                <col style="width: calc(var(--param-data-cols, 1222px) * 160 / 1222)" />
+                <col style="width: calc(var(--param-data-cols, 1222px) * 140 / 1222)" />
+                <col style="width: calc(var(--param-data-cols, 1222px) * 130 / 1222)" />
+                <col style="width: calc(var(--param-data-cols, 1222px) * 200 / 1222)" />
+                <col style="width: calc(var(--param-data-cols, 1222px) * 312 / 1222)" />
+                <col style="width: var(--action-col-width, 178px)" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" class="checkbox js-param-check-all" aria-label="全选" /></th>
+                  <th>模板名称/ID</th>
+                  <th data-col="version"><span class="th-filter">数据库引擎版本<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
+                  <th>模板类型</th>
+                  <th>参数个数</th>
+                  <th>创建时间</th>
+                  <th>模板描述</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody class="js-param-tbody">
+                <!-- rows rendered via JS (initParamCard) -->
+              </tbody>
+            </table>
+          </div>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination-bar">
+            <div class="pagination">
+              <div class="pagination-total">
+                共 <span class="count js-param-total">0</span> 条
+              </div>
+              <button class="page-btn icon-only js-param-prev" title="上一页" disabled>
+                <span class="ip-icon" data-ip="1273586" data-ip-size="12" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2L3 6l4 4"/></svg>'></span>
+              </button>
+              <div class="js-param-page-numbers" style="display:contents"></div>
+              <button class="page-btn icon-only js-param-next" title="下一页" disabled>
+                <span class="ip-icon" data-ip="1273587" data-ip-size="12" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2l4 4-4 4"/></svg>'></span>
+              </button>
+              <div class="custom-select page-size dropup js-param-page-size" data-value="10">
+                <button type="button" class="select-trigger">
+                  <span class="select-text">10 条 / 页</span>
+                  <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+                </button>
+                <div class="select-dropdown">
+                  <div class="select-option selected" data-value="10">10 条 / 页</div>
+                  <div class="select-option" data-value="20">20 条 / 页</div>
+                  <div class="select-option" data-value="50">50 条 / 页</div>
+                  <div class="select-option" data-value="100">100 条 / 页</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+      </div><!-- /view-list -->
+
+      <!-- 创建集群 表单视图:点「创建集群」后覆盖 app-content 主内容,左/顶导航不变 -->
     </main>
   </div>
 
@@ -2100,9 +2242,14 @@
       document.querySelectorAll('.btn, .select-footer-btn').forEach(applyChar2);
 
       // 4. 每个「含 .data-table 的」pane 独立初始化,记录控制器供页面级刷新使用
+      //    集群参数模板 tab:静态数据 + 轻交互,走独立的 initParamCard(不进集群渲染管线)
       const controllers = new Map();
       document.querySelectorAll('.tab-pane').forEach(pane => {
-        if (pane.querySelector('.data-table')) controllers.set(pane, initClusterCard(pane));
+        if (pane.dataset.tab === 'params') {
+          if (pane.querySelector('.data-table')) controllers.set(pane, initParamCard(pane));
+        } else if (pane.querySelector('.data-table')) {
+          controllers.set(pane, initClusterCard(pane));
+        }
       });
 
       // 5. 页面标题刷新图标 → 刷新当前激活的列表 pane
@@ -2342,7 +2489,8 @@
     const applyChar2 = btn => {
       if (btn.querySelector('.ip-icon')) return;
       const text = btn.textContent.trim();
-      if ([...text].length === 2) btn.classList.add('char-2');
+      // toggle 而非 add:按钮文案动态切换时,非 2 字须移除残留的 char-2(03-General.md §2.7)
+      btn.classList.toggle('char-2', [...text].length === 2);
     };
 
     // 全局点击:收起所有打开的浮动下拉/菜单(只绑定一次,作用于所有 tab-pane)
@@ -2486,7 +2634,7 @@
           // 展开列(独立列,Ant Design 风格)
           '<td class="cell-expand"><span class="tree-caret ip-icon" data-ip="' + caretIcon + '" data-ip-size="12" data-row-action="toggle"></span></td>' +
           // OB集群 名称列
-          '<td><div class="cell-cluster"><span class="name">' + c.name + '</span></div></td>' +
+          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改"></span></div></div></td>' +
           dataThs.map(th => CELL_RENDERERS[th.dataset.col](c)).join('') +
           '<td><div class="row-actions">' +
             '<button class="btn-text">编辑</button>' +
@@ -2550,7 +2698,7 @@
             const sel = state.selected.has(c.id) ? 'selected' : '';
             return '<tr class="' + sel + '" data-id="' + c.id + '">' +
               '<td><input type="checkbox" class="checkbox row-check" data-id="' + c.id + '" ' + checked + ' /></td>' +
-              '<td><div class="cell-cluster"><span class="name">' + c.name + '</span><span class="meta">' + c.id + ' · ' + c.ip + '</span></div></td>' +
+              '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改"></span></div><div class="cell-cluster-meta-row"><span class="meta">' + c.id + ' · ' + c.ip + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制"></span></div></div></td>' +
               dataThs.map(th => CELL_RENDERERS[th.dataset.col](c)).join('') +
               '<td><div class="row-actions">' +
                 '<button class="btn-text">编辑</button>' +
@@ -3173,9 +3321,8 @@
         renderRows();
         showToast('success', '列表已刷新');
       });
-      q('.js-create').addEventListener('click', () => {
-        showToast('info', '打开「创建集群」向导');
-      });
+      // 「创建集群」→ 跳转独立向导页(向导已拆分至 create-cluster.html,见 11-Page Pattern - Wizard Page.md)
+      q('.js-create').addEventListener('click', () => { window.location.href = 'create-cluster.html'; });
       ['.js-batch-restart', '.js-batch-stop', '.js-batch-delete'].forEach(sel => {
         const btn = q(sel);
         if (!btn) return;
@@ -3192,6 +3339,303 @@
       renderRows();
 
       return { render: renderRows };
+    }
+
+    /* =========================================================
+       Param-template list controller(集群参数模板 tab)· Figma 170-2.
+       与 initClusterCard 同构但独立:静态确定性数据(禁随机),
+       交互 = 「模板名称」下拉筛选 + 关键字搜索 + 勾选启用删除 + 分页展示。
+       表格样式全部复用 .data-table(斑马纹/sticky/阴影),代码只写行为。
+    ========================================================= */
+    function initParamCard(pane) {
+      const q  = sel => pane.querySelector(sel);
+      const table = q('.data-table');
+      const tbody = q('.js-param-tbody');
+
+      // 演示数据:名称/版本/类型/参数个数/时间/描述照 Figma 170-2(4 行同款系统模板)。
+      // ID 递增 15-18:设计稿 4 行小字全为「15」,递增仅为让勾选/删除交互可辨识。
+      const templates = [
+        { id: '15', name: 'HTAP默认参数模板', version: '4.4', type: '系统模板', params: 4, createdAt: '2026-09-28 12:42:57', desc: 'oceanbase-HTAP 默认参数模板' },
+        { id: '16', name: 'HTAP默认参数模板', version: '4.4', type: '系统模板', params: 4, createdAt: '2026-09-28 12:42:57', desc: 'oceanbase-HTAP 默认参数模板' },
+        { id: '17', name: 'HTAP默认参数模板', version: '4.4', type: '系统模板', params: 4, createdAt: '2026-09-28 12:42:57', desc: 'oceanbase-HTAP 默认参数模板' },
+        { id: '18', name: 'HTAP默认参数模板', version: '4.4', type: '系统模板', params: 4, createdAt: '2026-09-28 12:42:57', desc: 'oceanbase-HTAP 默认参数模板' }
+      ];
+
+      const state = { keyword: '', versions: '', selected: new Set(), page: 1, pageSize: 10 };
+
+      function getFiltered() {
+        const kw = state.keyword.trim().toLowerCase();
+        // 列头筛选下拉的 dataset.value 是逗号分隔字符串,空字符串表示不筛选
+        const versionSet = state.versions ? state.versions.split(',') : null;
+        return templates.filter(t => {
+          if (versionSet && !versionSet.includes(t.version)) return false;
+          if (kw && !`${t.name} ${t.id} ${t.desc}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+      }
+
+      function rowHtml(t) {
+        const checked = state.selected.has(t.id) ? 'checked' : '';
+        const sel = state.selected.has(t.id) ? 'selected' : '';
+        return '<tr class="' + sel + '" data-id="' + t.id + '">' +
+          '<td><input type="checkbox" class="checkbox row-check" data-id="' + t.id + '" ' + checked + ' /></td>' +
+          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + t.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改"></span></div><div class="cell-cluster-meta-row"><span class="meta">' + t.id + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制"></span></div></div></td>' +
+          '<td>' + t.version + '</td>' +
+          '<td>' + t.type + '</td>' +
+          '<td>' + t.params + '</td>' +
+          '<td style="color:var(--color-neutral-8)">' + t.createdAt + '</td>' +
+          '<td>' + t.desc + '</td>' +
+          '<td><div class="row-actions">' +
+            '<button class="btn-text" data-param-action="copy">复制</button>' +
+            '<button class="btn-text" data-param-action="apply">应用模板</button>' +
+          '</div></td>' +
+        '</tr>';
+      }
+
+      function updateActionColWidth() {
+        const outer = q('.table-wrap-outer');
+        if (!outer) return;
+        // 操作列内容驱动宽 + --param-data-cols(JS 像素写入;calc 的 % 基准解析到
+        // 包含块而非表格自身,故必须由 JS 写 px,HANDOFF §5.2 陷阱)。
+        const firstRow = table.querySelector('tbody tr');
+        if (firstRow) {
+          const rowActions = firstRow.querySelector('.row-actions');
+          if (rowActions && rowActions.offsetWidth) {
+            const actionW = 16 + Math.ceil(rowActions.offsetWidth) + 24 + 4;
+            outer.style.setProperty('--action-col-width', actionW + 'px');
+            const tableW = Math.round(table.getBoundingClientRect().width);
+            if (tableW) table.style.setProperty('--param-data-cols', (tableW - actionW - 40) + 'px');
+          }
+        }
+        // 首列(checkbox)实测宽 → 第 2 列 sticky 的 left 偏移
+        const firstTh = table.querySelector('thead th');
+        if (firstTh && firstTh.offsetWidth) {
+          outer.style.setProperty('--first-col-width', Math.ceil(firstTh.getBoundingClientRect().width) + 'px');
+        }
+        // sticky 左区总宽(checkbox + 名称列)→ 左阴影 left 对齐 sticky 区右缘。
+        // 主列表由 initClusterCard 写固定值(树形240/平铺280);params 名称列宽随容器
+        // 比例变化,必须实测,否则窗口化时左阴影错位、名称列操作图标视觉上落到阴影右侧。
+        const thsAll = table.querySelectorAll('thead th');
+        if (thsAll.length >= 2) {
+          const stickyW = Math.ceil(thsAll[0].getBoundingClientRect().width + thsAll[1].getBoundingClientRect().width);
+          outer.style.setProperty('--sticky-left-width', stickyW + 'px');
+        }
+      }
+
+      // Sticky 列方向感知阴影(与 initClusterCard 内 IIFE 同款,06 §4.7:
+      // 左影 = scrollLeft>0,右影 = 未滚到最右,默认不溢出则全无)
+      (function setupActionShadow() {
+        const outer = q('.table-wrap-outer');
+        const wrap = q('.table-wrap');
+        if (!outer || !wrap) return;
+        const update = () => {
+          const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+          const hasOverflow = maxScroll > 1;
+          outer.classList.toggle('has-overflow', hasOverflow);
+          outer.classList.toggle('has-left-shadow', hasOverflow && wrap.scrollLeft > 1);
+          outer.classList.toggle('has-right-shadow', hasOverflow && wrap.scrollLeft < maxScroll - 1);
+        };
+        window.addEventListener('resize', update);
+        wrap.addEventListener('scroll', update);
+        if (window.ResizeObserver) {
+          new ResizeObserver(update).observe(wrap);
+          new ResizeObserver(update).observe(table);
+        }
+        update();
+      })();
+
+      function renderPagination(totalPages) {
+        // 4 条数据恒 1 页:页码固定 1,prev/next disabled;总页数 < 30 无 jumper(04 §5.8)
+        const nums = q('.js-param-page-numbers');
+        nums.innerHTML = '<button class="page-btn active" data-page="1">1</button>';
+        q('.js-param-prev').disabled = state.page <= 1;
+        q('.js-param-next').disabled = state.page >= totalPages;
+      }
+
+      function updateSelectedCount() {
+        const hasSel = state.selected.size > 0;
+        const del = q('.js-param-delete');
+        if (del) del.disabled = !hasSel;
+        const rows = getFiltered();
+        const allChecked = rows.length > 0 && rows.every(t => state.selected.has(t.id));
+        const someChecked = rows.some(t => state.selected.has(t.id));
+        const header = q('.js-param-check-all');
+        header.checked = allChecked;
+        header.indeterminate = !allChecked && someChecked;
+      }
+
+      function render() {
+        const rows = getFiltered();
+        const colCount = table.querySelectorAll('thead th').length;
+        const totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+        if (state.page > totalPages) state.page = totalPages;
+        const visible = rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+
+        if (!visible.length) {
+          tbody.innerHTML = '<tr><td colspan="' + colCount + '"><div class="empty-state"><div class="empty-title">暂无匹配的模板</div><div class="empty-desc">尝试调整筛选条件</div></div></td></tr>';
+        } else {
+          tbody.innerHTML = visible.map(rowHtml).join('');
+        }
+
+        const _t = q('.js-param-total'); if (_t) _t.textContent = rows.length;
+        renderPagination(totalPages);
+        updateSelectedCount();
+        renderIconPark(tbody);
+        requestAnimationFrame(updateActionColWidth);
+      }
+
+      // page-size 单选下拉(single-select 同款交互)
+      (function setupPageSize() {
+        const cs = q('.js-param-page-size');
+        if (!cs) return;
+        const trigger = cs.querySelector('.select-trigger');
+        if (!trigger) return;
+        const text = cs.querySelector('.select-text');
+        const options = cs.querySelectorAll('.select-option');
+        trigger.addEventListener('click', e => {
+          e.stopPropagation();
+          pane.querySelectorAll('.custom-select.open').forEach(o => { if (o !== cs) o.classList.remove('open'); });
+          cs.classList.toggle('open');
+        });
+        options.forEach(opt => {
+          opt.addEventListener('click', () => {
+            options.forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            text.textContent = opt.textContent.trim();
+            cs.dataset.value = opt.dataset.value;
+            state.pageSize = parseInt(opt.dataset.value, 10) || 10;
+            state.page = 1;
+            cs.classList.remove('open');
+            render();
+          });
+        });
+      })();
+
+      // 列头筛选图标 → 打开隐藏多选下拉(fixed 定位右对齐图标,模式同 initClusterCard)
+      (function setupThFilter() {
+        const select = q('.js-param-filter');
+        if (!select) return;
+        const th = Array.from(table.querySelectorAll('thead th')).find(t => {
+          const tf = t.querySelector('.th-filter');
+          return tf && tf.textContent.trim().startsWith('数据库引擎版本');
+        });
+        const icon = th && th.querySelector('.th-filter-icon');
+        const dropdown = select.querySelector('.select-dropdown');
+        if (!icon || !dropdown) return;
+        const positionDropdown = () => {
+          const r = icon.getBoundingClientRect();
+          // clientWidth excludes scrollbar; innerWidth includes it (Win)
+          const visibleWidth = document.documentElement.clientWidth || window.innerWidth;
+          dropdown.style.position = 'fixed';
+          dropdown.style.top = (r.bottom + 4) + 'px';
+          dropdown.style.left = 'auto';
+          dropdown.style.right = Math.max(0, visibleWidth - r.right) + 'px';
+          dropdown.style.minWidth = '160px';
+        };
+        icon.style.cursor = 'pointer';
+        icon.addEventListener('click', e => {
+          e.stopPropagation();
+          pane.querySelectorAll('.custom-select.open').forEach(o => { if (o !== select) o.classList.remove('open'); });
+          const willOpen = !select.classList.contains('open');
+          select.classList.toggle('open', willOpen);
+          if (willOpen) positionDropdown();
+        });
+        const reposition = () => { if (select.classList.contains('open')) positionDropdown(); };
+        window.addEventListener('resize', reposition);
+        // capture: true catches scroll from any nested scroll container
+        window.addEventListener('scroll', reposition, true);
+      })();
+
+      // 版本多选筛选(重置态色切换 / footer has-selection,05 §5.6;实时过滤,确定仅收起)
+      (function setupMultiFilter() {
+        const select = q('.js-param-filter');
+        if (!select) return;
+        const text = select.querySelector('.select-text');
+        const options = select.querySelectorAll('.select-option');
+        const footer = select.querySelector('.select-dropdown-footer');
+        const placeholder = select.dataset.placeholder || '';
+        const update = () => {
+          const selected = Array.from(select.querySelectorAll('.select-option.selected'));
+          const labels = selected.map(o => o.querySelector('.opt-label').textContent.trim());
+          text.textContent = labels.length === 0 ? placeholder
+            : labels.length === 1 ? labels[0]
+            : '已选 ' + labels.length + ' 项';
+          select.dataset.value = selected.map(o => o.dataset.value).join(',');
+          if (footer) footer.classList.toggle('has-selection', selected.length > 0);
+          state.versions = select.dataset.value;
+          state.page = 1;
+          render();
+        };
+        options.forEach(opt => {
+          opt.addEventListener('click', e => {
+            e.stopPropagation();
+            opt.classList.toggle('selected');
+            update();
+          });
+        });
+        const resetBtn = select.querySelector('.select-footer-reset');
+        const confirmBtn = select.querySelector('.select-footer-confirm');
+        if (resetBtn) resetBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          options.forEach(o => o.classList.remove('selected'));
+          update();
+        });
+        if (confirmBtn) confirmBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          select.classList.remove('open');
+        });
+      })();
+
+      // 关键字搜索(实时过滤);查询按钮与主列表同款(input-search-icon),点击触发一次重渲染
+      const search = q('.js-param-search');
+      if (search) search.addEventListener('input', () => {
+        state.keyword = search.value;
+        state.page = 1;
+        render();
+      });
+      const searchBtn = q('.input-search .input-search-icon');
+      if (searchBtn) searchBtn.addEventListener('click', () => render());
+
+      // 勾选:全选 + 行选(change 委托)
+      q('.js-param-check-all').addEventListener('change', e => {
+        const rows = getFiltered();
+        if (e.target.checked) rows.forEach(t => state.selected.add(t.id));
+        else rows.forEach(t => state.selected.delete(t.id));
+        render();
+      });
+      tbody.addEventListener('change', e => {
+        const cb = e.target.closest('.row-check');
+        if (!cb) return;
+        if (cb.checked) state.selected.add(cb.dataset.id);
+        else state.selected.delete(cb.dataset.id);
+        render();
+      });
+
+      // 行操作 / 工具按钮(演示 toast)
+      tbody.addEventListener('click', e => {
+        const btn = e.target.closest('[data-param-action]');
+        if (!btn) return;
+        if (btn.dataset.paramAction === 'copy') showToast('success', '模板已复制');
+        if (btn.dataset.paramAction === 'apply') showToast('success', '应用模板(演示)');
+      });
+      const del = q('.js-param-delete');
+      if (del) del.addEventListener('click', () => {
+        if (del.disabled) return;
+        state.selected.forEach(id => {
+          const i = templates.findIndex(t => t.id === id);
+          if (i > -1) templates.splice(i, 1);
+        });
+        state.selected.clear();
+        state.page = 1;
+        render();
+        showToast('success', '删除成功');
+      });
+      const create = q('.js-param-create');
+      if (create) create.addEventListener('click', () => showToast('success', '新建参数模板(演示)'));
+
+      render();
+
+      return { render };
     }
   </script>
 </body>

@@ -56,6 +56,16 @@
 | Loading | 加载中 | 展示加载图标，避免重复提交 |
 | Disabled | 禁用 | 降低对比度，不响应鼠标与键盘操作 |
 
+默认（secondary）按钮 Disabled 禁用态标准（全局，源自集群参数模板「删除」按钮定稿）：
+
+| 部分 | Token | 色值 |
+|---|---|---|
+| 背景 | `--color-neutral-2` | `#f0f3f7` |
+| 边框 | `--color-neutral-3` | `#e3e7ed` |
+| 文字 | `--color-neutral-5` | `#a7b0c0` |
+
+> 三色取 Neutral 梯度相邻档位（01 §1）：边框比背景深一档保证描边在禁用底色上可见，文字再深一档保证可读。三个通道均需 `!important` 级覆盖（压制 hover/focus 态），实现见 `cluster-list.html` 全局 `.btn[disabled]`。
+
 Primary 按钮建议状态：
 
 | 状态 | 建议色值 |
@@ -155,6 +165,7 @@ Primary 按钮建议状态：
 - **通过 `letter-spacing` 实现**，不在文本中硬编码空格字符。硬编码空格在跨字体、跨浏览器渲染时宽度不稳定。
 - `letter-spacing` 会在末尾产生 trailing space，导致文字在按钮内偏左。需要用 `text-indent` 或 `padding` 补偿，保持文字水平居中。
 - 建议挂载到统一的 `.char-2` 类上，由 JS 扫描按钮文字长度后添加，避免在 HTML 中手写判断。
+- **必须用 `classList.toggle('char-2', is2char)` 而非只 add**：按钮文案动态切换时（如步骤向导底部 `取消` ↔ `上一步`），只 add 会让 3 字按钮残留 `char-2`，字间距被错误拉开。
 - **扫描范围只包含实体按钮类**（`.btn`、`.select-footer-btn`），不要把 `.btn-text` 纳入扫描，否则 row-actions 等场景会被误处理。
 
 参考实现：
@@ -170,10 +181,11 @@ Primary 按钮建议状态：
 
 ```js
 // 只扫描有固定背景的按钮,跳过 .btn-text 和含图标的按钮
+// toggle 而非 add:文案动态切换(取消↔上一步)时,非 2 字按钮须移除残留的 char-2
 const applyChar2 = btn => {
   if (btn.querySelector('.ip-icon')) return;
   const text = btn.textContent.trim();
-  if ([...text].length === 2) btn.classList.add('char-2');
+  btn.classList.toggle('char-2', [...text].length === 2);
 };
 document.querySelectorAll('.btn, .select-footer-btn').forEach(applyChar2);
 ```
