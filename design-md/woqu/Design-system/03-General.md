@@ -74,7 +74,7 @@ Primary 按钮建议状态：
 | Hover | 背景 `#3b82ff` |
 | Active | 背景 `#003fcc` |
 | Loading | 背景可使用 `#7aadff`，并展示 Loading 图标 |
-| Disabled | 背景 `#e3e7ed`，文字 `#c7cdd8` |
+| Disabled | **同全局禁用三色**（§2.2：背景 `--color-neutral-2` / 边框 `--color-neutral-3` / 文字 `--color-neutral-5`，2026-10 统一，原 N3/N4 建议作废） |
 
 ### 2.3 按钮尺寸
 

@@ -221,16 +221,18 @@
       overflow-y: auto;
       min-height: 0;
     }
-    .app-sidebar::-webkit-scrollbar { width: 6px; }
-    .app-sidebar::-webkit-scrollbar-track { background: transparent; }
-    .app-sidebar::-webkit-scrollbar-thumb {
-      background-color: var(--color-neutral-3);
-      background-clip: padding-box;
-      border-top: 20px solid transparent;
-      border-bottom: 20px solid transparent;
-      border-radius: 3px / 23px;
-    }
-    .app-sidebar::-webkit-scrollbar-thumb:hover { background-color: var(--color-neutral-4); }
+    /* =========================================================
+       全局滚动条标准(06 §4.7.4 / 12 号 §3.7 同源;2026-10 定稿 12px)
+       通配所有元素:任何 overflow 滚动容器零配置统一,
+       新增滚动容器无需再挂样式。thumb 默认 N3、hover/active N5、透明轨道、radius 6;
+       Firefox 经 scrollbar-color 取默认色(不支持 hover 变色)。
+    ========================================================= */
+    *::-webkit-scrollbar { width: 12px; height: 12px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background-color: var(--color-neutral-3); border-radius: 6px; }
+    *::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:active { background-color: var(--color-neutral-5); }
+    * { scrollbar-width: thin; scrollbar-color: var(--color-neutral-3) transparent; }
     .menu-group { margin-bottom: 8px; }
     .menu-group + .menu-group {
       padding-top: 16px;
@@ -452,10 +454,11 @@
     .btn-small { height: 28px; padding: 0 12px; font-size: 14px; }
     .btn-small .ip-icon { font-size: 14px; }
 
+    /* 禁用三色全局标准(03 §2.2):N2 背景 / N3 边框 / N5 文字;Primary 同标准不例外 */
     .btn[disabled], .btn-primary[disabled] {
       background: var(--color-neutral-2) !important;
-      border-color: var(--color-neutral-2) !important;
-      color: var(--color-neutral-4) !important;
+      border-color: var(--color-neutral-3) !important;
+      color: var(--color-neutral-5) !important;
       cursor: not-allowed;
     }
     .btn[disabled] .ip-icon, .btn-primary[disabled] .ip-icon { color: var(--color-neutral-4) !important; }
@@ -645,10 +648,10 @@
     .step-actions .btn { height: 40px; }
     .step-empty { padding: 64px 24px; text-align: center; color: var(--color-neutral-6); font-size: 14px; }
     /* 一体机列表表 */
-    .appliance-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
-    .appliance-table th { height: 38px; padding: 0 12px 0 16px; text-align: left; color: var(--color-neutral-8); background: var(--color-neutral-1); border-bottom: 1px solid var(--color-neutral-3); white-space: nowrap; font-weight: 500; position: relative; }
+    .appliance-table { width: 100%; border-collapse: separate; border-spacing: 0; /* separate:底线画在最后行内容之外(+1),不侵占行内容(06 §4.4);同 data-table */ font-size: 14px; margin-top: 8px; }
+    .appliance-table th { box-sizing: content-box; height: 38px; /* 行高纯内容 + 分割线在外(06 §4.4) */ padding: 0 12px 0 16px; text-align: left; color: var(--color-neutral-8); background: var(--color-neutral-1); border-bottom: 1px solid var(--color-neutral-3); white-space: nowrap; font-weight: 500; position: relative; }
     .appliance-table th:not(:last-child)::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1px; height: 14px; background: #c7cdd8; }
-    .appliance-table td { height: 38px; padding: 0 12px 0 16px; color: var(--color-neutral-10); white-space: nowrap; line-height: 22px; }
+    .appliance-table td { box-sizing: content-box; height: 38px; /* 行高纯内容 + 分割线在外(06 §4.4) */ padding: 0 12px 0 16px; color: var(--color-neutral-10); white-space: nowrap; line-height: 22px; }
     .appliance-table tbody tr:last-child td { border-bottom: 1px solid var(--color-neutral-3); }
     .appliance-table tbody tr:nth-child(even):not(:hover) td { background: var(--color-neutral-1); }
     .appliance-table tbody tr:hover td { background: var(--color-primary-1); }
@@ -716,9 +719,9 @@
     /* 参数配置表 */
     .param-table-scroll { overflow-x: auto; }
     .cf-param-table { width: 100%; min-width: 1332px; table-layout: fixed; border-collapse: collapse; font-size: 14px; line-height: 22px; margin-top: 8px; }
-    .cf-param-table th { height: 38px; padding: 0 8px 0 12px; text-align: left; color: var(--color-neutral-8); background: var(--color-neutral-1); border-bottom: 1px solid var(--color-neutral-3); white-space: nowrap; font-weight: 500; position: relative; }
+    .cf-param-table th { box-sizing: content-box; height: 38px; /* 行高纯内容 + 分割线在外(06 §4.4) */ padding: 0 8px 0 12px; text-align: left; color: var(--color-neutral-8); background: var(--color-neutral-1); border-bottom: 1px solid var(--color-neutral-3); white-space: nowrap; font-weight: 500; position: relative; }
     .cf-param-table th:not(:last-child)::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1px; height: 14px; background: #c7cdd8; }
-    .cf-param-table td { height: 38px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--color-neutral-3); color: var(--color-neutral-10); font-size: 14px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cf-param-table td { box-sizing: content-box; height: 38px; /* 38 纯内容 + 1px 分割线在外(06 §4.4) */ padding: 0 8px 0 12px; border-bottom: 1px solid var(--color-neutral-3); color: var(--color-neutral-10); font-size: 14px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cf-param-table td:last-child { color: var(--color-neutral-6); }
     .cf-param-table td .cf-tip { vertical-align: middle; position: static; top: auto; transform: none; }
     .cf-param-table .param-input { width: 100%; height: 28px; padding: 0 8px; border: 1px solid var(--color-neutral-4); border-radius: var(--radius-sm); font-size: 14px; color: var(--color-neutral-10); background: #fff; outline: none; box-sizing: border-box; }
@@ -743,11 +746,11 @@
        表头38 / 行高38不含1px分割线 / 控件224x32 / 标签列136(文字距左16) / 列距16 / 表宽620 */
     .cf-optional { font-size: 14px; color: var(--color-neutral-6); }
     .onm-table { width: 100%; max-width: 620px; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
-    .onm-table thead th { height: 38px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
+    .onm-table thead th { box-sizing: content-box; height: 38px; /* 行高纯内容 + 分割线在外(06 §4.4) */ padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
     .onm-table .onm-row-head { font-weight: 400; color: var(--color-neutral-10); white-space: nowrap; }
     .onm-table tbody .onm-row-head { width: 136px; padding: 0 16px; background: none; text-align: left; }
     .onm-table tbody td, .onm-table tbody th { border-bottom: 1px solid var(--color-neutral-3); }
-    .onm-table tbody td { height: 38px; padding: 3px 16px 3px 0; }
+    .onm-table tbody td { box-sizing: content-box; height: 38px; /* 38 纯内容 + 1px 分割线在外(06 §4.4) */ padding: 3px 16px 3px 0; }
     .onm-table .cf-input { width: 224px; }
     .onm-table .cf-select { width: 224px; }
     .onm-table .cf-custom-select { width: 224px; }
@@ -764,12 +767,12 @@
     .numa-host-name { font-size: 14px; color: var(--color-neutral-10); }
     .numa-topo-link { font-size: 14px; color: var(--color-primary-5); cursor: pointer; }
     .numa-table { width: 100%; max-width: 840px; border-collapse: collapse; font-size: 14px; }
-    .numa-table thead th { height: 38px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
+    .numa-table thead th { box-sizing: content-box; height: 38px; /* 行高纯内容 + 分割线在外(06 §4.4) */ padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
     /* cf-tip 的 top:50% 居中 hack 只适用于 flex 的 cf-label;th 内用 inline-flex wrapper 真居中 */
     .th-inline { display: inline-flex; align-items: center; }
     .numa-table thead th .cf-tip { position: static; top: auto; transform: none; }
     .numa-table thead th:first-child { padding-left: 16px; }
-    .numa-table tbody td { height: 38px; padding: 3px 12px; color: var(--color-neutral-10); border-bottom: 1px solid var(--color-neutral-3); }
+    .numa-table tbody td { box-sizing: content-box; height: 38px; /* 38 纯内容 + 1px 分割线在外(06 §4.4) */ padding: 3px 12px; color: var(--color-neutral-10); border-bottom: 1px solid var(--color-neutral-3); }
     .numa-table tbody td:first-child { padding-left: 16px; }
     .numa-table .cf-select { width: 184px; }
     .numa-table .cf-custom-select { width: 184px; }
@@ -805,9 +808,9 @@
     .lb-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     #lb-create .lb-table { max-width: 940px; }
     #lb-external .lb-table { max-width: 530px; }
-    .lb-table thead th { height: 38px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
+    .lb-table thead th { box-sizing: content-box; height: 38px; /* 行高纯内容 + 分割线在外(06 §4.4) */ padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
     .lb-table thead th:first-child { padding-left: 8px; }
-    .lb-table tbody td { height: 38px; padding: 3px 12px 3px 0; border-bottom: 1px solid var(--color-neutral-3); }
+    .lb-table tbody td { box-sizing: content-box; height: 38px; /* 38 纯内容 + 1px 分割线在外(06 §4.4) */ padding: 3px 12px 3px 0; border-bottom: 1px solid var(--color-neutral-3); }
     .lb-table tbody td:first-child { padding-left: 8px; }
     .lb-table .cf-input { width: 100%; }
     .lb-col-net { width: 220px; }
@@ -828,10 +831,10 @@
     .ob-port-tag { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 24px; background: var(--color-neutral-1); border: 1px solid var(--color-neutral-3); border-radius: var(--radius-sm); font-size: 14px; color: var(--color-neutral-10); }
     .ob-qob-title { font-size: 14px; color: var(--color-neutral-10); margin: 12px 0 8px; }
     .ob-store-table { width: 100%; max-width: 940px; border-collapse: collapse; font-size: 14px; }
-    .ob-store-table th { height: 38px; padding: 0 8px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); position: relative; }
+    .ob-store-table th { box-sizing: content-box; height: 38px; /* 行高纯内容 + 分割线在外(06 §4.4) */ padding: 0 8px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); position: relative; }
     .ob-store-table th:not(:last-child)::after { content: ''; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 1px; height: 14px; background: #c7cdd8; }
     .ob-store-table th:first-child { padding-left: 8px; }
-    .ob-store-table td { height: 38px; padding: 3px 8px; border-bottom: 1px solid var(--color-neutral-3); }
+    .ob-store-table td { box-sizing: content-box; height: 38px; /* 38 纯内容 + 1px 分割线在外(06 §4.4) */ padding: 3px 8px; border-bottom: 1px solid var(--color-neutral-3); }
     .ob-unit-field { display: flex; align-items: center; border: 1px solid var(--color-neutral-4); border-radius: var(--radius-md); background: #fff; }
     .ob-unit-field:focus-within { border-color: var(--color-primary-5); box-shadow: 0 0 0 2px var(--color-primary-2); }
     .ob-unit-field .cf-input { border: none; outline: none; box-shadow: none; flex: 1; min-width: 0; }
@@ -876,8 +879,8 @@
     .sum-subtitle { font-size: 14px; font-weight: 500; color: var(--color-neutral-10); margin: 24px 0 12px; }
     .sum-subtitle:first-of-type { margin-top: 0; }
     .sum-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .sum-table th { height: 38px; padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
-    .sum-table td { height: 38px; padding: 0 12px; color: var(--color-neutral-10); border-bottom: 1px solid var(--color-neutral-3); }
+    .sum-table th { box-sizing: content-box; height: 38px; /* 行高纯内容 + 分割线在外(06 §4.4) */ padding: 0 12px; text-align: left; font-weight: 400; color: var(--color-neutral-8); background: var(--color-neutral-1); }
+    .sum-table td { box-sizing: content-box; height: 38px; /* 38 纯内容 + 1px 分割线在外(06 §4.4) */ padding: 0 12px; color: var(--color-neutral-10); border-bottom: 1px solid var(--color-neutral-3); }
     .numa-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
     .numa-modal-actions .btn { height: 40px; }
   </style>

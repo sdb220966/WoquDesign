@@ -22,6 +22,7 @@ woqu/
 │   ├── 09-Interaction Specifications.md # Interaction patterns (placeholder)
 │   ├── 10-Page Pattern - List Page.md   # Page template: list page (composition layer)
 │   ├── 11-Page Pattern - Wizard Page.md # Page template: wizard/step form page (composition layer)
+│   ├── 12-Page Pattern - Drawer Page.md # Page template: drawer page (composition layer)
 │   ├── README.md            # Collaboration entry + file index
 │   ├── cluster-list.html    # Generated: cluster module list page
 │   ├── create-cluster.html  # Generated: create-cluster wizard page (standalone, split from cluster-list)

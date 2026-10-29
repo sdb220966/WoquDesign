@@ -46,7 +46,7 @@
 ```
 .table-toolbar       （独立平级块，不进 outer）
 .table-wrap-outer    （position:relative; overflow:clip; 阴影画在此）
-  .table-wrap        （overflow-x:auto；真正的滚动容器；细滚动条 8px）
+  .table-wrap        （overflow-x:auto；真正的滚动容器；滚动条 12px，06 §4.7.4 全局标准）
     .data-table
 ```
 
@@ -234,4 +234,4 @@
 - **参考实现**：`design-md/woqu/cluster-list.html`（「集群列表」tab；含 Playwright 回归 `scroll-test/`，22 项覆盖固定列/阴影/子表）。
 - **子 Tab 轻量列表参考**：同文件「集群参数模板」tab（Figma 170-2，斑马纹平铺表 + `initParamCard` 独立 controller）。
 - **规范来源**：组件层 02–07 各章节；沉淀过程见 `design-md/woqu/HANDOFF.md`。
-- 相关页面模板：`11-Page Pattern - Wizard Page.md`（步骤表单页）。
+- 相关页面模板：`11-Page Pattern - Wizard Page.md`（步骤表单页）、`12-Page Pattern - Drawer Page.md`（抽屉页——列表页上的新建/编辑表单优先走抽屉而非跳转）。

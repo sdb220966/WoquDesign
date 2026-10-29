@@ -215,6 +215,9 @@ Table 用于以二维表格形式展示数据。每行表示一个对象，每�
 
 - 可使用斑马纹：偶数行 `#f5f8fc`，奇数行 `#ffffff`。
 - **行下划线标准**：`1px solid var(--color-neutral-3)`（#e3e7ed），代码端一律用 `border-bottom` 实现。设计稿中该线常以投影（drop-shadow 0 1px 0）表达——那只是设计端画法，开发按 1px border 还原，不加模糊。
+- **行高与分割线的关系（所有 Table 组件通用，含表头行）**：设计稿标注的行高（如 38px / 46px）= **纯内容高度，不含分割线**。分割线 1px 画在该高度**之外**（紧贴其下）→ 行距 = 行高 + 1px（如 38 + 1 = 39，对应设计稿行节奏 y435/474/513）。表头行同样适用：表头底边即表头与表体的分割线（如 thead 46 → 实际占位 47）。
+  - 实现：td `box-sizing: content-box` + `height: <行高>` + `border-bottom: 1px`，保证边框不侵占内容高度（横向无边框时列宽与内嵌控件宽度不受影响）。
+  - 存量说明：树形主表 `.data-table` 行高由双行名称内容自然撑出、分割线为 collapse 共享边（行距 = 行高），属历史实现；**新建表格及对齐新稿的表格一律按本规则执行**。
 - 宽度溢出时使用横向滚动。
 - 高度溢出时可固定表头。
 - 重要状态使用 Tag 或 Badge 表达。
@@ -340,12 +343,15 @@ outer.classList.toggle('has-right-shadow', hasOverflow && wrap.scrollLeft < maxS
 - **右阴影**：渐变从左（透明）到右（最深 `rgba(19,29,48,.09)`），最深色精确对齐右侧 sticky 列的 left edge。
 - **左阴影**：方向相反，渐变从左（最深）到右（透明），最深色对齐左侧 sticky 列的 right edge。
 - **阴影位置变量化**：右阴影 `right: var(--action-col-width)`，左阴影 `left: var(--sticky-left-width)`，由 JS 按实际列宽更新。
-- **不遮挡横向滚动条**：阴影 `bottom: 8px`（预留滚动条高度），配合 `.table-wrap` 的 8px 细滚动条。
+- **不遮挡横向滚动条**：阴影 `bottom: 12px`（预留滚动条高度），配合 `.table-wrap` 的 12px 滚动条。
 
-细滚动条规则：
+**滚动条全局标准**（适用所有滚动容器：表格、侧边栏、下拉选项区、子表、抽屉表格滚动区、文档级滚动条；2026-10 定稿）：
 
-- Firefox：`scrollbar-width: thin`。
-- Chrome / Edge / Safari：`::-webkit-scrollbar { height: 8px }`，thumb 用 `--color-neutral-3`，hover 加深为 `--color-neutral-4`，track 透明。
+- 粗细：**12px**（横向 `height: 12px` / 纵向 `width: 12px`）。
+- thumb：默认 `--color-neutral-3`，**hover 与 active（按住拖动）均加深为 `--color-neutral-5`**；圆角 `6px`。
+- track：透明。
+- Firefox：`scrollbar-width: thin` + `scrollbar-color: var(--color-neutral-3) transparent`（Firefox 不支持 thumb hover 变色，取默认色即可）。
+- **实现方式：全局通配选择器**（`*::-webkit-scrollbar*` + `* { scrollbar-width/color }`），写在页面样式区最前——任何 `overflow` 滚动容器（含未来新增的下拉、弹窗、面板）零配置自动统一，禁止再按容器单独挂滚动条样式。
 
 #### 4.7.5 操作列宽度自适应
 
@@ -467,7 +473,7 @@ detail 行的唯一 colspan `<td>` 同时是 `:first-child` 与 `:last-child`,�
 
 - 表头高 46px、背景 `--color-neutral-1`;数据行高 46px。
 - 斑马纹:奇数行白底、偶数行 `--color-neutral-1`(规则置于 hover 之前,保证 hover 的 primary-1 优先)。
-- 横向滚动条样式同 `.app-sidebar`(6px、neutral-3 拇指、透明轨道、两端内缩圆角;横向做对称适配:height + 左右 border + 半径互换)。
+- 横向滚动条样式按**滚动条全局标准**(§4.7.4:10px、neutral-3 拇指、hover/active neutral-5、透明轨道、radius 5px)。
 - 卡片视觉:`border-radius` + `box-shadow: var(--shadow-1-down)`;容器无 padding(表格铺满卡片)。
 
 #### 4.9.8 展开列(独立列)
@@ -719,16 +725,18 @@ Badge 用于表达数量提醒、状态提示、新内容提醒和特殊标记�
 | `table.header.color` | N8 `#4e5b74` | 表头文字色（次级文字色，非主文字色 N10） |
 | `table.header.fontSize` | 14px | 表头字号 |
 | `table.header.fontWeight` | 500 | 表头字重 |
-| `table.row.height.md` | 48px | 默认行高 |
-| `table.row.height.sm` | 40px | 紧凑行高 |
+| `table.row.height.md` | 48px | 默认行高（**纯内容高，不含分割线**，§4.4） |
+| `table.row.height.sm` | 40px | 紧凑行高（同上） |
+| `table.row.pitch` | 行高 + 1px | 行距 = 内容行高 + 1px 分割线（§4.4「行高与分割线的关系」，全组件通用） |
 | `table.pagination.marginTop` | 16px | 分页与表格间距 |
 | `table.row.hover.bg` | `--color-primary-1` | 行 hover 背景（L1） |
 | `table.row.selected.bg` | `--color-primary-1` | 行选中背景（L1） |
 | `table.sticky.outer.overflow` | `clip` | 外层裁切方式（不可用 hidden） |
 | `table.sticky.shadow.color` | `rgba(19,29,48,.09)` | 滚动阴影最深色 |
 | `table.sticky.shadow.width` | 24px | 阴影渐变宽度 |
-| `table.scrollbar.size` | 8px | 横向滚动条高度 |
-| `table.scrollbar.color` | `--color-neutral-3` | 滚动条 thumb 色 |
+| `table.scrollbar.size` | 12px | 滚动条粗细(横/纵通用,§4.7.4 全局标准) |
+| `table.scrollbar.color` | `--color-neutral-3` | 滚动条 thumb 默认色 |
+| `table.scrollbar.color-active` | `--color-neutral-5` | thumb hover / active 色 |
 
 ### 11.3 Tag Token
 

@@ -221,16 +221,18 @@
       overflow-y: auto;
       min-height: 0;
     }
-    .app-sidebar::-webkit-scrollbar { width: 6px; }
-    .app-sidebar::-webkit-scrollbar-track { background: transparent; }
-    .app-sidebar::-webkit-scrollbar-thumb {
-      background-color: var(--color-neutral-3);
-      background-clip: padding-box;
-      border-top: 20px solid transparent;
-      border-bottom: 20px solid transparent;
-      border-radius: 3px / 23px;
-    }
-    .app-sidebar::-webkit-scrollbar-thumb:hover { background-color: var(--color-neutral-4); }
+    /* =========================================================
+       全局滚动条标准(06 §4.7.4 / 12 号 §3.7 同源;2026-10 定稿 12px)
+       通配所有元素:任何 overflow 滚动容器(表格/侧边栏/下拉/抽屉/文档)零配置统一,
+       新增滚动容器无需再挂样式。thumb 默认 N3、hover/active N5、透明轨道、radius 6;
+       Firefox 经 scrollbar-color 取默认色(不支持 hover 变色)。
+    ========================================================= */
+    *::-webkit-scrollbar { width: 12px; height: 12px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background-color: var(--color-neutral-3); border-radius: 6px; }
+    *::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:active { background-color: var(--color-neutral-5); }
+    * { scrollbar-width: thin; scrollbar-color: var(--color-neutral-3) transparent; }
     .menu-group { margin-bottom: 8px; }
     .menu-group + .menu-group {
       padding-top: 16px;
@@ -471,20 +473,14 @@
 
     /* 按钮禁用态全局标准(03-General.md §2.2):
        背景 N2 / 边框 N3(比背景深一档,描边可见)/ 文字 N5(再深一档,可读)。
-       Primary 禁用暂维持旧灰化(N2/N2/N4),与通用标准分开,待设计定稿后另改。 */
+       Primary 禁用同全局三色(03 §2.2,2026-10 统一,不再单独例外)。 */
     .btn[disabled] {
       background: var(--color-neutral-2) !important;
       border-color: var(--color-neutral-3) !important;
       color: var(--color-neutral-5) !important;
       cursor: not-allowed;
     }
-    .btn-primary[disabled] {
-      background: var(--color-neutral-2) !important;
-      border-color: var(--color-neutral-2) !important;
-      color: var(--color-neutral-4) !important;
-      cursor: not-allowed;
-    }
-    .btn[disabled] .ip-icon, .btn-primary[disabled] .ip-icon { color: var(--color-neutral-4) !important; }
+    .btn[disabled] .ip-icon { color: var(--color-neutral-4) !important; }
 
     /* 全局按钮标准:2 字按钮文字中间加空格(letter-spacing),
        3 字及以上不处理。
@@ -652,18 +648,9 @@
       min-height: 0;
       padding: 4px;
       /* 6 项以内完整展示(6 × 32px + 8px padding = 200px);
-         超过则内部出现滚动条。 */
+         超过则内部出现滚动条(滚动条样式由全局标准接管)。 */
       max-height: 200px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--color-neutral-3) transparent;
     }
-    .custom-select.multi .select-options::-webkit-scrollbar { width: 6px; }
-    .custom-select.multi .select-options::-webkit-scrollbar-track { background: transparent; }
-    .custom-select.multi .select-options::-webkit-scrollbar-thumb {
-      background: var(--color-neutral-3);
-      border-radius: 3px;
-    }
-    .custom-select.multi .select-options::-webkit-scrollbar-thumb:hover { background: var(--color-neutral-4); }
     .custom-select .select-option {
       display: flex;
       align-items: center;
@@ -686,6 +673,38 @@
       width: 8px; height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
+    }
+
+    /* 浮层态下拉(抽屉内嵌表格的选项框,打开时移挂到 .drawer-body 层,见 setupCreateDrawer):
+       脱离 .custom-select 后代链,后代选择器规则全部失效 —— 此处按单选下拉同规格补全
+       (容器:白底/圆角/阴影/z-index/内滚;选项:flex/32px/hover N2/选中 P1+P5)。 */
+    .select-dropdown-floating {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2-down);
+      z-index: 50;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .select-dropdown-floating .select-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background .12s ease;
+    }
+    .select-dropdown-floating .select-option:hover { background: var(--color-neutral-2); }
+    .select-dropdown-floating .select-option.selected {
+      background: var(--color-primary-1);
+      color: var(--color-primary-5);
+      font-weight: 500;
     }
 
     /* Multi-select dropdown (状态 filter)
@@ -813,11 +832,7 @@
     /* outer 作为定位锚点(不滚动),inner(.table-wrap) 才滚动 */
     /* 阴影放在 outer 上,right: 0 固定在 outer 视口右边缘,不跟随横向滚动 */
     .table-wrap-outer { position: relative; background: #fff; overflow: clip; }
-    .table-wrap { overflow-x: auto; background: #fff; scrollbar-width: thin; }
-    .table-wrap::-webkit-scrollbar { height: 8px; width: 8px; }
-    .table-wrap::-webkit-scrollbar-track { background: transparent; }
-    .table-wrap::-webkit-scrollbar-thumb { background: var(--color-neutral-3); border-radius: 4px; }
-    .table-wrap::-webkit-scrollbar-thumb:hover { background: var(--color-neutral-4); }
+    .table-wrap { overflow-x: auto; background: #fff; }
     /* 操作列左边缘的连贯阴影:用线性渐变精确控制起始位置,
        避免box-shadow 渲染时最深位置偏移。
        伪元素紧贴 sticky 列 left edge 左侧,渐变右边缘(最深)
@@ -827,7 +842,7 @@
       content: '';
       position: absolute;
       top: 0;
-      bottom: 8px;
+      bottom: 12px; /* 预留 12px 滚动条高度(全局滚动条标准) */
       right: var(--action-col-width);
       width: 24px;
       background: linear-gradient(to right,
@@ -850,7 +865,7 @@
       content: '';
       position: absolute;
       top: 0;
-      bottom: 8px;
+      bottom: 12px; /* 预留 12px 滚动条高度(全局滚动条标准) */
       left: var(--sticky-left-width);
       width: 24px;
       background: linear-gradient(to right,
@@ -878,6 +893,7 @@
     }
     .data-table thead th {
       position: relative;
+      box-sizing: content-box; /* 表头行高纯内容 + 分割线在外(06 §4.4,compact 同链继承) */
       height: 46px;
       padding: 0 12px 0 16px;
       text-align: left;
@@ -1258,22 +1274,8 @@
       background: #fff;
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-1-down);
-      scrollbar-width: thin; /* Firefox */
-      scrollbar-color: var(--color-neutral-3) transparent; /* Firefox: 拇指 neutral-3 / 轨道透明 */
     }
-    /* 子表横向滚动条:与 .app-sidebar 一致(6px、neutral-3 拇指、透明轨道、两端 20px 内缩圆角)。
-       sidebar 是纵向(width + 上下 border + 3px/23px 半径),此处横向做对称适配
-       (height + 左右 border + 23px/3px 半径)。 */
-    .tree-subtable::-webkit-scrollbar { width: 6px; height: 6px; }
-    .tree-subtable::-webkit-scrollbar-track { background: transparent; }
-    .tree-subtable::-webkit-scrollbar-thumb {
-      background-color: var(--color-neutral-3);
-      background-clip: padding-box;
-      border-left: 20px solid transparent;
-      border-right: 20px solid transparent;
-      border-radius: 23px / 3px;
-    }
-    .tree-subtable::-webkit-scrollbar-thumb:hover { background-color: var(--color-neutral-4); }
+    /* 子表横向滚动条样式由全局滚动条标准接管(通配规则) */
     /* 子表:table-layout:fixed + 固定 px colgroup + min-width,使其始终保持自身固定宽度
        (1710 > 容器宽)→ 始终有自己的横向滚动条,独立于主表。列宽由 detailTreeRow 的 colgroup 决定。 */
     .tree-subtable > table {
@@ -1286,6 +1288,7 @@
       background: #fff;
     }
     .tree-subtable thead th {
+      box-sizing: content-box; /* 表头行高纯内容 + 分割线在外(06 §4.4) */
       height: 46px;
       padding: 0 12px 0 16px;
       text-align: left;
@@ -1296,6 +1299,8 @@
       white-space: nowrap;
     }
     .tree-subtable tbody td {
+      /* 行高 46 纯内容 + 1px 分割线在外(06 §4.4 行高与分割线规则;content-box 覆盖全局 border-box) */
+      box-sizing: content-box;
       height: 46px;
       padding: 0 12px;
       color: var(--color-neutral-10);
@@ -1515,6 +1520,173 @@
       border-color: var(--color-primary-5);
       box-shadow: 0 0 0 2px var(--color-primary-2);
     }
+
+    /* =========================================================
+       新建模板抽屉 · 07-Feedback Components.md §4.2 Drawer
+       设计稿 226-18821:宽 1280 右置全高;交互对齐线上参考页
+       (OCP 租户-新建租户参数模板):右滑入 0.3s ease、遮罩 rgb(19,32,57/.45);
+       窗口化标准:表单/表格全弹性收缩,表格 min-width 960px 以下才出横向滚动;
+       关闭三路径:✕ / 遮罩 / Esc(§4.4 关闭标准),关闭后重置表单(§4.2 销毁内部状态)。
+    ========================================================= */
+    .drawer-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(19, 32, 57, .45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .drawer-mask.show { opacity: 1; pointer-events: auto; }
+    .param-drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      z-index: 901;
+      width: min(1280px, 100vw);
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      box-shadow: var(--shadow-2-left);
+      /* 右滑入:初始完全在右侧屏外,无需 visibility 处理 */
+      transform: translateX(100%);
+      transition: transform .3s ease;
+    }
+    .param-drawer.open { transform: translateX(0); }
+    .drawer-header {
+      flex-shrink: 0;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 24px;
+    }
+    /* 关闭图标 16px 居中于 24×24 热区(参考页规格,好点按);padding 24 + 热区 24 + gap 8 → 标题 x=56 */
+    .drawer-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      font-size: 16px; /* ip-icon 的 svg 宽度跟随 font-size(1em),data-ip-size 不起尺寸作用 */
+      color: var(--color-neutral-6);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .drawer-close:hover { color: var(--color-neutral-8); }
+    .drawer-title { font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-neutral-10); }
+    /* 独立滚动面板(与参考页一致):抽屉 fixed 视口全高,内容溢出在 body 内部滚动
+       (滚动条贴抽屉右缘);页面文档滚动条与抽屉无关(打开时由 JS 锁定 html 滚动)。
+       滚动条样式由全局滚动条标准接管(通配规则)。
+       position:relative:内嵌下拉的选项框打开时移挂到 body 层(absolute),
+       以 body 为定位坐标系 —— 与表格同一滚动坐标系,滚动时天然对齐。 */
+    .drawer-body { flex: 1; position: relative; overflow-y: auto; overflow-x: auto; padding: 8px 24px 24px; }
+    /* 两列等宽表单(列间距 32 / 行间距 24);字段 3、4 按稿固定左列 */
+    .drawer-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 32px;
+      row-gap: 24px;
+    }
+    .drawer-field { min-width: 0; }
+    .drawer-field.col-left { grid-column: 1; }
+    .drawer-label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+    }
+    .drawer-label .label-help { display: inline-flex; color: var(--color-neutral-5); }
+    .drawer-label .label-optional { color: var(--color-neutral-6); }
+    .param-drawer .drawer-field .input,
+    .param-drawer .drawer-field .custom-select { width: 100%; min-width: 0; }
+    .param-drawer .drawer-textarea { height: 76px; padding: 5px 12px; resize: none; }
+    .drawer-section-title { margin: 24px 0 8px; font-size: 14px; line-height: 22px; color: var(--color-neutral-10); }
+    /* 内嵌编辑表:表头/行均 38px 紧凑规格,竖分割线同 create-cluster .cf-param-table;
+       列宽 = 设计稿 240/300/120×5/92(分母 1232)的百分比 → 窗口化等比收缩(参考页标准),
+       min-width 960px 为 8 列内容下限。横向滚动发生在表格自己的滚动容器
+       .drawer-table-scroll 上(滚动条贴表格底部,不在抽屉 body;参考页标准)。
+       滚动条样式由全局滚动条标准接管(通配规则,12 号 §3.7)。 */
+    .drawer-table-scroll { overflow-x: auto; }
+    .drawer-param-table { width: 100%; min-width: 960px; table-layout: fixed; border-collapse: collapse; font-size: 14px; line-height: 22px; }
+    .drawer-param-table th {
+      box-sizing: content-box; /* 表头行高纯内容 + 分割线在外(06 §4.4) */
+      height: 38px;
+      padding: 0 8px;
+      text-align: left;
+      font-weight: 500;
+      color: var(--color-neutral-8);
+      background: var(--color-neutral-1);
+      border-bottom: 1px solid var(--color-neutral-3);
+      white-space: nowrap;
+      position: relative;
+    }
+    .drawer-param-table th:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 14px;
+      background: var(--color-neutral-4);
+    }
+    .drawer-param-table td {
+      /* 行高 38px 纯内容,不含分割线:content-box 使 height 38 为纯内容高,
+         border-bottom 1px 画在其下 → 行距 39(对齐设计稿行节奏 y435/474/513,间距 39)。
+         横向无边框,列宽/控件宽不受 content-box 影响。 */
+      box-sizing: content-box;
+      height: 38px;
+      padding: 0 8px;
+      border-bottom: 1px solid var(--color-neutral-3);
+      color: var(--color-neutral-10);
+      white-space: nowrap;
+    }
+    .drawer-param-table td .input,
+    .drawer-param-table td .custom-select { width: 100%; min-width: 0; }
+    /* 通栏虚线「添加参数」:repeating-gradient + mask 实现可 hover 的 4px 虚线(同 create-cluster .cf-add-zone 手法) */
+    .drawer-add-param {
+      width: 100%;
+      height: 32px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--color-neutral-10);
+      background: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+    }
+    .drawer-add-param::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      padding: 1px;
+      background:
+        repeating-linear-gradient(90deg, var(--color-neutral-4) 0 4px, transparent 4px 8px) top left / 100% 1px no-repeat,
+        repeating-linear-gradient(90deg, var(--color-neutral-4) 0 4px, transparent 4px 8px) bottom left / 100% 1px no-repeat,
+        repeating-linear-gradient(0deg, var(--color-neutral-4) 0 4px, transparent 4px 8px) left top / 1px 100% no-repeat,
+        repeating-linear-gradient(0deg, var(--color-neutral-4) 0 4px, transparent 4px 8px) right top / 1px 100% no-repeat;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .drawer-add-param:hover { background: var(--color-primary-1); }
+    .drawer-add-param .ip-icon { color: var(--color-neutral-8); }
+    .drawer-footer { display: flex; gap: 8px; margin-top: 24px; }
+    .param-drawer .drawer-footer .btn { min-width: 64px; }
 
     /* =========================================================
        Message Toast  ·  07-Feedback.md (Message)
@@ -2072,6 +2244,102 @@
   </div>
 
   <!-- Message Toast (shared global feedback) -->
+  <!-- 新建模板抽屉(body 层,fixed;由 params pane 的 .js-param-create 触发)。
+       规格 = Figma 226-18821:宽 1280 右置全高,右滑入 0.3s(对齐线上参考页 OCP 新建租户参数模板);
+       表单两列(600/600,间距 32,1fr 弹性);参数表 38px 紧凑行 + 内嵌控件,列宽百分比弹性;
+       窗口化:全弹性收缩,表格 min-width 960 以下在表格自身滚动容器出横向滚动条;打开时 JS 重建参数行并重置表单。 -->
+  <div class="drawer-mask" id="param-create-mask"></div>
+  <aside class="param-drawer" id="param-create-drawer" role="dialog" aria-modal="true" aria-label="新建模板">
+    <div class="drawer-header">
+      <span class="drawer-close ip-icon" data-ip="Close" data-ip-size="16" title="关闭"
+            data-ip-svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="16" height="16"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>'></span>
+      <span class="drawer-title">新建模板</span>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-form-grid">
+        <div class="drawer-field">
+          <div class="drawer-label">模板名称<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" title="模板名称将展示在模板列表中,便于识别与选择"></span></div>
+          <input type="text" class="input js-drawer-name" placeholder="请输入模板名称" />
+        </div>
+        <div class="drawer-field">
+          <div class="drawer-label">数据库引擎版本</div>
+          <div class="custom-select js-drawer-version" data-value="" data-placeholder="请选择数据库引擎版本">
+            <button type="button" class="select-trigger">
+              <span class="select-text">请选择数据库引擎版本</span>
+              <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+            </button>
+            <div class="select-dropdown">
+              <div class="select-options">
+                <div class="select-option" data-value="4.2.1.3">4.2.1.3</div>
+                <div class="select-option" data-value="4.3.0">4.3.0</div>
+                <div class="select-option" data-value="4.4">4.4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-field col-left">
+          <div class="drawer-label">应用至集群<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" title="选择需要应用该模板的集群,应用后集群参数按模板生效"></span><span class="label-optional">(可选)</span></div>
+          <div class="custom-select js-drawer-cluster" data-value="" data-placeholder="请选择集群">
+            <button type="button" class="select-trigger">
+              <span class="select-text">请选择集群</span>
+              <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+            </button>
+            <div class="select-dropdown">
+              <div class="select-options">
+                <div class="select-option" data-value="obcluster-01">obcluster-01</div>
+                <div class="select-option" data-value="obcluster-02">obcluster-02</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-field col-left">
+          <div class="drawer-label">描述<span class="label-optional">(可选)</span></div>
+          <textarea class="input drawer-textarea js-drawer-desc" maxlength="200" placeholder="请输入模板描述（不超过200个文字）"></textarea>
+        </div>
+      </div>
+
+      <div class="drawer-section-title">模板参数设置</div>
+      <!-- 列宽 = Figma 226-18821 比例:240/300/120×5/92(分母 1232 = 抽屉内容区宽);
+           百分比 → 1280 抽屉时与稿面像素一致、窗口化等比收缩(参考页标准);
+           行内控件 = 列宽 - 16(左右 padding 各 8)。行内容由 JS 生成(添加/删除/重置)。
+           横向滚动条在表格自己的滚动容器上(.drawer-table-scroll,贴表格底部,
+           参考页标准),不在抽屉 body 上。 -->
+      <div class="drawer-table-scroll">
+      <table class="drawer-param-table">
+        <colgroup>
+          <col style="width: 19.48%" />
+          <col style="width: 24.35%" />
+          <col style="width: 9.74%" />
+          <col style="width: 9.74%" />
+          <col style="width: 9.74%" />
+          <col style="width: 9.74%" />
+          <col style="width: 9.74%" />
+          <col style="width: 7.47%" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>参数名称</th>
+            <th>说明</th>
+            <th>是否重启生效</th>
+            <th>取值类型</th>
+            <th>取值范围</th>
+            <th>默认值</th>
+            <th>当前值</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody class="js-drawer-param-tbody"></tbody>
+      </table>
+      </div>
+      <button type="button" class="drawer-add-param js-drawer-add-param"><span class="ip-icon" data-ip="1290296" data-ip-size="12"></span>添加参数</button>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-primary js-drawer-confirm">确定</button>
+        <button type="button" class="btn js-drawer-cancel">取消</button>
+      </div>
+    </div>
+  </aside>
+
   <div class="message-toast" id="message-toast">
     <span class="msg-icon ip-icon" id="msg-icon"></span>
     <span id="msg-text">操作成功</span>
@@ -3379,7 +3647,7 @@
         const sel = state.selected.has(t.id) ? 'selected' : '';
         return '<tr class="' + sel + '" data-id="' + t.id + '">' +
           '<td><input type="checkbox" class="checkbox row-check" data-id="' + t.id + '" ' + checked + ' /></td>' +
-          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + t.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改"></span></div><div class="cell-cluster-meta-row"><span class="meta">' + t.id + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制"></span></div></div></td>' +
+          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + t.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改" data-param-action="rename"></span></div><div class="cell-cluster-meta-row"><span class="meta">' + t.id + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制模板 ID" data-param-action="copy-id" data-id="' + t.id + '"></span></div></div></td>' +
           '<td>' + t.version + '</td>' +
           '<td>' + t.type + '</td>' +
           '<td>' + t.params + '</td>' +
@@ -3611,12 +3879,28 @@
         render();
       });
 
-      // 行操作 / 工具按钮(演示 toast)
+      // 行操作 / 工具按钮 / 名称单元格图标
       tbody.addEventListener('click', e => {
         const btn = e.target.closest('[data-param-action]');
         if (!btn) return;
         if (btn.dataset.paramAction === 'copy') showToast('success', '模板已复制');
         if (btn.dataset.paramAction === 'apply') showToast('success', '应用模板(演示)');
+        if (btn.dataset.paramAction === 'rename') showToast('success', '重命名(演示)');
+        // 复制图标:真实写入剪贴板(file:// 等无 clipboard 权限时降级 execCommand,toast 语义不变)
+        if (btn.dataset.paramAction === 'copy-id') {
+          const id = btn.dataset.id || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(id).catch(() => {});
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = id;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            ta.remove();
+          }
+          showToast('success', '模板 ID 已复制');
+        }
       });
       const del = q('.js-param-delete');
       if (del) del.addEventListener('click', () => {
@@ -3630,8 +3914,220 @@
         render();
         showToast('success', '删除成功');
       });
-      const create = q('.js-param-create');
-      if (create) create.addEventListener('click', () => showToast('success', '新建参数模板(演示)'));
+      // ---- 新建模板抽屉(07 §4.2 Drawer;设计稿 226-18821)----
+      // 宽 1280 右置全高、右滑入 0.3s(对齐线上参考页);关闭三路径(✕/遮罩/Esc);打开即重置(§4.2 关闭后销毁内部状态)。
+      (function setupCreateDrawer() {
+        const createBtn = q('.js-param-create');
+        const drawer = document.getElementById('param-create-drawer');
+        const mask = document.getElementById('param-create-mask');
+        if (!createBtn || !drawer || !mask) return;
+        const tbodyD = drawer.querySelector('.js-drawer-param-tbody');
+        const nameInput = drawer.querySelector('.js-drawer-name');
+
+        // 行内单选下拉(参数名称/是否重启生效/取值类型/当前值共用)
+        function ds(options, sel) {
+          const opts = options.map(o =>
+            '<div class="select-option' + (o === sel ? ' selected' : '') + '" data-value="' + o + '">' + o + '</div>'
+          ).join('');
+          return '<div class="custom-select" data-value="' + sel + '">' +
+            '<button type="button" class="select-trigger"><span class="select-text">' + sel + '</span>' +
+            '<span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span></button>' +
+            '<div class="select-dropdown"><div class="select-options">' + opts + '</div></div></div>';
+        }
+
+        // 参数行 = 设计稿默认 3 行同款:RoCE / 说明详情占位 / 是 / string / OFF / ON / OFF / 删除
+        function rowHtml() {
+          return '<tr>' +
+            '<td>' + ds(['RoCE', 'NUMA', 'TIME'], 'RoCE') + '</td>' +
+            '<td><input type="text" class="input" placeholder="说明详情" /></td>' +
+            '<td>' + ds(['是', '否'], '是') + '</td>' +
+            '<td>' + ds(['string', 'int', 'bool'], 'string') + '</td>' +
+            '<td>OFF / ON</td>' +
+            '<td>OFF</td>' +
+            '<td>' + ds(['OFF', 'ON'], 'OFF') + '</td>' +
+            '<td><button type="button" class="btn-text js-drawer-param-delete">删除</button></td>' +
+          '</tr>';
+        }
+
+        // 内嵌下拉的选项框「移挂 drawer-body 层」:表格滚动容器(.drawer-table-scroll)因
+        // overflow-x:auto 连带纵向裁剪,absolute 选项框展开会撑出寄生滚动条并被裁剪;
+        // fixed 又受抽屉 transform 包含块坐标换算与滚动时序影响。最终方案:打开时把选项框
+        // DOM 移挂到 .drawer-body 内(body 需 position:relative),absolute + body 布局坐标
+        // (显式含 body.scrollTop)—— 与表格同一滚动坐标系,body 滚动时天然对齐(零监听、
+        // 零时序),且不在 .drawer-table-scroll 内 → 无裁剪、无寄生滚动条;关闭放回原位。
+        function positionLayered(cs) {
+          const dd = cs._dd;
+          const trigger = cs.querySelector('.select-trigger');
+          if (!dd || !trigger) return;
+          const body = drawer.querySelector('.drawer-body');
+          const br = body.getBoundingClientRect();
+          const r = trigger.getBoundingClientRect();
+          dd.style.top = (r.top - br.top + body.scrollTop + r.height + 4) + 'px';
+          dd.style.left = (r.left - br.left) + 'px';
+          dd.style.width = r.width + 'px'; /* 与 trigger 同宽(absolute 无 width 会收缩到内容宽) */
+          const avail = window.innerHeight - r.bottom - 12;
+          dd.style.maxHeight = Math.max(avail, 96) + 'px';
+        }
+        function openDropdownLayered(cs) {
+          const trigger = cs.querySelector('.select-trigger');
+          // 兼容残留:选项框可能仍留在 body 层(未走标准关闭路径),此时回退到 _dd 引用
+          const dd = cs.querySelector('.select-dropdown') || cs._dd;
+          if (!trigger || !dd) return;
+          const body = drawer.querySelector('.drawer-body');
+          if (dd.parentElement !== body) {
+            dd._origParent = dd.parentElement;
+            dd._origNext = dd.nextElementSibling;
+            body.appendChild(dd);
+          }
+          dd.classList.add('select-dropdown-floating'); // 脱离 .custom-select 后代链,浮层态样式类
+          cs._dd = dd;
+          dd.style.position = 'absolute';
+          dd.style.right = 'auto';
+          dd.style.bottom = 'auto';
+          positionLayered(cs);
+        }
+        function closeDropdownLayered(cs) {
+          cs.classList.remove('open');
+          const dd = cs._dd;
+          if (dd && dd._origParent) {
+            dd.style.cssText = '';
+            dd.classList.remove('select-dropdown-floating');
+            dd._origParent.insertBefore(dd, dd._origNext);
+            dd._origParent = null; dd._origNext = null;
+          }
+          cs._dd = null;
+        }
+        function closeOtherSelects(except) {
+          drawer.querySelectorAll('.custom-select.open').forEach(o => { if (o !== except) closeDropdownLayered(o); });
+        }
+        // 单选绑定(抽屉在 body 层,不走 pane 作用域的通用 custom-select 处理器);
+        // dataset.bound 防重:表单区静态下拉随每次打开 resetForm 重复遍历,重绑会导致 toggle 两次
+        function bindSelect(cs) {
+          if (cs.dataset.bound) return;
+          const trigger = cs.querySelector('.select-trigger');
+          if (!trigger) return;
+          cs.dataset.bound = '1';
+          const text = cs.querySelector('.select-text');
+          trigger.addEventListener('click', e => {
+            e.stopPropagation();
+            closeOtherSelects(cs);
+            const willOpen = !cs.classList.contains('open');
+            if (willOpen) { cs.classList.add('open'); openDropdownLayered(cs); }
+            else closeDropdownLayered(cs);
+          });
+          cs.querySelectorAll('.select-option').forEach(opt => {
+            opt.addEventListener('click', e => {
+              e.stopPropagation();
+              cs.querySelectorAll('.select-option').forEach(o => o.classList.remove('selected'));
+              opt.classList.add('selected');
+              text.textContent = opt.textContent.trim();
+              cs.dataset.value = opt.dataset.value;
+              closeDropdownLayered(cs);
+            });
+          });
+        }
+        // 表格横向滚动时,已打开的选项框跟随(选项框挂 body 层,坐标系不含 table-scroll.scrollLeft)
+        const tableScroller = drawer.querySelector('.drawer-table-scroll');
+        tableScroller.addEventListener('scroll', () => {
+          const opened = drawer.querySelector('.custom-select.open');
+          if (opened && opened._dd) positionLayered(opened);
+        }, { passive: true });
+        // 窗口/抽屉宽度变化时重算:列布局改变 → trigger 移位变宽,选项框 top/left/width 需同步
+        window.addEventListener('resize', () => {
+          const opened = drawer.querySelector('.custom-select.open');
+          if (opened && opened._dd) positionLayered(opened);
+        });
+
+        function resetForm() {
+          nameInput.value = '';
+          drawer.querySelector('.js-drawer-desc').value = '';
+          // 带占位的表单级下拉恢复 placeholder 态(data-placeholder 模式同 js-filter)
+          ['js-drawer-version', 'js-drawer-cluster'].forEach(cls => {
+            const cs = drawer.querySelector('.' + cls);
+            if (!cs) return;
+            cs.dataset.value = '';
+            cs.querySelector('.select-text').textContent = cs.dataset.placeholder || '';
+            cs.querySelectorAll('.select-option').forEach(o => o.classList.remove('selected'));
+          });
+          tbodyD.innerHTML = rowHtml() + rowHtml() + rowHtml();
+          // 动态插入控件后必须:renderIconPark + 重挂单选绑定(HANDOFF 陷阱 3)
+          renderIconPark(tbodyD);
+          drawer.querySelectorAll('.custom-select').forEach(bindSelect);
+          drawer.querySelectorAll('.custom-select.open').forEach(o => o.classList.remove('open'));
+        }
+
+        // 独立滚动面板(fixed 视口全高):内容溢出在 drawer-body 内部滚动(参考页同形态)。
+        // 打开时锁 html 滚动(AntD scrollLocker 同款配套):背景页横向溢出(params 表
+        // min-width)会让 html 出横条 → 连锁把文档撑超视口出纵条,与抽屉 body 滚动条
+        // 并排成「双条」;锁定后横纵一起消失,只剩抽屉 body 一条。关闭时恢复。
+        function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; }
+        function unlockPageScroll() { document.documentElement.style.overflow = ''; }
+        function open() {
+          resetForm();
+          mask.classList.add('show');
+          drawer.classList.add('open');
+          lockPageScroll();
+          nameInput.focus();
+        }
+        function close() {
+          mask.classList.remove('show');
+          drawer.classList.remove('open');
+          drawer.querySelectorAll('.custom-select.open').forEach(o => closeDropdownLayered(o));
+          unlockPageScroll();
+        }
+
+        createBtn.addEventListener('click', open);
+        drawer.querySelector('.drawer-close').addEventListener('click', close);
+        mask.addEventListener('click', close);
+        drawer.querySelector('.js-drawer-cancel').addEventListener('click', close);
+        // Esc:先收起打开的下拉,再关抽屉
+        document.addEventListener('keydown', e => {
+          if (e.key !== 'Escape' || !drawer.classList.contains('open')) return;
+          const opened = drawer.querySelector('.custom-select.open');
+          if (opened) { closeDropdownLayered(opened); return; }
+          close();
+        });
+        // 点击抽屉空白处收起下拉(trigger/option 内部已 stopPropagation)
+        drawer.addEventListener('click', () => {
+          drawer.querySelectorAll('.custom-select.open').forEach(o => closeDropdownLayered(o));
+        });
+        // 添加参数:克隆默认行,动态插入后补渲染 + 绑定
+        drawer.querySelector('.js-drawer-add-param').addEventListener('click', () => {
+          tbodyD.insertAdjacentHTML('beforeend', rowHtml());
+          const last = tbodyD.lastElementChild;
+          renderIconPark(last);
+          last.querySelectorAll('.custom-select').forEach(bindSelect);
+        });
+        // 删除参数行(委托,真删)
+        tbodyD.addEventListener('click', e => {
+          const del = e.target.closest('.js-drawer-param-delete');
+          if (del) del.closest('tr').remove();
+        });
+        // 确定:名称轻校验 → 写入 templates → 刷新列表 → toast(原型级提交)
+        drawer.querySelector('.js-drawer-confirm').addEventListener('click', () => {
+          const name = nameInput.value.trim();
+          if (!name) { showToast('warning', '请输入模板名称'); nameInput.focus(); return; }
+          const version = drawer.querySelector('.js-drawer-version').dataset.value || '4.4';
+          const desc = drawer.querySelector('.js-drawer-desc').value.trim();
+          const nextId = String(Math.max.apply(null, templates.map(t => parseInt(t.id, 10) || 0)) + 1);
+          const now = new Date();
+          const pad = n => String(n).padStart(2, '0');
+          templates.push({
+            id: nextId,
+            name: name,
+            version: version,
+            type: '自定义模板',
+            params: tbodyD.querySelectorAll('tr').length,
+            createdAt: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' +
+              pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()),
+            desc: desc || '—'
+          });
+          state.page = 1;
+          render();
+          close();
+          showToast('success', '新建成功');
+        });
+      })();
 
       render();
 
