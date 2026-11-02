@@ -15,6 +15,8 @@ Any task that opens as a sliding panel over the current page instead of navigati
 Baseline instances:
 
 - **Figma 226-18821**「OB集群-集群参数模板-新建模板」→ implemented in `design-md/woqu/cluster-list.html` (params tab「新建」).
+- **Figma 250-27880**「复制模板」→ 同抽屉的复制模式变体(标题「复制模板」+ 参数表预填源模板参数,表单留空),implemented in the same drawer (行操作「复制」打开,copy mode). 引擎版本在 copy 模式下**禁用并默认 4.3**(副本继承源引擎版本,不可改;新建模式可编辑),禁用视觉 = 灰底/N3 边框/N5 文字、无 hover 反馈。预填行与「添加参数」行内「说明 / 是否重启生效 / 取值类型」三列为**只读显示状态**;取值范围 / 默认值同为只读,五列内容随「参数名称」选择按参数字典(PARAM_CATALOG)联动;「参数名称 / 当前值 / 删除」保持操作状态。
+- **Figma 234-15350**「应用模板」→ **窄抽屉变体(560 = 07 §4.2 Small 档)**,implemented in the same file (`#param-apply-drawer`,行操作「应用模板」打开)。内容 = 源模板只读元信息(名称 / 引擎版本 / 参数个数 / 需重启,禁用 input 灰底)+ 应用至集群(可选 Select)。**单列布局:1 行 1 个控件满宽**(label 22 + 8 + 控件 32,字段间距 24);确定 = 应用成功 toast(集群可选)。
 - **Production interaction baseline**: OCP「新建租户参数模板」drawer (`/tenant?tab=parameterTemplate`) — slide direction/duration, independent-panel scrolling, in-flow actions, and responsive behavior were frame-captured from it.
 
 ### 1.3 Usage
@@ -29,7 +31,7 @@ Baseline instances:
 
 ```
 host page (any page pattern; dimmed + non-interactive behind mask; document does NOT scroll because of the drawer)
-├─ mask        rgba(19,32,57,.45), fixed inset-0, z-index 900
+├─ mask        rgba(19,29,48,.45), fixed inset-0, z-index 900
 └─ drawer panel  fixed, right-anchored, height = viewport (constant, content-independent), z-index 901
    ├─ header   56px: ✕ close icon (LEFT of title) + title 16px/600
    └─ body     the ONLY vertical scroll surface (overflow-y auto); padding 24px sides / 8px top
@@ -116,6 +118,7 @@ DOM notes:
 ### 3.7 Responsive (windowed viewport)
 
 - Form grid and table are **fully fluid — no scrollbar** while shrinking: form columns are `fr`-based; table column widths are written as **percentages of the spec ratios** (`table-layout: fixed`), so at the Full 1280px panel they equal the design-file pixels and scale down proportionally when windowed.
+- **Form breakpoint**: drawer wider than **960px → two columns**; at or below → **single column, inputs capped at 640px** (`grid-template-columns: minmax(0, 640px)` + `justify-content: start`; drawer width = `min(1280px, 100vw)` so the breakpoint equals viewport 960 — implemented as a `@media (max-width: 960px)` query).
 - The table carries a content-floor `min-width` (8-column edit table: **960px**). Below that floor the horizontal scrollbar appears **on the table's own scroll wrapper** (a dedicated `overflow-x: auto` container around the table) — the scrollbar hugs the table bottom, **never the drawer body** (production OCP reference behavior; keeps body vertical scrolling and the table's horizontal scrolling independent). The drawer body keeps `overflow-x: auto` only as a passive fallback.
 - Scrollbar: **global standard** (06 §4.7.4) — **12px** thick, thumb `--color-neutral-3` default → `--color-neutral-5` on **hover and active**, transparent track, thumb radius 6px. Implemented as **wildcard selectors** (`*::-webkit-scrollbar*`) in the page stylesheet: every scroll surface — the drawer body (vertical, §3.1), the table scroll wrapper (horizontal, above), dropdowns, dialogs, the document — is covered with zero per-container CSS.
 

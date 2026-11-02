@@ -19,7 +19,7 @@ woqu/
 │   ├── 06-Data Display Components.md  # Card, Table specs (incl. §4.7 sticky columns, §4.9 nested table)
 │   ├── 07-Feedback Components.md      # Feedback component specs
 │   ├── 08-Chart Specifications.md     # Chart design specs (placeholder)
-│   ├── 09-Interaction Specifications.md # Interaction patterns (placeholder)
+│   ├── 09-Interaction Specifications.md # Interaction specs (motion/z-index/overlay/focus/timing/a11y)
 │   ├── 10-Page Pattern - List Page.md   # Page template: list page (composition layer)
 │   ├── 11-Page Pattern - Wizard Page.md # Page template: wizard/step form page (composition layer)
 │   ├── 12-Page Pattern - Drawer Page.md # Page template: drawer page (composition layer)
@@ -58,6 +58,7 @@ woqu/
 ### Typography
 - Font stack: `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans", Arial, sans-serif`
 - Body: 14px/400, Headings: 14-16px/500, Page title: 24px/600; 16px text always pairs with line-height 24px
+- Text rendering: browser default subpixel (stroke-full, matches OCP reference); **do NOT add** `-webkit-font-smoothing: antialiased` — it grays out strokes on Windows and makes text look thinner than the reference. Spec: 03-General.md § 2.8
 
 ## Conventions for Generated HTML Pages
 
@@ -95,6 +96,7 @@ When a change to a prototype page (e.g. `cluster-list.html`) **establishes or mo
 Rules:
 - **Never duplicate**: composition docs cite component specs by § number; update the referenced section instead of copying its content.
 - **Not every change is a convention** — one-off business logic (demo data, page-specific copy) does NOT get written back. When unsure whether a change is a convention, ask the user.
+- **Component modifications require spec-sync confirmation** — after any UI component modification (style / structure / interaction / motion), **ask the user** "是否更新到相关组件标准中?" before touching spec files; sync only after confirmation. Exception: changes that establish a new user-confirmed convention (per the table above, or explicitly pre-approved like the scrollbar/status-dot standards) may be written back directly and noted in the reply.
 - After write-back, mention in the reply which spec sections were updated.
 
 ## Language

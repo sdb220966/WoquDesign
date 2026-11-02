@@ -84,7 +84,8 @@
       color: var(--color-neutral-10);
       background: var(--color-neutral-1);
       font-variant-numeric: tabular-nums;
-      -webkit-font-smoothing: antialiased;
+      /* 不设置 -webkit-font-smoothing(保持默认亚像素渲染,笔画饱满);
+         antialiased 会使 Windows 文字灰阶渲染、笔画变细,与线上参考页观感不符 */
     }
     button { font-family: inherit; }
     a { color: inherit; text-decoration: none; }
@@ -298,7 +299,7 @@
       padding-top: 4px;
       overflow: hidden;
       max-height: 0;
-      transition: max-height .25s ease;
+      transition: max-height .2s ease;
     }
     .menu-item.has-sub.expanded + .menu-sub { max-height: 320px; }
     .menu-sub .menu-item.sub-item {
@@ -408,7 +409,80 @@
       font-size: 14px;
       color: var(--color-neutral-9);
       cursor: pointer;
+      display: inline-flex;
+      transition: color .15s ease;
     }
+    .page-title-icon:hover { color: var(--color-primary-5); }
+    /* hover tooltip「刷新」(06 §7.3 规格 × 参考页实测:白底/N10 14px/22px、
+       padding 6px 8px、圆角 6px、底部箭头、阴影两级)。
+       浮层挂 body 根层(fixed + JS 视口定位,z 1002 高于 sticky 页头,
+       不受任何中间 stacking context 封装);点击 spin 只转图标,tooltip 独立隐藏。 */
+    .page-title-tip {
+      position: fixed;
+      z-index: 1200; /* 高于 sticky 页头(app-header z100)与抽屉(901),低于 toast */
+      display: none;
+      padding: 6px 12px;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(54, 69, 99, .08), 0 3px 6px -4px rgba(54, 69, 99, .12);
+      font-size: 14px;
+      line-height: 22px;
+      font-style: normal;
+      color: var(--color-neutral-10);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .page-title-tip::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: var(--tip-arrow-left, 14px); /* 箭头水平位置由 JS 按触发元素中心设置(默认偏左下) */
+      width: 8px; height: 8px;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    .page-title-tip.show { display: block; }
+    /* =========================================================
+       表单 label 帮助图标 Tooltip  ·  06 §7.3 规格 + 09 §2.3/§6.4 动效
+       白底 14px/22px、padding 6px 12px、圆角 6px、两级阴影、max-width 250、
+       底部箭头 8×8 rotate45;挂 body 根层(fixed + JS 视口定位,
+       z 1200 = 09 §3.2 Tooltip 档,高于抽屉 901 / Modal 1001)。
+       动效:Fast 150ms opacity 淡入淡出(纯属性变化用 ease,09 §2.2),
+       hover 显示延迟 100ms 防扫过闪烁(§6.4)、移开立即隐藏。
+       定位:触发图标上方 8px 水平居中;上方空间不足翻到下方(.below,箭头置顶);
+       近视口边缘整体收拢(边距 8px);箭头水平位置随触发图标居中(钳制内边距 8px)。
+    ========================================================= */
+    .label-help-tip {
+      position: fixed;
+      z-index: 1200;
+      max-width: 250px;
+      padding: 6px 12px;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(54, 69, 99, .08), 0 3px 6px -4px rgba(54, 69, 99, .12);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      /* 常驻 body 用 opacity 显隐(非 display):任意时刻可测量,无「先显后量」时序问题 */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s ease;
+    }
+    .label-help-tip.show { opacity: 1; }
+    .label-help-tip::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: var(--tip-arrow-left, 14px); /* 箭头水平位置由 JS 按触发图标中心设置(钳制在气泡内) */
+      width: 8px; height: 8px;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    /* 翻转到触发元素下方时箭头置顶 */
+    .label-help-tip.below::after { top: -3px; bottom: auto; }
+    /* 点击 spin:旋转至刷新完成(参考页 anticon-spin 同款交互);tooltip 为兄弟元素不受旋转影响 */
+    .page-title-icon.spinning { animation: iconSpin .6s linear infinite; }
+    @keyframes iconSpin { to { transform: rotate(360deg); } }
     .page-actions { display: flex; gap: 8px; align-items: center; }
 
     /* =========================================================
@@ -620,6 +694,15 @@
       display: inline-flex;
     }
     .custom-select.open .select-arrow { transform: translateY(-50%) rotate(180deg); }
+    /* 禁用态(复制模式:引擎版本继承源模板,不可改):灰底灰字、无 hover 反馈、箭头弱化 */
+    .custom-select.disabled .select-trigger {
+      background: var(--color-neutral-2);
+      border-color: var(--color-neutral-3);
+      color: var(--color-neutral-5);
+      cursor: not-allowed;
+    }
+    .custom-select.disabled .select-trigger:hover { border-color: var(--color-neutral-3); }
+    .custom-select.disabled .select-arrow { color: var(--color-neutral-4); }
 
     .custom-select .select-dropdown {
       position: absolute;
@@ -628,7 +711,7 @@
       background: #fff;
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-2-down);
-      z-index: 50;
+      z-index: 200;
       max-height: 320px;
       display: none;
       flex-direction: column;
@@ -661,7 +744,7 @@
       color: var(--color-neutral-10);
       border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: background .12s ease;
+      transition: background .15s ease;
     }
     .custom-select .select-option:hover { background: var(--color-neutral-2); }
     .custom-select .select-option.selected {
@@ -684,7 +767,7 @@
       background: #fff;
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-2-down);
-      z-index: 50;
+      z-index: 200;
       overflow-y: auto;
       padding: 4px;
     }
@@ -698,7 +781,7 @@
       color: var(--color-neutral-10);
       border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: background .12s ease;
+      transition: background .15s ease;
     }
     .select-dropdown-floating .select-option:hover { background: var(--color-neutral-2); }
     .select-dropdown-floating .select-option.selected {
@@ -728,7 +811,7 @@
       column-gap: 16px;
       align-items: center;
     }
-    /* 列管理:列名单行显示,超长(如「OCP、OBShell Dashboard」)省略号截断;
+    /* 列管理:列名单行显示,超长(如「OBServer节点分布」)省略号截断;
        min-width:0 让 flex 子项可收缩,悬停 title 看全文。 */
     .custom-select.multi.col-manage .opt-label {
       flex: 1 1 auto;
@@ -745,7 +828,7 @@
       background: #fff;
       position: relative;
       flex-shrink: 0;
-      transition: all .12s ease;
+      transition: all .15s ease;
     }
     .custom-select.multi .select-option:hover .checkbox { border-color: var(--color-primary-5); }
     .custom-select.multi .select-option.selected .checkbox {
@@ -779,7 +862,7 @@
       font-size: 14px;
       border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all .12s ease;
+      transition: all .15s ease;
     }
     /* 重置:默认灰色(无选中项时);有选中项时变蓝 */
     .custom-select.multi .select-footer-reset {
@@ -898,7 +981,7 @@
       padding: 0 12px 0 16px;
       text-align: left;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--color-neutral-8);
       background: var(--color-neutral-1);
       border-bottom: 1px solid var(--color-neutral-3);
@@ -1020,7 +1103,6 @@
     .data-table.hide-appliance [data-col="appliance"],
     .data-table.hide-observers [data-col="observers"],
     .data-table.hide-cgroup [data-col="cgroup"],
-    .data-table.hide-dashboard [data-col="dashboard"],
     /* 列表效果展示 tab 仍用原始列 */
     .data-table.hide-cpu [data-col="cpu"],
     .data-table.hide-mem [data-col="mem"],
@@ -1069,8 +1151,6 @@
     /* 未接入的 Dashboard 链接:灰色、不可点 */
     .cell-link.muted { color: var(--color-neutral-6); cursor: not-allowed; }
     .cell-link.muted:hover { color: var(--color-neutral-6); text-decoration: none; }
-    /* OCP / OBShell 多链接单元格 */
-    .cell-links { display: inline-flex; align-items: center; gap: 16px; }
     /* OBServer 节点分布 */
     .cell-observers { color: var(--color-neutral-8); }
 
@@ -1156,6 +1236,39 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
+
+    /* 状态显示(无背景:dot 8×8 + 文字;06 §4.4 / 对齐 OCP 参考页 Badge 状态):
+       Healthy = success 绿点静态;Unhealthy = error 红点 + 波纹扩散(进行/异常警示)。 */
+    .status-plain {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+    }
+    .status-plain .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .status-plain.status-success .status-dot { background: var(--color-success); }
+    .status-plain.status-error .status-dot { background: var(--color-error); }
+    /* 三态扩展(CGroup 启动状态等):warning 橙 / neutral 灰,均静态无波纹 */
+    .status-plain.status-warning .status-dot { background: var(--color-warning); }
+    .status-plain.status-neutral .status-dot { background: var(--color-neutral-4); }
+    .status-plain.status-error .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--color-error);
+      border-radius: 50%;
+      animation: statusWave 1.2s infinite ease-in-out;
+    }
+    @keyframes statusWave {
+      0% { transform: scale(0.8); opacity: .5; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
     .tag-success { background: var(--color-success-bg); color: var(--color-success); }
     .tag-success .tag-dot { background: var(--color-success); }
     .tag-processing { background: var(--color-primary-1); color: var(--color-primary-5); }
@@ -1220,31 +1333,34 @@
        因为 flex 会破坏 td 的 table-cell 行为,使 td 不随行高拉伸 → caret 贴顶无法垂直居中。 */
     .cell-expand { padding: 0 0 0 24px; vertical-align: middle; }
     .cell-expand .tree-caret { margin-right: 0; vertical-align: middle; }
+    /* 展开按钮:16×16 白底圆角方块(radius 4),CSS 绘制 +/− —— grid 重叠居中:
+       横线 9×1 + 竖线 1×9(N9),上下左右居中于白底色块;
+       展开 = 竖线 rotate 90° 收合为 −(0.3s 过渡,对齐 OCP 参考页交互);
+       颜色按 Woqu 标准:N9 线 / N3 边框 / hover·展开主色(线 + 边框)。 */
     .tree-caret {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       width: 16px; height: 16px;
       margin-right: 8px;
       flex-shrink: 0;
-      border: 1px solid #e2e8f3;
-      border-radius: 4px;
-      color: var(--color-neutral-10);
+      background: #fff;
+      border: 1px solid var(--color-neutral-3);
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: transform .15s ease, color .15s ease, border-color .15s ease;
+      transition: border-color .15s ease;
     }
-    .tree-caret svg { width: 12px; height: 12px; display: block; }
-    .tree-caret:hover { color: var(--color-primary-5); border-color: var(--color-primary-5); }
-    .tree-parent.expanded .tree-caret {
-      color: var(--color-primary-5);
-      border-color: var(--color-primary-5);
+    .tree-caret::before, .tree-caret::after {
+      content: '';
+      grid-area: 1 / 1;
+      background: var(--color-neutral-9);
     }
-    /* 点击时播放一次:旋转 0→90→0,最终回到水平 */
-    @keyframes caret-wobble {
-      0% { transform: rotate(0deg); }
-      50% { transform: rotate(90deg); }
-      100% { transform: rotate(0deg); }
-    }
+    .tree-caret::before { width: 9px; height: 1px; }
+    .tree-caret::after { width: 1px; height: 9px; transition: transform .3s ease, background .15s ease; }
+    .tree-caret:hover { border-color: var(--color-primary-5); }
+    .tree-caret:hover::before, .tree-caret:hover::after { background: var(--color-primary-5); }
+    .tree-caret.expanded { border-color: var(--color-primary-5); }
+    .tree-caret.expanded::before, .tree-caret.expanded::after { background: var(--color-primary-5); }
+    .tree-caret.expanded::after { transform: rotate(90deg); }
 
     /* detail 行:跨所有列的单格,承载子表。取消 sticky、去 padding、固定浅灰底 */
     .data-table tbody tr.tree-detail > td {
@@ -1292,7 +1408,7 @@
       height: 46px;
       padding: 0 12px 0 16px;
       text-align: left;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--color-neutral-8);
       background: var(--color-neutral-1);
       border-bottom: 1px solid var(--color-neutral-3);
@@ -1406,7 +1522,7 @@
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-2-down);
       padding: 4px;
-      z-index: 80;
+      z-index: 200;
       display: none;
     }
     .more-menu.open { display: block; }
@@ -1419,7 +1535,7 @@
       color: var(--color-neutral-10);
       border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: background .12s ease;
+      transition: background .15s ease;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1591,6 +1707,13 @@
     }
     .drawer-field { min-width: 0; }
     .drawer-field.col-left { grid-column: 1; }
+    /* 抽屉 ≤960px(抽屉宽 = min(1280,100vw),断点等价视口 960):两列切单列,输入框最宽 640px。
+       单列 grid 列 minmax(0,640px) + justify-content:start → 字段满宽但不超过 640,靠左排布 */
+    @media (max-width: 960px) {
+      .drawer-form-grid { grid-template-columns: minmax(0, 640px); justify-content: start; }
+      .param-drawer--apply .apply-field .input,
+      .param-drawer--apply .apply-field .custom-select { max-width: 640px; }
+    }
     .drawer-label {
       display: flex;
       align-items: center;
@@ -1688,6 +1811,110 @@
     .drawer-footer { display: flex; gap: 8px; margin-top: 24px; }
     .param-drawer .drawer-footer .btn { min-width: 64px; }
 
+    /* 应用模板抽屉:窄抽屉 560(07 §4.2 Small 档);单列布局,1 行 1 个控件满宽。
+       只读字段 = 禁用 input(灰底/N3 边框/N5 字),同全局禁用语义。 */
+    .param-drawer--apply { width: min(560px, 100vw); }
+    .param-drawer--apply .apply-field { min-width: 0; margin-bottom: 24px; }
+    .param-drawer--apply .apply-field .drawer-label { margin-bottom: 8px; }
+    .param-drawer--apply .apply-field .input,
+    .param-drawer--apply .apply-field .custom-select { width: 100%; min-width: 0; }
+    .param-drawer--apply .input:disabled {
+      background: var(--color-neutral-2);
+      border-color: var(--color-neutral-3);
+      color: var(--color-neutral-5);
+      cursor: not-allowed;
+    }
+    .param-drawer--apply .custom-select.disabled .select-trigger {
+      background: var(--color-neutral-2);
+      border-color: var(--color-neutral-3);
+      color: var(--color-neutral-5);
+      cursor: not-allowed;
+    }
+    .param-drawer--apply .drawer-footer { margin-top: 32px; }
+
+    /* =========================================================
+       Modal 弹窗(07 §4.4):居中遮罩弹窗、✕ 右上关闭、footer 右对齐
+    ========================================================= */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(19, 32, 57, .45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .modal-mask.show { opacity: 1; pointer-events: auto; }
+    .modal {
+      position: fixed;
+      left: 50%;
+      top: 100px; /* 距页面顶部固定 100px(07 §4.4):水平居中、垂直定距 */
+      z-index: 1001;
+      width: 420px;
+      transform: translate(-50%, -8px) scale(.96);
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-3-down);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .modal.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
+    .modal-header { height: 56px; display: flex; align-items: center; padding: 0 16px 0 24px; }
+    .modal-header .drawer-title { flex: 1; padding-right: 28px; } /* 让出右上关闭图标热区 */
+    /* 关闭图标:absolute 距右上各 12px(07 §4.4 关闭图标全局标准);24×24 热区不变 */
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 14px; /* svg 尺寸 14(1em 机制) */
+    }
+    .modal-body { padding: 0 24px 8px; }
+    .modal-field { margin-bottom: 20px; }
+    .modal-field .drawer-label { margin-bottom: 8px; }
+    .modal-field .input { width: 100%; min-width: 0; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 0 24px 20px; }
+    .modal .input:disabled {
+      background: var(--color-neutral-2);
+      border-color: var(--color-neutral-3);
+      color: var(--color-neutral-5);
+      cursor: not-allowed;
+    }
+    /* 修改用户密码 radio */
+    .pwd-radio-group { display: flex; gap: 24px; height: 32px; align-items: center; }
+    .pwd-radio { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--color-neutral-10); cursor: pointer; }
+    .pwd-radio input[type="radio"] { accent-color: var(--color-primary-5); width: 14px; height: 14px; margin: 0; cursor: pointer; }
+    /* 密码输入 + 眼睛显隐 */
+    .pwd-input-wrap { position: relative; }
+    .pwd-input-wrap .input { width: 100%; padding-right: 36px; }
+    .pwd-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: inline-flex; color: var(--color-neutral-6); cursor: pointer; }
+    /* 强密码 Switch:控件行 32px(与其他字段控件区一致),Switch 垂直居中 */
+    .pwd-switch-row { height: 32px; display: flex; align-items: center; }
+    .pwd-switch {
+      position: relative;
+      width: 40px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--color-neutral-4);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+    .pwd-switch.on { background: var(--color-primary-5); }
+    .pwd-switch-dot {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(19, 29, 48, .2);
+      transition: left .2s ease;
+    }
+    .pwd-switch.on .pwd-switch-dot { left: 22px; }
+
     /* =========================================================
        Message Toast  ·  07-Feedback.md (Message)
     ========================================================= */
@@ -1708,7 +1935,7 @@
       z-index: 2000;
       opacity: 0;
       pointer-events: none;
-      transition: all .25s ease;
+      transition: all .2s ease;
     }
     .message-toast.show {
       opacity: 1;
@@ -1751,7 +1978,7 @@
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-2-down);
       padding: 4px;
-      z-index: 80;
+      z-index: 300;
       display: none;
     }
     .density-pop.open { display: block; }
@@ -1970,11 +2197,8 @@
             </button>
             <div class="select-dropdown">
               <div class="select-options">
-                <div class="select-option" data-value="running"><span class="checkbox"></span><span class="opt-label">运行中</span></div>
-                <div class="select-option" data-value="creating"><span class="checkbox"></span><span class="opt-label">创建中</span></div>
-                <div class="select-option" data-value="stopped"><span class="checkbox"></span><span class="opt-label">已停止</span></div>
-                <div class="select-option" data-value="abnormal"><span class="checkbox"></span><span class="opt-label">异常</span></div>
-                <div class="select-option" data-value="deleting"><span class="checkbox"></span><span class="opt-label">删除中</span></div>
+                <div class="select-option" data-value="healthy"><span class="checkbox"></span><span class="opt-label">Healthy</span></div>
+                <div class="select-option" data-value="unhealthy"><span class="checkbox"></span><span class="opt-label">Unhealthy</span></div>
               </div>
               <div class="select-dropdown-footer">
                 <button type="button" class="select-footer-btn select-footer-reset">重置</button>
@@ -2025,35 +2249,29 @@
           <table class="data-table tree-table">
             <colgroup>
               <!-- 展开列固定 40px(padding-left 24 + 图标 16);操作列内容驱动 var(--action-col-width);
-                   其余 8 数据列按原比例(分母 87)分配「剩余宽」calc(var(--data-cols) * n / 87),
-                   --data-cols = 表宽 - 操作列 - 展开列(40),合计恰为表宽、无余量。 -->
+                   其余 7 数据列按原比例(分母 72,OCP/OBShell Dashboard 列已移除)分配「剩余宽」
+                   calc(var(--data-cols) * n / 72),--data-cols = 表宽 - 操作列 - 展开列(40),
+                   合计恰为表宽、无余量。 -->
               <col style="width: 40px" />
-              <col style="width: calc(var(--data-cols) * 13 / 87)" />
-              <col style="width: calc(var(--data-cols) * 7 / 87)" data-col="status" />
-              <col style="width: calc(var(--data-cols) * 9 / 87)" data-col="version" />
-              <col style="width: calc(var(--data-cols) * 9 / 87)" data-col="arch" />
-              <col style="width: calc(var(--data-cols) * 10 / 87)" data-col="appliance" />
-              <col style="width: calc(var(--data-cols) * 13 / 87)" data-col="observers" />
-              <col style="width: calc(var(--data-cols) * 11 / 87)" data-col="cgroup" />
-              <col style="width: calc(var(--data-cols) * 15 / 87)" data-col="dashboard" />
+              <col style="width: calc(var(--data-cols) * 13 / 72)" />
+              <col style="width: calc(var(--data-cols) * 7 / 72)" data-col="status" />
+              <col style="width: calc(var(--data-cols) * 9 / 72)" data-col="version" />
+              <col style="width: calc(var(--data-cols) * 9 / 72)" data-col="arch" />
+              <col style="width: calc(var(--data-cols) * 10 / 72)" data-col="appliance" />
+              <col style="width: calc(var(--data-cols) * 13 / 72)" data-col="observers" />
+              <col style="width: calc(var(--data-cols) * 11 / 72)" data-col="cgroup" />
               <col style="width: var(--action-col-width, 128px)" />
             </colgroup>
             <thead>
               <tr>
                 <th class="th-expand"></th>
-                <th>
-                  <span class="th-sort active" data-sort="name">
-                    OB集群
-                    <span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span>
-                  </span>
-                </th>
+                <th>OB集群</th>
                 <th data-col="status"><span class="th-filter">状态<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
                 <th data-col="version">数据库版本</th>
                 <th data-col="arch"><span class="th-filter">架构<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
                 <th data-col="appliance">所属一体机</th>
                 <th data-col="observers">OBServer节点分布</th>
                 <th data-col="cgroup">CGroup启动状态</th>
-                <th data-col="dashboard">OCP、OBShell Dashboard云平台</th>
                 <th>操作</th>
               </tr>
             </thead>
@@ -2100,10 +2318,8 @@
 
       <!-- Per-pane floating overlays (live inside each tab-pane so JS clone duplicates them) -->
       <div class="more-menu">
-        <div class="more-menu-item" data-action="upgrade">版本升级</div>
-        <div class="more-menu-item" data-action="backup">立即备份</div>
-        <div class="more-menu-item" data-action="monitor">监控指标</div>
-        <div class="more-menu-item" data-action="stop">停止集群</div>
+        <div class="more-menu-item" data-action="remove">移除集群</div>
+        <div class="more-menu-item" data-action="enable-cgroup">启用 CGroup</div>
         <div class="more-menu-item danger" data-action="delete">删除集群</div>
       </div>
       <div class="custom-select multi col-manage" data-value="" data-placeholder="">
@@ -2115,7 +2331,6 @@
             <div class="select-option selected" data-value="appliance"><span class="checkbox"></span><span class="opt-label">所属一体机</span></div>
             <div class="select-option selected" data-value="observers"><span class="checkbox"></span><span class="opt-label">OBServer节点分布</span></div>
             <div class="select-option selected" data-value="cgroup"><span class="checkbox"></span><span class="opt-label">CGroup启动状态</span></div>
-            <div class="select-option selected" data-value="dashboard"><span class="checkbox"></span><span class="opt-label">OCP、OBShell Dashboard</span></div>
           </div>
           <div class="select-dropdown-footer">
             <button type="button" class="select-footer-btn select-footer-reset">取消</button>
@@ -2258,7 +2473,7 @@
     <div class="drawer-body">
       <div class="drawer-form-grid">
         <div class="drawer-field">
-          <div class="drawer-label">模板名称<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" title="模板名称将展示在模板列表中,便于识别与选择"></span></div>
+          <div class="drawer-label">模板名称<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" data-tip="模板名称将展示在模板列表中,便于识别与选择"></span></div>
           <input type="text" class="input js-drawer-name" placeholder="请输入模板名称" />
         </div>
         <div class="drawer-field">
@@ -2278,7 +2493,7 @@
           </div>
         </div>
         <div class="drawer-field col-left">
-          <div class="drawer-label">应用至集群<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" title="选择需要应用该模板的集群,应用后集群参数按模板生效"></span><span class="label-optional">(可选)</span></div>
+          <div class="drawer-label">应用至集群<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" data-tip="选择需要应用该模板的集群,应用后集群参数按模板生效"></span><span class="label-optional">(可选)</span></div>
           <div class="custom-select js-drawer-cluster" data-value="" data-placeholder="请选择集群">
             <button type="button" class="select-trigger">
               <span class="select-text">请选择集群</span>
@@ -2339,6 +2554,110 @@
       </div>
     </div>
   </aside>
+
+  <!-- 应用模板抽屉(窄抽屉 560 = 07 §4.2 Small 档;由 params 行操作「应用模板」触发)。
+       内容 = 源模板只读元信息(名称/引擎版本/参数个数/需重启)+ 应用至集群(可选 Select)。
+       骨架/动画/遮罩与新建抽屉共用 .param-drawer 体系;打开时 JS 预填只读字段。 -->
+  <aside class="param-drawer param-drawer--apply" id="param-apply-drawer" role="dialog" aria-modal="true" aria-label="应用模板">
+    <div class="drawer-header">
+      <span class="drawer-close ip-icon" data-ip="Close" data-ip-size="16" title="关闭"
+            data-ip-svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="16" height="16"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>'></span>
+      <span class="drawer-title">应用模板</span>
+    </div>
+    <div class="drawer-body">
+      <div class="apply-field">
+        <div class="drawer-label">模板名称</div>
+        <input type="text" class="input js-apply-name" disabled />
+      </div>
+      <div class="apply-field">
+        <div class="drawer-label">数据库引擎版本</div>
+        <input type="text" class="input js-apply-version" disabled />
+      </div>
+      <div class="apply-field">
+        <div class="drawer-label">参数个数</div>
+        <input type="text" class="input js-apply-params" disabled />
+      </div>
+      <div class="apply-field">
+        <div class="drawer-label">是否需重启实例</div>
+        <input type="text" class="input js-apply-reboot" disabled value="否" />
+      </div>
+      <div class="apply-field">
+        <div class="drawer-label">应用至集群<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" data-tip="选择需要应用该模板的集群,应用后集群参数按模板生效"></span><span class="label-optional">(可选)</span></div>
+        <div class="custom-select js-apply-cluster" data-value="" data-placeholder="请选择数据库集群">
+          <button type="button" class="select-trigger">
+            <span class="select-text">请选择数据库集群</span>
+            <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+          </button>
+          <div class="select-dropdown">
+            <div class="select-options">
+              <div class="select-option" data-value="obcluster-01">obcluster-01</div>
+              <div class="select-option" data-value="obcluster-02">obcluster-02</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-primary js-apply-confirm">确定</button>
+        <button type="button" class="btn js-apply-cancel">取消</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 修改密码 Modal(07 §4.4:居中遮罩弹窗 420、✕ 右上、footer 右对齐;主列表行操作「修改密码」触发) -->
+  <div class="modal-mask" id="pwd-modal-mask"></div>
+  <div class="modal" id="pwd-modal" role="dialog" aria-modal="true" aria-label="修改密码">
+    <div class="modal-header">
+      <span class="drawer-title">修改密码</span>
+      <span class="drawer-close modal-close ip-icon" data-ip="Close" data-ip-size="14" title="关闭"
+            data-ip-svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="14" height="14"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>'></span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <div class="drawer-label">修改对象</div>
+        <input type="text" class="input js-pwd-target" disabled value="sys租户" />
+      </div>
+      <div class="modal-field">
+        <div class="drawer-label">修改用户密码</div>
+        <div class="pwd-radio-group">
+          <label class="pwd-radio"><input type="radio" name="pwd-user" value="root" checked />root用户</label>
+          <label class="pwd-radio"><input type="radio" name="pwd-user" value="monitor" />监控用户</label>
+        </div>
+      </div>
+      <div class="modal-field">
+        <div class="drawer-label">原密码<span class="label-optional">(可选)</span></div>
+        <div class="pwd-input-wrap">
+          <input type="password" class="input js-pwd-old" placeholder="请输入" autocomplete="new-password" />
+          <span class="pwd-eye ip-icon js-pwd-eye" data-target="js-pwd-old" title="显示密码"></span>
+        </div>
+      </div>
+      <div class="modal-field">
+        <div class="drawer-label">新密码<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" data-tip="密码用于登录数据库,请妥善保管"></span><span class="label-optional">(可选)</span></div>
+        <div class="pwd-input-wrap">
+          <input type="password" class="input js-pwd-new" placeholder="请输入" autocomplete="new-password" />
+          <span class="pwd-eye ip-icon js-pwd-eye" data-target="js-pwd-new" title="显示密码"></span>
+        </div>
+      </div>
+      <div class="modal-field">
+        <div class="drawer-label">启动强密码</div>
+        <div class="pwd-switch-row">
+          <button type="button" class="pwd-switch on js-pwd-strong" role="switch" aria-checked="true" aria-label="启动强密码"><span class="pwd-switch-dot"></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn js-pwd-cancel">取消</button>
+      <button type="button" class="btn btn-primary js-pwd-confirm">确定</button>
+    </div>
+  </div>
+
+  <!-- 刷新按钮 tooltip(body 根层 portal:fixed 定位,z 1002 高于 sticky 页头;
+       JS mouseenter 定位显隐,spin 期间隐藏。06 §7.3 规格 × §7.2 层级规则) -->
+  <span class="page-title-tip" id="page-title-tip">刷新</span>
+
+  <!-- 表单 label 帮助图标 Tooltip(body 根层 portal,z 1200 高于抽屉/Modal,09 §3.2;
+       文案取自触发图标 data-tip,规格与动效见 .label-help-tip 注释) -->
+  <span class="label-help-tip" id="label-help-tip" role="tooltip"></span>
 
   <div class="message-toast" id="message-toast">
     <span class="msg-icon ip-icon" id="msg-icon"></span>
@@ -2520,13 +2839,37 @@
         }
       });
 
-      // 5. 页面标题刷新图标 → 刷新当前激活的列表 pane
+      // 5. 页面标题刷新图标 → 刷新当前激活的列表 pane;
+      //    hover tooltip(fixed 定位于图标上方居中,z 1002);
+      //    点击即 spin 旋转(0.6s 一圈,循环至刷新完成),旋转期间 tooltip 隐藏,
+      //    对齐参考页 anticon-spin 交互
       const titleIcon = document.querySelector('.page-title-icon');
-      if (titleIcon) {
+      const titleTip = document.getElementById('page-title-tip');
+      if (titleIcon && titleTip) {
+        titleIcon.addEventListener('mouseenter', () => {
+          if (titleIcon.classList.contains('spinning')) return;
+          // 先显示再定位(display:none 时 offsetWidth/Height 为 0,量不准);
+          // 间距标准:tooltip 距触发图标 8px(06 §7.3)
+          titleTip.classList.add('show');
+          const r = titleIcon.getBoundingClientRect();
+          const left = r.left + r.width / 2 - titleTip.offsetWidth / 2;
+          titleTip.style.top = (r.top - titleTip.offsetHeight - 8) + 'px';
+          titleTip.style.left = left + 'px';
+          // 箭头水平位置随触发元素居中(钳制在气泡内,边距 8px);当前场景即「左下」
+          const arrowX = Math.max(8, Math.min(r.left + r.width / 2 - left - 4, titleTip.offsetWidth - 16));
+          titleTip.style.setProperty('--tip-arrow-left', arrowX + 'px');
+        });
+        titleIcon.addEventListener('mouseleave', () => titleTip.classList.remove('show'));
         titleIcon.addEventListener('click', () => {
+          titleTip.classList.remove('show');
           const active = document.querySelector('.tab-pane.active');
           const c = controllers.get(active);
-          if (c) { c.render(); showToast('success', '页面已刷新'); }
+          titleIcon.classList.add('spinning');
+          setTimeout(() => {
+            if (c) c.render();
+            showToast('success', '页面已刷新');
+            titleIcon.classList.remove('spinning');
+          }, 600);
         });
       }
 
@@ -2543,6 +2886,46 @@
           if (c) c.render();
         });
       });
+
+      // 7. 表单 label 帮助图标 Tooltip(06 §7.3 尺寸/定位 + 09 §2.3 Fast 淡入淡出 + §6.4 显示延迟):
+      //    mouseenter 延迟 100ms 显示(防扫过闪烁)、mouseleave 立即隐藏;
+      //    任意层滚动/窗口变化使 hover 定位失效 → 立即隐藏。
+      (function setupLabelHelpTips() {
+        const tip = document.getElementById('label-help-tip');
+        if (!tip) return;
+        const GAP = 8;      // 06 §7.3 气泡与触发元素间距
+        const DELAY = 100;  // 09 §6.4 显示延迟
+        let showTimer = 0;
+        const hide = () => { clearTimeout(showTimer); tip.classList.remove('show'); };
+        document.querySelectorAll('.label-help').forEach(icon => {
+          const text = icon.dataset.tip;
+          if (!text) return;
+          icon.setAttribute('aria-describedby', 'label-help-tip'); // 09 §7.1
+          icon.addEventListener('mouseenter', () => {
+            clearTimeout(showTimer);
+            tip.textContent = text;
+            showTimer = setTimeout(() => {
+              const r = icon.getBoundingClientRect();
+              const vw = document.documentElement.clientWidth;
+              // 水平:随图标居中,近视口边缘整体收拢(边距 8px)
+              let left = r.left + r.width / 2 - tip.offsetWidth / 2;
+              left = Math.max(GAP, Math.min(left, vw - tip.offsetWidth - GAP));
+              // 垂直:默认上方 8px;上方空间不足翻到下方(.below,箭头置顶)
+              const below = r.top - tip.offsetHeight - GAP < 0;
+              tip.classList.toggle('below', below);
+              tip.style.left = left + 'px';
+              tip.style.top = below ? (r.bottom + GAP) + 'px' : (r.top - tip.offsetHeight - GAP) + 'px';
+              // 箭头水平位置 = 图标中心相对气泡左缘(钳制在气泡内边距 8px 内)
+              const arrowX = Math.max(GAP, Math.min(r.left + r.width / 2 - left - 4, tip.offsetWidth - 16));
+              tip.style.setProperty('--tip-arrow-left', arrowX + 'px');
+              tip.classList.add('show');
+            }, DELAY);
+          });
+          icon.addEventListener('mouseleave', hide);
+        });
+        window.addEventListener('scroll', hide, true);
+        window.addEventListener('resize', hide);
+      })();
     });
 
     /* =========================================================
@@ -2612,11 +2995,8 @@
     const allData = curatedData.concat(generateMore(19, 70));
 
     const STATUS_MAP = {
-      running:  { label: '运行中', cls: 'tag-success' },
-      creating: { label: '创建中', cls: 'tag-processing' },
-      stopped:  { label: '已停止', cls: 'tag-default' },
-      abnormal: { label: '异常',   cls: 'tag-error' },
-      deleting: { label: '删除中', cls: 'tag-warning' }
+      healthy:   { label: 'Healthy',   cls: 'status-success' },
+      unhealthy: { label: 'Unhealthy', cls: 'status-error' }
     };
     const ARCH_MAP = {
       single: '单机',
@@ -2630,11 +3010,11 @@
       'ap-east-1': '中国香港'
     };
 
-    // CGroup 启动状态 → 标签
+    // CGroup 启动状态 → 无背景状态点(§9.5 组件三态扩展:success/warning/neutral)
     const CGROUP_MAP = {
-      on:      { label: '已启动',   cls: 'tag-success' },
-      partial: { label: '部分启动', cls: 'tag-warning' },
-      off:     { label: '未启动',   cls: 'tag-default' }
+      on:      { label: '已启动',   cls: 'status-success' },
+      partial: { label: '部分启动', cls: 'status-warning' },
+      off:     { label: '未启动',   cls: 'status-neutral' }
     };
 
     // 派生新列字段:所属一体机 / OBServer 节点分布 / CGroup 启动状态 / Dashboard 接入情况。
@@ -2648,8 +3028,8 @@
                   : c.arch === 'primary-standby' ? '2 节点 · 2 可用区'
                   : '1 节点 · 1 可用区';
       c.cgroup = CGROUP_BY_STATUS[c.status] || 'on';
-      c.ocp = (i % 5 !== 0);      // 大部分集群已接入 OCP
-      c.obshell = (i % 3 !== 0);  // 大部分集群已接入 OBShell
+      // 健康状态二态(06 §4.4):running = Healthy(正常服务),其余 = Unhealthy(不可用/异常)
+      c.health = (c.status === 'running') ? 'healthy' : 'unhealthy';
     });
 
     // 树形表:为每个集群确定性生成 OBServer 实例(子表数据)。
@@ -2747,7 +3127,7 @@
       document.getElementById('msg-text').textContent = text;
       requestAnimationFrame(() => t.classList.add('show'));
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
     }
 
     // 全局按钮标准:2 字按钮加 char-2 类,中间加空格;3 字及以上不加。
@@ -2813,7 +3193,7 @@
         const archSet = state.filters.arch ? state.filters.arch.split(',') : null;
         return allData.filter(c => {
           if (kw && !`${c.name} ${c.id} ${c.ip}`.toLowerCase().includes(kw)) return false;
-          if (statusSet && !statusSet.includes(c.status)) return false;
+          if (statusSet && !statusSet.includes(c.health)) return false;
           if (regionSet && !regionSet.includes(c.region)) return false;
           if (archSet && !archSet.includes(c.arch)) return false;
           return true;
@@ -2839,24 +3219,18 @@
       }
       function cgroupCell(c) {
         const g = CGROUP_MAP[c.cgroup] || CGROUP_MAP.off;
-        return '<span class="tag ' + g.cls + '"><span class="tag-dot"></span>' + g.label + '</span>';
-      }
-      function dashboardCell(c) {
-        const ocp = c.ocp ? '<a class="cell-link">OCP</a>' : '<span class="cell-link muted">OCP</span>';
-        const obshell = c.obshell ? '<a class="cell-link">OBShell</a>' : '<span class="cell-link muted">OBShell</span>';
-        return '<div class="cell-links">' + ocp + obshell + '</div>';
+        return '<span class="status-plain ' + g.cls + '"><span class="status-dot"></span>' + g.label + '</span>';
       }
 
       // 单元格渲染注册表:按 data-col 取对应列的 <td>。
       // renderRows 依据本表 thead 的列顺序调用,因此两个 tab(列不同)共用同一套渲染逻辑。
       const CELL_RENDERERS = {
-        status:    c => '<td data-col="status"><span class="tag ' + STATUS_MAP[c.status].cls + '"><span class="tag-dot"></span>' + STATUS_MAP[c.status].label + '</span></td>',
+        status:    c => '<td data-col="status"><span class="status-plain ' + STATUS_MAP[c.health].cls + '"><span class="status-dot"></span>' + STATUS_MAP[c.health].label + '</span></td>',
         version:   c => '<td data-col="version">' + c.version + '</td>',
         arch:      c => '<td data-col="arch">' + ARCH_MAP[c.arch] + '</td>',
         appliance: c => '<td data-col="appliance"><a class="cell-link">' + c.appliance + '</a></td>',
         observers: c => '<td data-col="observers"><span class="cell-observers">' + c.observers + '</span></td>',
         cgroup:    c => '<td data-col="cgroup">' + cgroupCell(c) + '</td>',
-        dashboard: c => '<td data-col="dashboard">' + dashboardCell(c) + '</td>',
         cpu:       c => '<td data-col="cpu">' + usageCell(c.cpu) + '</td>',
         mem:       c => '<td data-col="mem">' + usageCell(c.mem) + '</td>',
         region:    c => '<td data-col="region">' + REGION_MAP[c.region] + '<br><span style="color:var(--color-neutral-6);font-size:12px">' + c.zone + '</span></td>',
@@ -2897,15 +3271,14 @@
       }
 
       function parentTreeRow(c, expanded, dataThs) {
-        const caretIcon = expanded ? '1656636' : '1656635';
         return '<tr class="tree-parent' + (expanded ? ' expanded' : '') + '" data-id="' + c.id + '">' +
-          // 展开列(独立列,Ant Design 风格)
-          '<td class="cell-expand"><span class="tree-caret ip-icon" data-ip="' + caretIcon + '" data-ip-size="12" data-row-action="toggle"></span></td>' +
+          // 展开列(独立列,Ant Design 风格;CSS 绘制 +/−,expanded 竖线旋转收合)
+          '<td class="cell-expand"><span class="tree-caret' + (expanded ? ' expanded' : '') + '" data-row-action="toggle" role="button" tabindex="0" aria-label="展开/收起"></span></td>' +
           // OB集群 名称列
-          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改"></span></div></div></td>' +
+          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span></div></div></td>' +
           dataThs.map(th => CELL_RENDERERS[th.dataset.col](c)).join('') +
           '<td><div class="row-actions">' +
-            '<button class="btn-text">编辑</button>' +
+            '<button class="btn-text" data-row-action="pwd">修改密码</button>' +
             '<button class="btn-text" data-row-action="more" data-id="' + c.id + '" aria-label="更多">更多<span class="ip-icon" data-ip="1273585" data-ip-size="12"></span></button>' +
           '</div></td>' +
         '</tr>';
@@ -2966,10 +3339,10 @@
             const sel = state.selected.has(c.id) ? 'selected' : '';
             return '<tr class="' + sel + '" data-id="' + c.id + '">' +
               '<td><input type="checkbox" class="checkbox row-check" data-id="' + c.id + '" ' + checked + ' /></td>' +
-              '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改"></span></div><div class="cell-cluster-meta-row"><span class="meta">' + c.id + ' · ' + c.ip + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制"></span></div></div></td>' +
+              '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span></div><div class="cell-cluster-meta-row"><span class="meta">' + c.id + ' · ' + c.ip + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制"></span></div></div></td>' +
               dataThs.map(th => CELL_RENDERERS[th.dataset.col](c)).join('') +
               '<td><div class="row-actions">' +
-                '<button class="btn-text">编辑</button>' +
+                '<button class="btn-text" data-row-action="pwd">修改密码</button>' +
                 '<button class="btn-text" data-row-action="more" data-id="' + c.id + '" aria-label="更多">更多<span class="ip-icon" data-ip="1273585" data-ip-size="12"></span></button>' +
               '</div></td>' +
             '</tr>';
@@ -3367,7 +3740,6 @@
             tr.classList.remove('expanded');
             const detail = tr.nextElementSibling;
             if (detail && detail.classList.contains('tree-detail')) detail.remove();
-            toggle.setAttribute('data-ip', '1656635');
           } else {
             state.expanded.add(id);
             tr.classList.add('expanded');
@@ -3376,17 +3748,18 @@
               const colCount = table.querySelectorAll('thead th').length;
               tr.insertAdjacentHTML('afterend', detailTreeRow(c, colCount));
             }
-            toggle.setAttribute('data-ip', '1656636');
           }
-          // 保留 caret DOM 元素 → CSS transition 旋转动画生效;仅刷新图标 SVG
-          toggle.removeAttribute('data-ip-rendered');
-          toggle.innerHTML = '';
-          renderIconPark(tr);
-          // 播放旋转动画(0→90→0,最终水平);展开/收起均触发
-          const _svg = toggle.querySelector('svg');
-          if (_svg) _svg.style.animation = 'caret-wobble .2s ease';
+          // 展开按钮(CSS 绘制 +/−):expanded 类 → 竖线 rotate 90° 收合(0.3s 过渡)
+          toggle.classList.toggle('expanded', !wasExpanded);
           // 新插入的子表需绑定独立滚动阴影
           if (!wasExpanded) setupSubShadows();
+          return;
+        }
+        // 行操作:修改密码(打开 Modal)
+        const pwdBtn = e.target.closest('[data-row-action="pwd"]');
+        if (pwdBtn) {
+          e.stopPropagation();
+          if (window.pwdModalApi) window.pwdModalApi.open();
           return;
         }
         // 子表:停止 / 启动 OBSERVER
@@ -3412,7 +3785,7 @@
           showToast('info', '跳转集群详情：' + tr.dataset.id);
           return;
         }
-        // 所属一体机 / OCP / OBShell 等单元格内链接
+        // 所属一体机等单元格内链接
         const cellLink = e.target.closest('.cell-link:not(.muted)');
         if (cellLink) {
           const tr = cellLink.closest('tr');
@@ -3430,11 +3803,11 @@
         if (!item) return;
         const action = item.dataset.action;
         const labels = {
-          upgrade: '版本升级', backup: '立即备份', monitor: '监控指标',
-          stop: '停止集群', delete: '删除集群'
+          remove: '移除集群', 'enable-cgroup': '启用 CGroup', delete: '删除集群'
         };
         if (action === 'delete') showToast('error', '已发起删除请求：' + activeRowId + '（需二次确认）');
-        else if (action === 'stop') showToast('warning', '已提交停止任务：' + activeRowId);
+        else if (action === 'remove') showToast('warning', '已发起移除请求：' + activeRowId);
+        else if (action === 'enable-cgroup') showToast('success', '已启用 CGroup：' + activeRowId);
         else showToast('info', labels[action] + '：' + activeRowId);
         moreMenu.classList.remove('open');
       });
@@ -3655,7 +4028,7 @@
           '<td>' + t.desc + '</td>' +
           '<td><div class="row-actions">' +
             '<button class="btn-text" data-param-action="copy">复制</button>' +
-            '<button class="btn-text" data-param-action="apply">应用模板</button>' +
+            '<button class="btn-text" data-param-action="apply" data-id="' + t.id + '">应用模板</button>' +
           '</div></td>' +
         '</tr>';
       }
@@ -3883,8 +4256,8 @@
       tbody.addEventListener('click', e => {
         const btn = e.target.closest('[data-param-action]');
         if (!btn) return;
-        if (btn.dataset.paramAction === 'copy') showToast('success', '模板已复制');
-        if (btn.dataset.paramAction === 'apply') showToast('success', '应用模板(演示)');
+        if (btn.dataset.paramAction === 'copy') { if (drawerApi) drawerApi.open('copy'); return; }
+        if (btn.dataset.paramAction === 'apply') { if (drawerApi && drawerApi.openApply) drawerApi.openApply(btn.dataset.id); return; }
         if (btn.dataset.paramAction === 'rename') showToast('success', '重命名(演示)');
         // 复制图标:真实写入剪贴板(file:// 等无 clipboard 权限时降级 execCommand,toast 语义不变)
         if (btn.dataset.paramAction === 'copy-id') {
@@ -3914,8 +4287,27 @@
         render();
         showToast('success', '删除成功');
       });
-      // ---- 新建模板抽屉(07 §4.2 Drawer;设计稿 226-18821)----
+      // ---- 抽屉共享工具(新建/复制 与 应用 两个抽屉 IIFE 共用)----
+      function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; }
+      function unlockPageScroll() { document.documentElement.style.overflow = ''; }
+      function closeDropdownLayered(cs) {
+        cs.classList.remove('open');
+        const dd = cs._dd;
+        if (dd && dd._origParent) {
+          dd.style.cssText = '';
+          dd.classList.remove('select-dropdown-floating');
+          dd._origParent.insertBefore(dd, dd._origNext);
+          dd._origParent = null; dd._origNext = null;
+        }
+        cs._dd = null;
+      }
+      // ---- 修改密码 Modal 桥 ---- 主列表(initClusterCard)与 params(initParamCard)不同控制器,
+      // pwdModalApi 挂 window 全局(IIFE 内赋值),行操作委托经 window.pwdModalApi 调用。
+      window.pwdModalApi = null;
+      // ---- 新建模板抽屉(07 §4.2 Drawer;设计稿 226-18821;复制变体 250-27880)----
       // 宽 1280 右置全高、右滑入 0.3s(对齐线上参考页);关闭三路径(✕/遮罩/Esc);打开即重置(§4.2 关闭后销毁内部状态)。
+      // 双模式:create(默认 3 行占位)/ copy(预填源参数);行操作「复制」经 drawerApi 桥接打开。
+      let drawerApi = null;
       (function setupCreateDrawer() {
         const createBtn = q('.js-param-create');
         const drawer = document.getElementById('param-create-drawer');
@@ -3923,6 +4315,8 @@
         if (!createBtn || !drawer || !mask) return;
         const tbodyD = drawer.querySelector('.js-drawer-param-tbody');
         const nameInput = drawer.querySelector('.js-drawer-name');
+        const drawerTitle = drawer.querySelector('.drawer-title');
+        let drawerMode = 'create';
 
         // 行内单选下拉(参数名称/是否重启生效/取值类型/当前值共用)
         function ds(options, sel) {
@@ -3935,16 +4329,38 @@
             '<div class="select-dropdown"><div class="select-options">' + opts + '</div></div></div>';
         }
 
-        // 参数行 = 设计稿默认 3 行同款:RoCE / 说明详情占位 / 是 / string / OFF / ON / OFF / 删除
-        function rowHtml() {
+        // 复制模式的源参数预填(Figma 250-27880:enable_record / enable_syslog_ / RoCE 三行);
+        // readonly:说明 / 是否重启生效 / 取值类型三列只读显示(源参数属性不可改)
+        const COPY_SOURCE_ITEMS = [
+          { name: 'enable_record', desc: '是否自动回收系统日志', readonly: true },
+          { name: 'enable_syslog_', desc: '一个查询执行时间超过', readonly: true },
+          { name: 'RoCE', desc: '系统日志', readonly: true }
+        ];
+        // 参数字典:参数名 → 关联属性(说明/是否重启生效/取值类型/取值范围/默认值)。
+        // 只读三列与取值范围/默认值随「参数名称」选择联动;当前值为操作态不联动。
+        const PARAM_CATALOG = {
+          'RoCE': { desc: '系统日志', reboot: '是', type: 'string', range: 'OFF / ON', default: 'OFF' },
+          'NUMA': { desc: 'NUMA 绑定配置', reboot: '否', type: 'string', range: '0-3', default: '0' },
+          'TIME': { desc: '查询执行超时时间', reboot: '是', type: 'int', range: '1-600', default: '60' },
+          'enable_record': { desc: '是否自动回收系统日志', reboot: '是', type: 'string', range: 'OFF / ON', default: 'OFF' },
+          'enable_syslog_': { desc: '一个查询执行时间超过', reboot: '是', type: 'string', range: 'OFF / ON', default: 'OFF' }
+        };
+        // 参数行 = 新建默认(RoCE / 说明详情占位 / 是 / string / OFF / ON / OFF);复制模式传源参数 item 预填。
+        // item.readonly(复制预填行):「说明 / 是否重启生效 / 取值类型」三列为只读显示状态
+        // (源参数属性不可改),参数名称 / 当前值 / 删除保持操作状态。
+        function rowHtml(item) {
+          item = item || {};
+          const ro = !!item.readonly;
+          const name = item.name || 'RoCE';
+          const nameOpts = ['RoCE', 'NUMA', 'TIME'].indexOf(name) > -1 ? ['RoCE', 'NUMA', 'TIME'] : [name, 'RoCE', 'NUMA', 'TIME'];
           return '<tr>' +
-            '<td>' + ds(['RoCE', 'NUMA', 'TIME'], 'RoCE') + '</td>' +
-            '<td><input type="text" class="input" placeholder="说明详情" /></td>' +
-            '<td>' + ds(['是', '否'], '是') + '</td>' +
-            '<td>' + ds(['string', 'int', 'bool'], 'string') + '</td>' +
-            '<td>OFF / ON</td>' +
-            '<td>OFF</td>' +
-            '<td>' + ds(['OFF', 'ON'], 'OFF') + '</td>' +
+            '<td>' + ds(nameOpts, name) + '</td>' +
+            '<td>' + (ro ? (item.desc || '—') : '<input type="text" class="input js-drawer-item-desc" placeholder="说明详情" value="' + (item.desc || '') + '" />') + '</td>' +
+            '<td>' + (ro ? (item.reboot || '是') : ds(['是', '否'], item.reboot || '是')) + '</td>' +
+            '<td>' + (ro ? (item.type || 'string') : ds(['string', 'int', 'bool'], item.type || 'string')) + '</td>' +
+            '<td>' + (item.range || 'OFF / ON') + '</td>' +
+            '<td>' + (item.default || 'OFF') + '</td>' +
+            '<td>' + ds(['OFF', 'ON'], item.current || 'OFF') + '</td>' +
             '<td><button type="button" class="btn-text js-drawer-param-delete">删除</button></td>' +
           '</tr>';
         }
@@ -3986,23 +4402,13 @@
           dd.style.bottom = 'auto';
           positionLayered(cs);
         }
-        function closeDropdownLayered(cs) {
-          cs.classList.remove('open');
-          const dd = cs._dd;
-          if (dd && dd._origParent) {
-            dd.style.cssText = '';
-            dd.classList.remove('select-dropdown-floating');
-            dd._origParent.insertBefore(dd, dd._origNext);
-            dd._origParent = null; dd._origNext = null;
-          }
-          cs._dd = null;
-        }
         function closeOtherSelects(except) {
           drawer.querySelectorAll('.custom-select.open').forEach(o => { if (o !== except) closeDropdownLayered(o); });
         }
         // 单选绑定(抽屉在 body 层,不走 pane 作用域的通用 custom-select 处理器);
-        // dataset.bound 防重:表单区静态下拉随每次打开 resetForm 重复遍历,重绑会导致 toggle 两次
-        function bindSelect(cs) {
+        // dataset.bound 防重:表单区静态下拉随每次打开 resetForm 重复遍历,重绑会导致 toggle 两次;
+        // onChange:选项选中后的联动回调(如参数名称 → 只读属性列联动)
+        function bindSelect(cs, onChange) {
           if (cs.dataset.bound) return;
           const trigger = cs.querySelector('.select-trigger');
           if (!trigger) return;
@@ -4023,7 +4429,27 @@
               text.textContent = opt.textContent.trim();
               cs.dataset.value = opt.dataset.value;
               closeDropdownLayered(cs);
+              if (onChange) onChange(opt.dataset.value);
             });
+          });
+        }
+        // 只读属性列联动:参数名称变更 → 说明/是否重启生效/取值类型/取值范围/默认值 按字典刷新
+        // (当前值为操作态,不联动)
+        function applyParamInfo(cs, value) {
+          const info = PARAM_CATALOG[value];
+          if (!info) return;
+          const cells = cs.closest('td').parentElement.querySelectorAll('td');
+          cells[1].textContent = info.desc;
+          cells[2].textContent = info.reboot;
+          cells[3].textContent = info.type;
+          cells[4].textContent = info.range;
+          cells[5].textContent = info.default;
+        }
+        // 表格行内下拉绑定:参数名称列(第 1 列)挂联动,其余列不挂
+        function bindRowSelects(scope) {
+          scope.querySelectorAll('.custom-select').forEach(cs => {
+            const isParamName = !!cs.closest('td:nth-child(1)');
+            bindSelect(cs, isParamName ? v => applyParamInfo(cs, v) : null);
           });
         }
         // 表格横向滚动时,已打开的选项框跟随(选项框挂 body 层,坐标系不含 table-scroll.scrollLeft)
@@ -4038,7 +4464,7 @@
           if (opened && opened._dd) positionLayered(opened);
         });
 
-        function resetForm() {
+        function resetForm(mode) {
           nameInput.value = '';
           drawer.querySelector('.js-drawer-desc').value = '';
           // 带占位的表单级下拉恢复 placeholder 态(data-placeholder 模式同 js-filter)
@@ -4049,10 +4475,25 @@
             cs.querySelector('.select-text').textContent = cs.dataset.placeholder || '';
             cs.querySelectorAll('.select-option').forEach(o => o.classList.remove('selected'));
           });
-          tbodyD.innerHTML = rowHtml() + rowHtml() + rowHtml();
+          // 复制模式:引擎版本继承源模板、禁用不可改(原型固定显示 4.3);新建恢复可编辑
+          const vcs = drawer.querySelector('.js-drawer-version');
+          if (mode === 'copy') {
+            vcs.classList.add('disabled');
+            vcs.querySelector('.select-trigger').disabled = true;
+            vcs.dataset.value = '4.3';
+            vcs.querySelector('.select-text').textContent = '4.3';
+          } else {
+            vcs.classList.remove('disabled');
+            vcs.querySelector('.select-trigger').disabled = false;
+          }
+          // 新建:默认 3 行占位;复制:预填源模板参数(Figma 250-27880)
+          tbodyD.innerHTML = mode === 'copy'
+            ? COPY_SOURCE_ITEMS.map(rowHtml).join('')
+            : rowHtml() + rowHtml() + rowHtml();
           // 动态插入控件后必须:renderIconPark + 重挂单选绑定(HANDOFF 陷阱 3)
           renderIconPark(tbodyD);
-          drawer.querySelectorAll('.custom-select').forEach(bindSelect);
+          drawer.querySelectorAll('.drawer-form-grid .custom-select').forEach(bindSelect);
+          bindRowSelects(tbodyD);
           drawer.querySelectorAll('.custom-select.open').forEach(o => o.classList.remove('open'));
         }
 
@@ -4060,10 +4501,13 @@
         // 打开时锁 html 滚动(AntD scrollLocker 同款配套):背景页横向溢出(params 表
         // min-width)会让 html 出横条 → 连锁把文档撑超视口出纵条,与抽屉 body 滚动条
         // 并排成「双条」;锁定后横纵一起消失,只剩抽屉 body 一条。关闭时恢复。
-        function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; }
-        function unlockPageScroll() { document.documentElement.style.overflow = ''; }
-        function open() {
-          resetForm();
+        // lock/unlock 定义在 IIFE 外(与应用抽屉共享)。
+        function open(mode) {
+          resetForm(mode === 'copy' ? 'copy' : 'create');
+          const title = mode === 'copy' ? '复制模板' : '新建模板';
+          drawerMode = mode;
+          drawerTitle.textContent = title;
+          drawer.setAttribute('aria-label', title);
           mask.classList.add('show');
           drawer.classList.add('open');
           lockPageScroll();
@@ -4076,7 +4520,7 @@
           unlockPageScroll();
         }
 
-        createBtn.addEventListener('click', open);
+        createBtn.addEventListener('click', () => open('create'));
         drawer.querySelector('.drawer-close').addEventListener('click', close);
         mask.addEventListener('click', close);
         drawer.querySelector('.js-drawer-cancel').addEventListener('click', close);
@@ -4091,12 +4535,14 @@
         drawer.addEventListener('click', () => {
           drawer.querySelectorAll('.custom-select.open').forEach(o => closeDropdownLayered(o));
         });
-        // 添加参数:克隆默认行,动态插入后补渲染 + 绑定
+        // 添加参数:新增行同为只读三列模式(参数名称 RoCE 起步,属性按字典联动显示);
+        // 动态插入后补渲染 + 绑定(HANDOFF 陷阱 3)
         drawer.querySelector('.js-drawer-add-param').addEventListener('click', () => {
-          tbodyD.insertAdjacentHTML('beforeend', rowHtml());
+          const item = Object.assign({ name: 'RoCE', readonly: true }, PARAM_CATALOG['RoCE']);
+          tbodyD.insertAdjacentHTML('beforeend', rowHtml(item));
           const last = tbodyD.lastElementChild;
           renderIconPark(last);
-          last.querySelectorAll('.custom-select').forEach(bindSelect);
+          bindRowSelects(last);
         });
         // 删除参数行(委托,真删)
         tbodyD.addEventListener('click', e => {
@@ -4125,8 +4571,126 @@
           state.page = 1;
           render();
           close();
-          showToast('success', '新建成功');
+          showToast('success', drawerMode === 'copy' ? '复制成功' : '新建成功');
         });
+        // 桥接:暴露给行操作「复制」(initParamCard 作用域)
+        drawerApi = { open: open };
+      })();
+
+      // ---- 修改密码 Modal(07 §4.4:居中弹窗 420、✕ 右上、footer 右对齐;触发:主列表行操作「修改密码」)----
+      (function setupPwdModal() {
+        const modal = document.getElementById('pwd-modal');
+        const mask = document.getElementById('pwd-modal-mask');
+        if (!modal || !mask) return;
+        // 眼睛图标两态(隐藏/显示)
+        const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.7-4.5 6.5-7 10-7s7.3 2.5 10 7c-2.7 4.5-6.5 7-10 7s-7.3-2.5-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg>';
+        const EYE_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.7-4.5 6.5-7 10-7s7.3 2.5 10 7c-2.7 4.5-6.5 7-10 7s-7.3-2.5-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+        function setOpen(v) {
+          mask.classList.toggle('show', v);
+          modal.classList.toggle('show', v);
+        }
+        function openPwd() { setOpen(true); }
+        function closePwd() { setOpen(false); }
+        // 眼睛:密码显隐切换
+        modal.querySelectorAll('.js-pwd-eye').forEach(eye => {
+          eye.innerHTML = EYE_OFF;
+          eye.addEventListener('click', () => {
+            const input = modal.querySelector('.' + eye.dataset.target);
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            eye.innerHTML = show ? EYE_ON : EYE_OFF;
+            eye.title = show ? '隐藏密码' : '显示密码';
+          });
+        });
+        // 强密码开关
+        const strongSwitch = modal.querySelector('.js-pwd-strong');
+        strongSwitch.addEventListener('click', () => {
+          const on = strongSwitch.classList.toggle('on');
+          strongSwitch.setAttribute('aria-checked', String(on));
+        });
+        // 关闭路径:✕ / 取消 / 遮罩 / Esc(modal 开时不与抽屉 Esc 冲突:抽屉各自判断自身 open)
+        modal.querySelector('.modal-close').addEventListener('click', closePwd);
+        modal.querySelector('.js-pwd-cancel').addEventListener('click', closePwd);
+        mask.addEventListener('click', closePwd);
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && modal.classList.contains('show')) closePwd();
+        });
+        // 确定:演示提交(原/新密码均可选不强制)
+        modal.querySelector('.js-pwd-confirm').addEventListener('click', () => {
+          closePwd();
+          showToast('success', '密码修改成功');
+        });
+        window.pwdModalApi = { open: openPwd };
+      })();
+
+      // ---- 应用模板抽屉(07 §4.2 Small 560;设计稿 234-15350)----
+      // 窄抽屉:源模板只读元信息(名称/引擎版本/参数个数/需重启)+ 应用至集群(可选)。
+      // 行操作「应用模板」经 drawerApi.openApply(source) 打开;确定 = 应用成功 toast(集群可选)。
+      (function setupApplyDrawer() {
+        const drawerA = document.getElementById('param-apply-drawer');
+        const maskA = document.getElementById('param-create-mask'); // 与新建抽屉共用遮罩(两者不同时打开)
+        if (!drawerA || !maskA) return;
+        const nameInput = drawerA.querySelector('.js-apply-name');
+        const versionInput = drawerA.querySelector('.js-apply-version');
+        const paramsInput = drawerA.querySelector('.js-apply-params');
+        const clusterSelect = drawerA.querySelector('.js-apply-cluster');
+
+        function resetApply(source) {
+          nameInput.value = source ? source.name : '';
+          versionInput.value = source ? source.version : '';
+          paramsInput.value = source ? String(source.params) : '';
+          clusterSelect.dataset.value = '';
+          clusterSelect.querySelector('.select-text').textContent = clusterSelect.dataset.placeholder || '';
+          clusterSelect.querySelectorAll('.select-option').forEach(o => o.classList.remove('selected'));
+          clusterSelect.classList.remove('disabled');
+          clusterSelect.querySelector('.select-trigger').disabled = false;
+          drawerA.querySelectorAll('.custom-select.open').forEach(o => closeDropdownLayered(o));
+        }
+        function openApply(source) {
+          resetApply(source);
+          maskA.classList.add('show');
+          drawerA.classList.add('open');
+          lockPageScroll();
+        }
+        function closeApply() {
+          maskA.classList.remove('show');
+          drawerA.classList.remove('open');
+          closeDropdownLayered(clusterSelect);
+          unlockPageScroll();
+        }
+        clusterSelect.querySelector('.select-trigger').addEventListener('click', e => {
+          e.stopPropagation();
+          clusterSelect.classList.toggle('open');
+        });
+        clusterSelect.querySelectorAll('.select-option').forEach(opt => {
+          opt.addEventListener('click', e => {
+            e.stopPropagation();
+            clusterSelect.querySelectorAll('.select-option').forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            clusterSelect.querySelector('.select-text').textContent = opt.textContent.trim();
+            clusterSelect.dataset.value = opt.dataset.value;
+            clusterSelect.classList.remove('open');
+          });
+        });
+        drawerA.addEventListener('click', () => clusterSelect.classList.remove('open'));
+        document.addEventListener('keydown', e => {
+          if (e.key !== 'Escape' || !drawerA.classList.contains('open')) return;
+          if (clusterSelect.classList.contains('open')) { clusterSelect.classList.remove('open'); return; }
+          closeApply();
+        });
+        maskA.addEventListener('click', closeApply);
+        drawerA.querySelector('.drawer-close').addEventListener('click', closeApply);
+        drawerA.querySelector('.js-apply-cancel').addEventListener('click', closeApply);
+        drawerA.querySelector('.js-apply-confirm').addEventListener('click', () => {
+          closeApply();
+          showToast('success', '应用成功');
+        });
+        // 桥接:暴露给行操作「应用模板」(携带源行 id,由 templates 反查)
+        drawerApi = drawerApi || {};
+        drawerApi.openApply = function (sourceId) {
+          const source = templates.find(t => t.id === sourceId) || null;
+          openApply(source);
+        };
       })();
 
       render();

@@ -81,7 +81,7 @@
 | 左侧标题 | `.filter-bar-title` 文案 **= 当前激活 tab-item 文案**，切换 Tab 时同步更新（05 §9.2）；16px / 24px / weight 600 / N10 |
 | 搜索框 | Input 220px 与查询按钮左右并列，间距 -1px（1px 缝），置于 filter-bar |
 | 搜索图标 | 不用输入框内图标，改为按钮形式贴右侧 |
-| Tab 级操作 | filter-bar 右侧（如刷新当前列表、导出当前 Tab） |
+| Tab 级操作 | filter-bar 右侧（如刷新当前列表、导出当前 Tab）；刷新等异步图标操作的 hover / 点击 spin / Tooltip 动效按 **03 §2.4「操作类图标的交互动效标准」** 执行 |
 | **有限枚举筛选** | **不放 filter-bar** → 放对应表格列头的 `.th-filter` 图标下拉（§3.5） |
 
 ### 3.4 table-toolbar 表格工具栏
@@ -104,7 +104,7 @@
 | 表头行高 | 46px |
 | 数据行高 | 标准 46px / 紧凑 38px |
 | 单元格 padding | 水平 16px / 垂直 8px |
-| **表头文字色** | **N8**（`--color-neutral-8`），weight 500；**禁止 N10**——表头是标签不是数据 |
+| **表头文字色** | **N8**（`--color-neutral-8`），weight 400；**禁止 N10**——表头是标签不是数据（2026-10 字重按 OCP 参考页校准为 400，色保持 N8） |
 | 行 hover 背景 | 主色 L1 `#e5f0ff` |
 | 斑马纹 | 作用域限 `.data-table > tbody > tr`（直接子选择器，**不泄漏进嵌套子表**） |
 | 行 hover 过渡 | `tr` 与 `td` 都加 `transition: background .15s ease`，sticky 列与中间列颜色变化同步（06 §4.7.6） |
@@ -209,7 +209,7 @@
 
 **表格**
 - [ ] thead 46px、行 46/38px、cell padding 16h/8v
-- [ ] 表头文字 N8 / weight 500；行 hover L1 且 tr+td 过渡同步
+- [ ] 表头文字 N8 / weight 400；行 hover L1 且 tr+td 过渡同步
 - [ ] 固定列 sticky + 背景按 zebra/hover/selected 显式覆盖
 - [ ] 阴影默认隐藏、方向感知、不侵入 toolbar 与滚动条
 - [ ] 行操作纯文字，更多菜单定位/跟随正确

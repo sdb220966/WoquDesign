@@ -140,12 +140,12 @@ const { chromium } = require('playwright');
   await page.waitForTimeout(250);
   await drawer.locator('.js-drawer-param-tbody tr:first-child td:nth-child(7) .select-trigger').click(); // 收起下拉
   await page.waitForTimeout(150);
-  // 矮视口 + 最后一行:仍放正下方(不上翻),高度自适应内部滚动(12 号 §3.4)
+  // 矮视口 + 最后一行:仍放正下方(不上翻),高度自适应内部滚动(12 号 §3.4);col7 当前值仍为操作态
   await page.setViewportSize({ width: 1298, height: 311 });
   await page.waitForTimeout(250);
-  await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(3) .select-trigger').click();
+  await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(7) .select-trigger').click();
   await page.waitForTimeout(200);
-  const dropdownLastRowShort = await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(3)').evaluate(el => {
+  const dropdownLastRowShort = await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(7)').evaluate(el => {
     const cs = el.querySelector('.custom-select');
     const dd = cs._dd;
     const t = cs.querySelector('.select-trigger').getBoundingClientRect();
@@ -158,7 +158,7 @@ const { chromium } = require('playwright');
       maxHeightApplied: !!dd.style.maxHeight
     };
   });
-  await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(3) .select-trigger').click(); // 收起下拉
+  await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(7) .select-trigger').click(); // 收起下拉
   await page.waitForTimeout(150);
   await page.setViewportSize({ width: 1680, height: 1077 });
   await page.waitForTimeout(250);
@@ -272,12 +272,208 @@ const { chromium } = require('playwright');
     };
   });
   await page.setViewportSize({ width: 1680, height: 1077 });
+  await page.waitForTimeout(250);
+
+  // 复制模板流:关抽屉 → 行操作「复制」→ 抽屉(标题/预填)→ 确定追加副本(Figma 250-27880)
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  await pane.locator('tbody tr:first-child .btn-text[data-param-action="copy"]').click();
+  await page.waitForTimeout(400);
+  const copyFlow = await drawer.evaluate(el => {
+    const vcs = el.querySelector('.js-drawer-version');
+    const firstRow = el.querySelector('.js-drawer-param-tbody tr:first-child');
+    return {
+      title: el.querySelector('.drawer-title').textContent.trim(),
+      firstName: firstRow.querySelector('td:nth-child(1) .select-text').textContent.trim(),
+      firstDesc: firstRow.querySelector('td:nth-child(2)').textContent.trim(),
+      descIsReadonlyText: !firstRow.querySelector('td:nth-child(2) input'),
+      rebootIsReadonlyText: !firstRow.querySelector('td:nth-child(3) .custom-select'),
+      typeIsReadonlyText: !firstRow.querySelector('td:nth-child(4) .custom-select'),
+      currentStillEditable: !!firstRow.querySelector('td:nth-child(7) .custom-select'),
+      rowCount: el.querySelectorAll('.js-drawer-param-tbody tr').length,
+      versionDisabled: vcs.querySelector('.select-trigger').disabled && vcs.classList.contains('disabled'),
+      versionText: vcs.querySelector('.select-text').textContent.trim(),
+      versionValue: vcs.dataset.value
+    };
+  });
+  await drawer.locator('.js-drawer-name').fill('测试副本B');
+  await drawer.locator('.js-drawer-confirm').click();
+  await page.waitForTimeout(500);
+  const copyTotalAfter = (await pane.locator('.js-param-total').textContent()).trim();
+  const copyToast = (await page.locator('#message-toast').textContent()).trim();
+  const copyNewRow = (await pane.locator('tbody tr:last-child .cell-cluster-name-row .name').textContent()).trim();
+
+  // 复制模式「添加参数」:新行三列只读 + 参数名称字典联动(切换 RoCE → NUMA)
+  await pane.locator('tbody tr:first-child .btn-text[data-param-action="copy"]').click();
+  await page.waitForTimeout(400);
+  await drawer.locator('.js-drawer-add-param').click();
+  await page.waitForTimeout(150);
+  const addRowLinkage = await drawer.evaluate(() => {
+    const last = document.querySelector('.js-drawer-param-tbody tr:last-child');
+    return {
+      descIsText: !last.querySelector('td:nth-child(2) input'),
+      desc: last.querySelector('td:nth-child(2)').textContent.trim(),
+      reboot: last.querySelector('td:nth-child(3)').textContent.trim(),
+      type: last.querySelector('td:nth-child(4)').textContent.trim()
+    };
+  });
+  await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(1) .select-trigger').click();
+  await page.waitForTimeout(150);
+  await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(1)').evaluate(td => {
+    const cs = td.querySelector('.custom-select');
+    cs._dd.querySelector('.select-option[data-value="NUMA"]').click();
+  });
+  await page.waitForTimeout(150);
+  const linkage = await drawer.evaluate(() => {
+    const last = document.querySelector('.js-drawer-param-tbody tr:last-child');
+    return {
+      name: last.querySelector('td:nth-child(1) .select-text').textContent.trim(),
+      desc: last.querySelector('td:nth-child(2)').textContent.trim(),
+      reboot: last.querySelector('td:nth-child(3)').textContent.trim(),
+      type: last.querySelector('td:nth-child(4)').textContent.trim(),
+      range: last.querySelector('td:nth-child(5)').textContent.trim(),
+      default: last.querySelector('td:nth-child(6)').textContent.trim(),
+      currentEditable: !!last.querySelector('td:nth-child(7) .custom-select')
+    };
+  });
+
+  // 应用模板流:行操作「应用模板」→ 窄抽屉(560,Small 档)只读元信息 + 集群可选(Figma 234-15350)
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  await pane.locator('tbody tr:first-child .btn-text[data-param-action="apply"]').click();
+  await page.waitForTimeout(400);
+  const applyDrawer = page.locator('#param-apply-drawer');
+  const applyFlow = await applyDrawer.evaluate(el => {
+    const t = el.querySelector('.drawer-title').textContent.trim();
+    const name = el.querySelector('.js-apply-name').value;
+    const version = el.querySelector('.js-apply-version').value;
+    const params = el.querySelector('.js-apply-params').value;
+    const reboot = el.querySelector('.js-apply-reboot').value;
+    const nameDisabled = el.querySelector('.js-apply-name').disabled;
+    const clusterEditable = !el.querySelector('.js-apply-cluster .select-trigger').disabled;
+    return {
+      t, name, version, params, reboot, nameDisabled, clusterEditable,
+      width: Math.round(el.getBoundingClientRect().width),
+      nameReadOnlyStyle: getComputedStyle(el.querySelector('.js-apply-name')).backgroundColor
+    };
+  });
+  await page.screenshot({ path: 'param-apply-drawer.png' });
+  await applyDrawer.locator('.js-apply-cluster .select-trigger').click();
+  await page.waitForTimeout(150);
+  await applyDrawer.locator('.js-apply-cluster').evaluate(cs => {
+    cs._dd ? cs._dd.querySelector('.select-option[data-value="obcluster-01"]').click()
+           : cs.querySelector('.select-option[data-value="obcluster-01"]').click();
+  });
+  await page.waitForTimeout(150);
+  const clusterPicked = (await applyDrawer.locator('.js-apply-cluster .select-text').textContent()).trim();
+  await applyDrawer.locator('.js-apply-confirm').click();
+  await page.waitForTimeout(400);
+  const applyClosed = !(await applyDrawer.evaluate(el => el.classList.contains('open')));
+  const applyToast = (await page.locator('#message-toast').textContent()).trim();
+
+  // 表单响应式:抽屉 >960 两列;≤960 单列且输入框最宽 640(12 号 §3.7)
+  await pane.locator('.js-param-create').click();
+  await page.waitForTimeout(400);
+  const drawerResponsive = {};
+  for (const w of [1680, 900]) {
+    await page.setViewportSize({ width: w, height: 700 });
+    await page.waitForTimeout(250);
+    drawerResponsive['w' + w] = await drawer.evaluate(() => {
+      const labels = [...document.querySelectorAll('.drawer-form-grid .drawer-label')].slice(0, 2)
+        .map(l => l.getBoundingClientRect());
+      const nameInput = document.querySelector('.drawer-form-grid .drawer-field input');
+      return {
+        twoCols: Math.abs(labels[0].top - labels[1].top) < 2,
+        inputW: Math.round(nameInput.getBoundingClientRect().width)
+      };
+    });
+  }
+  await page.setViewportSize({ width: 1680, height: 1077 });
+  await page.waitForTimeout(250);
+
+  // 修改密码 Modal:关抽屉 → 切回集群列表 tab,行操作「修改密码」→ 居中弹窗(标题/修改对象 sys租户/radio root/强密码开)→ 确定
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  await page.click('.tab-item[data-tab="list"]');
+  await page.waitForTimeout(400);
+  await page.locator('.tab-pane[data-tab="list"] tbody tr:first-child .btn-text[data-row-action="pwd"]').click();
+  await page.waitForTimeout(400);
+  const pwdClosePos = await page.evaluate(() => {
+    const m = document.getElementById('pwd-modal').getBoundingClientRect();
+    const c = document.querySelector('#pwd-modal .modal-close').getBoundingClientRect();
+    return { fromRight: Math.round(m.right - c.right), fromTop: Math.round(c.top - m.top), box: Math.round(c.width) + 'x' + Math.round(c.height) };
+  });
+  await page.locator('#pwd-modal .modal-close').click(); // ✕ 关闭(路径验证)
+  await page.waitForTimeout(300);
+  const pwdClosedByX = !(await page.evaluate(() => document.getElementById('pwd-modal').classList.contains('open')));
+  await page.locator('.tab-pane[data-tab="list"] tbody tr:first-child .btn-text[data-row-action="pwd"]').click();
+  await page.waitForTimeout(400);
+  const pwdModal = page.locator('#pwd-modal');
+  const pwdFlow = await pwdModal.evaluate(el => {
+    const t = el.querySelector('.drawer-title').textContent.trim();
+    const target = el.querySelector('.js-pwd-target').value;
+    const radioChecked = el.querySelector('.pwd-radio input[type="radio"]:checked').value;
+    const switchOn = el.querySelector('.js-pwd-strong').classList.contains('on');
+    const width = Math.round(el.getBoundingClientRect().width);
+    const oldType = el.querySelector('.js-pwd-old').type;
+    return { t, target, radioChecked, switchOn, width, oldType };
+  });
+  // 眼睛:显隐切换
+  await pwdModal.locator('.js-pwd-eye[data-target="js-pwd-old"]').click();
+  await page.waitForTimeout(100);
+  const eyeToggled = await pwdModal.evaluate(el => el.querySelector('.js-pwd-old').type === 'text');
+  await pwdModal.locator('.js-pwd-eye[data-target="js-pwd-old"]').click();
+  await page.waitForTimeout(100);
+  await pwdModal.locator('.js-pwd-confirm').click();
+  await page.waitForTimeout(400);
+  const pwdClosed = !(await pwdModal.evaluate(el => el.classList.contains('open')));
+  const pwdToast = (await page.locator('#message-toast').textContent()).trim();
+
+  // 刷新图标:hover tooltip「刷新」(06 §7.3 规格×参考页实测)+ 点击 spin(不带动 tooltip)
+  await page.keyboard.press('Escape'); // 关闭可能残留的抽屉,避免遮挡标题栏
+  await page.waitForTimeout(400);
+  const refreshIcon = page.locator('.page-title-icon');
+  await refreshIcon.hover();
+  await page.waitForTimeout(300);
+  const refreshHover = await page.evaluate(() => {
+    const tip = document.getElementById('page-title-tip');
+    const cs = getComputedStyle(tip);
+    const tr = tip.getBoundingClientRect();
+    const ir = document.querySelector('.page-title-icon').getBoundingClientRect();
+    return {
+      visible: cs.display === 'block',
+      content: tip.textContent.trim(),
+      fontSize: cs.fontSize, lineHeight: cs.lineHeight, fontStyle: cs.fontStyle,
+      padding: cs.padding, radius: cs.borderRadius,
+      shadow: cs.boxShadow.slice(0, 60),
+      hCentered: Math.abs((tr.left + tr.width / 2) - (ir.left + ir.width / 2)) < 3,
+      aboveTrigger: tr.bottom <= ir.top + 1
+    };
+  });
+  await refreshIcon.click();
+  await page.waitForTimeout(200);
+  const spinDuring = await page.evaluate(() => ({
+    iconSpinning: document.querySelector('.page-title-icon').classList.contains('spinning'),
+    tipHiddenWhileSpin: document.getElementById('page-title-tip').classList.contains('show') === false
+  }));
+  await page.waitForTimeout(700);
+  const spinStopped = await refreshIcon.evaluate(el => !el.classList.contains('spinning') && !document.querySelector('.page-title-wrap').classList.contains('spinning'));
+  const refreshToast = (await page.locator('#message-toast').textContent()).trim();
+  // 层级:tooltip 挂 body 根层(fixed z 1002,高于 sticky 页头 z100);pointer-events:none 不参与命中
+  await refreshIcon.hover();
+  await page.waitForTimeout(300);
+  const tipLayer = await page.evaluate(() => {
+    const tip = document.getElementById('page-title-tip');
+    const cs = getComputedStyle(tip);
+    return { z: cs.zIndex, display: cs.display, pointerEvents: cs.pointerEvents };
+  });
 
   console.log(JSON.stringify({
     closedTransform, closedVisibility, closedLeft,
     totalBefore, drawerOpen, drawerWidth, drawerRight, drawerTransform, drawerTransition, maskVisible, maskBg, title,
     titleWeight, titleOffsetX, closeBox, addRadius, dropdownFixed, dropdownResized, dropdownLastRowShort,
     copyIdToast, btnPrimaryDisabled,
+    refreshHover, spinDuring, spinStopped, refreshToast, tipLayer,
     htmlScrollLocked, htmlBarsGone, htmlScrollRestored,
     panelState, panelScroll,
     namePlaceholder, versionText, clusterText, descPlaceholder, labelCount,
@@ -286,6 +482,12 @@ const { chromium } = require('playwright');
     closedByEsc, rowsAfterReopen, versionAfterReopen,
     toastOnEmpty, stillOpenOnEmpty,
     closedOnConfirm, totalAfter, newRowName, toastOnConfirm,
+    copyFlow, copyTotalAfter, copyToast, copyNewRow,
+    addRowLinkage, linkage,
+    applyFlow, clusterPicked, applyClosed, applyToast,
+    drawerResponsive,
+    pwdFlow, eyeToggled, pwdClosed, pwdToast,
+    pwdClosePos, pwdClosedByX,
     win
   }, null, 2));
   await browser.close();

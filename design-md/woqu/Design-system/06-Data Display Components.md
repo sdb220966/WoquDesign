@@ -182,15 +182,16 @@ Table 用于以二维表格形式展示数据。每行表示一个对象，每�
 | 紧凑行高 | 40px |
 | 表头高度 | 48px |
 | 表头文字色 | N8 `#4e5b74`（`--color-neutral-8`） |
-| 表头字号 / 字重 | 14px / 500 |
+| 表头字号 / 字重 | 14px / 400 |
 | 表格卡片圆角 | 8px |
 | 表格与筛选区间距 | 16px |
 
 表头文字色说明：
 
-- 表头属于"标签 / 辅助信息"层级，应使用 N8 次级文字色（`semantic.color.textSecondary`），而非 N10 主文字色。
+- 表头属于"标签 / 辅助信息"层级，应使用 N8 次级文字色（`--color-neutral-8`），而非 N10 主文字色。
 - 这样可以让数据行（N10）在视觉上更突出，让表头起到"指引列含义"的作用，而不是抢夺用户注意力。
 - 此规则适用于所有表格，包括数据表、配置表、查询结果表等。
+- 2026-10 按线上参考页实测校准：文字色 N8→N7、字重 500→400（非粗体表头更贴近参考页表格风格）。
 - 列标题若为可点击的排序按钮，hover 时颜色应切换为主色（`--color-primary-5`），不要直接跳到 N10。
 
 行操作规则：
@@ -207,9 +208,9 @@ Table 用于以二维表格形式展示数据。每行表示一个对象，每�
 - 多行编辑建议统一保存，避免每行重复提交。
 - 编辑失败时应定位到具体字段或行。
 - 名称单元格（`.cell-cluster`）行内快捷图标：name 行与 meta 行各一个，统一**钉在单元格区域最右缘**，`margin-left: 8px`（14×14，`--color-primary-5`，hover 主色 L4）；文字 `flex: 1` 撑满该行，图标不随文字长度移动（短文字时仍在区域右端）。
-  - **name 行 · 修改图标**：IconPark `1263570`，重命名入口；树形父行 / 平铺行均有。
+  - **name 行 · 修改图标**：IconPark `1263570`，重命名入口；**仅集群参数模板列表**（模板名称行）展示。集群主列表不展示修改图标（2026-10 调整：集群名称的修改不经列表行内入口）。
   - **meta 行 · 复制图标**：IconPark `1263572`，复制入口；仅平铺行有（树形父行无 meta 行）。
-  - 适用于所有使用名称单元格的列表（树形父行 / 平铺行）。
+  - 复制图标适用于所有使用名称单元格的列表（树形父行 / 平铺行 / 模板列表）；修改图标仅模板列表（见上）。
 
 视觉规则：
 
@@ -221,6 +222,7 @@ Table 用于以二维表格形式展示数据。每行表示一个对象，每�
 - 宽度溢出时使用横向滚动。
 - 高度溢出时可固定表头。
 - 重要状态使用 Tag 或 Badge 表达。
+- **集群健康状态（Healthy / Unhealthy）采用无背景状态点**（完整规格见 **§9.5 状态点组件**）；过程类状态（创建中/删除中）仍用 Tag。
 
 行下划线适用类型：
 
@@ -478,9 +480,19 @@ detail 行的唯一 colspan `<td>` 同时是 `:first-child` 与 `:last-child`,�
 
 #### 4.9.8 展开列(独立列)
 
-父表最前设**独立的展开列**(Ant Design 风格),± 图标单独成列、不与数据首列混排:
+父表最前设**独立的展开列**(Ant Design 风格),± 展开按钮单独成列、不与数据首列混排。
 
-- 列宽固定 = `padding-left(24) + 图标(16)`;图标用 `vertical-align: middle` 垂直居中(勿用 `display:flex`——会破坏 td 的 table-cell 行为、使 td 不随行高拉伸,图标贴顶)。
+**展开按钮规格(2026-10 对齐 OCP 参考页交互,颜色按 Woqu 标准;适用于**所有表格行展开按钮**——嵌套子表格父行、树形表格、可展开列表通用)**:
+
+| 项 | 标准 |
+|---|---|
+| 容器 | 16×16 白底方块,边框 1px `--color-neutral-3`,圆角 4px(`--radius-sm`) |
+| 「+/−」图形 | CSS 伪元素绘制,**grid 重叠上下左右居中**:横线 9×1px + 竖线 1×9px,`--color-neutral-9` |
+| 交互动效 | 点击展开 = **竖线 rotate 90° 收合为「−」**(transform 0.3s 过渡,不做弹性回摆);收起反向 |
+| hover / 展开态 | 边框与线条转主色 `--color-primary-5` |
+| 热区 | 16×16 即可点区域,整块响应 |
+
+- 展开列列宽固定 = `padding-left(24) + 按钮(16)`;按钮用 `vertical-align: middle` 垂直居中(勿用 `display:flex`——会破坏 td 的 table-cell 行为、使 td 不随行高拉伸,按钮贴顶)。
 - 第 2 列(数据首列)sticky `left: var(--first-col-width)` 紧随其后;`--first-col-width` 由 JS **在设完 `--data-cols` / `--action-col-width` 之后**实测(读取 `getBoundingClientRect` 会强制 reflow,拿到稳定值,避免首帧旧值残留致与展开列错位出现空隙)。
 
 ## 5. Tabs 标签页规范
@@ -575,18 +587,29 @@ Tooltip 用于承载简短补充说明。它通常在鼠标悬停、聚焦或点
 - 不承载按钮、链接、表单等复杂内容。
 - 复杂说明应使用 Popover 或 Modal。
 - 图标按钮必须提供 Tooltip。
+- Tooltip 层级须高于页面 sticky 页头等悬浮元素（`z-index: 1200`，09 §3.2 登记），避免被页头遮挡。
 - 表格列标题说明可使用 Tooltip。
 - 移动端谨慎使用 Hover，优先点击触发。
+- **触发与显隐**：图标类 Tooltip 由 hover（mouseenter）触发显示、移开（mouseleave）隐藏；点击宿主执行动作时立即隐藏（含宿主播放动画期间）。
+- **定位与实现（全局标准，2026-10 定稿）**：气泡位于触发元素**上方 8px、水平居中**；浮层**挂 body 根层**（`position: fixed` + JS 视口坐标定位、`z-index: 1200`（09 §3.2 登记）），**禁止以宿主伪元素（`::before`/`::after`）承载气泡**——宿主的 transform 动画（如刷新图标旋转）会连带气泡旋转，层级亦受宿主 stacking context 封装而被 sticky 页头遮挡（实现样例：`cluster-list.html` 标题刷新图标 `.page-title-tip`）。
 
 ### 7.3 尺寸规范
 
 | 项目 | 建议值 |
 |---|---:|
 | 最大宽度 | 250px |
-| 字号 | 12px |
-| 行高 | 20px |
-| 内边距 | 6px 8px |
-| 圆角 | 4px |
+| 字号 | 14px |
+| 行高 | 22px |
+| 内边距 | **6px 12px**(垂直 6 / 水平 12;2026-10 由 6px 8px 调整) |
+| 圆角 | 6px |
+| 背景 | 白色 `#ffffff` |
+| 文字色 | `--color-neutral-10` |
+| 阴影 | `0 6px 16px rgba(54,69,99,.08), 0 3px 6px -4px rgba(54,69,99,.12)` |
+| 箭头 | 8×8 白色方块 rotate 45°,置于气泡底部(贴目标方向) |
+| 与触发元素间距 | **8px**(气泡底缘距触发元素顶缘;下方触发时对称) |
+| 箭头水平位置 | **随触发元素居中**(JS 计算,钳制在气泡内边距 8px;单点场景即气泡左下) |
+
+> 2026-10 按线上参考页实测校准:字号 12→14、行高 20→22、圆角 4→6,并补全背景 / 文字色 / 阴影 / 箭头(白底主题,非黑底)。
 
 ### 7.4 使用场景
 
@@ -677,10 +700,36 @@ Badge 用于表达数量提醒、状态提示、新内容提醒和特殊标记�
 - 0 值默认隐藏，必要时通过 `showZero` 显示。
 - 常规尺寸使用 `default`，紧凑布局使用 `small`。
 
-### 9.5 内部产品场景
+### 9.5 状态点组件（Status Dot，无背景健康状态，2026-10 定稿）
+
+**结构**：`状态点 8×8 圆 + 状态文字`（14px，间距 8px，inline-flex 垂直居中）——**无 tag 底框**，裸 dot + 文字。适用于集群健康二态（Healthy / Unhealthy）等以健康状态呈现的列表列。
+
+| 状态 | dot 颜色 | 文字 | 动画 |
+|---|---|---|---|
+| Healthy | `--color-success`（#0ac185） | Healthy | 无（静态） |
+| Unhealthy | `--color-error`（#f53f3f） | Unhealthy | **波纹扩散**（见下） |
+| 已启动（CGroup 等运行态） | `--color-success` | 已启动 | 无 |
+| 部分启动（CGroup 部分运行态） | `--color-warning` | 部分启动 | 无 |
+| 未启动（CGroup 停用态） | `--color-neutral-4` | 未启动 | 无 |
+
+**波纹扩散动画（Unhealthy / 进行警示态专用）**：dot 的 `::after` 伪元素（absolute 覆盖 dot）绘制 **1px 同色圆环**，动画 `1.2s infinite ease-in-out`：
+
+```css
+@keyframes statusWave {
+  0%   { transform: scale(0.8); opacity: 0.5; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+```
+
+效果 = 圆环从 dot 向外扩散约 3 倍并淡出（雷达波纹感），对齐 OCP 参考页 processing 动效（`antStatusProcessing`）。Healthy / 已停止等稳定态**不加动画**。
+
+**边界**：过程类状态（创建中 / 删除中 / 部分启动）仍用 **Tag 标签**（§6），不使用本组件。
+
+### 9.6 内部产品场景
 
 | 场景 | 推荐 |
 |---|---|
+| 集群 / 实例健康检查结果 | 状态点（Healthy / Unhealthy） |
 | 未读消息 | count |
 | 新内容提醒 | dot |
 | 在线 / 离线 | status |
@@ -724,7 +773,7 @@ Badge 用于表达数量提醒、状态提示、新内容提醒和特殊标记�
 | `table.header.height` | 48px | 表头高度 |
 | `table.header.color` | N8 `#4e5b74` | 表头文字色（次级文字色，非主文字色 N10） |
 | `table.header.fontSize` | 14px | 表头字号 |
-| `table.header.fontWeight` | 500 | 表头字重 |
+| `table.header.fontWeight` | 400 | 表头字重（2026-10 由 500 调整；色 N8 保持） |
 | `table.row.height.md` | 48px | 默认行高（**纯内容高，不含分割线**，§4.4） |
 | `table.row.height.sm` | 40px | 紧凑行高（同上） |
 | `table.row.pitch` | 行高 + 1px | 行距 = 内容行高 + 1px 分割线（§4.4「行高与分割线的关系」，全组件通用） |
@@ -752,9 +801,9 @@ Badge 用于表达数量提醒、状态提示、新内容提醒和特殊标记�
 | Token | 默认值 | 说明 |
 |---|---:|---|
 | `tooltip.maxWidth` | 250px | 最大宽度 |
-| `tooltip.padding` | 6px 8px | 内边距 |
-| `tooltip.radius` | 4px | 圆角 |
-| `tooltip.font.size` | 12px | 字号 |
+| `tooltip.padding` | 6px 12px | 内边距（垂直 6 / 水平 12，§7.3） |
+| `tooltip.radius` | 6px | 圆角 |
+| `tooltip.font.size` | 14px | 字号（行高 22px，§7.3） |
 
 ### 11.5 Tree Token
 
@@ -763,7 +812,7 @@ Badge 用于表达数量提醒、状态提示、新内容提醒和特殊标记�
 | `tree.node.height` | 32px | 默认节点高度 |
 | `tree.node.height.compact` | 28px | 紧凑节点高度 |
 | `tree.node.indent` | 24px | 层级缩进 |
-| `tree.icon.width` | 24px | 展开图标宽度 |
+| `tree.icon.width` | 16px | 展开按钮宽度（16×16 方块，含 24×24 语义热区由布局 padding 提供） |
 
 ### 11.6 Badge Token
 

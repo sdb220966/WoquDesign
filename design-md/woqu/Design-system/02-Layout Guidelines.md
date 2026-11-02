@@ -118,7 +118,7 @@ Header 可使用 `fixed` 或 `sticky` 固定在页面顶部。
 .header {
   position: fixed;
   top: 0;
-  z-index: 1000;
+  z-index: 100;
   height: 48px;
 }
 ```

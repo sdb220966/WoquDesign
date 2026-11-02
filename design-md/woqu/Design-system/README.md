@@ -38,7 +38,7 @@
 | 06 | [06-Data Display Components.md](./06-Data%20Display%20Components.md) | 数据展示组件规范 | ✅ 已完成 | `@TBD` |
 | 07 | [07-Feedback Components.md](./07-Feedback%20Components.md) | 反馈组件规范 | ✅ 已完成 | `@TBD` |
 | 08 | [08-Chart Specifications.md](./08-Chart%20Specifications.md) | 图表规范 | ⬜ 空文件(待编写) | `@TBD` |
-| 09 | [09-Interaction Specifications.md](./09-Interaction%20Specifications.md) | 交互规范 | ⬜ 空文件(待编写) | `@TBD` |
+| 09 | [09-Interaction Specifications.md](./09-Interaction%20Specifications.md) | 交互规范(动效三档 / z-index 分段体系 / 浮层行为 / 焦点键盘 / 时机 / 无障碍) | ✅ 已完成 | `@TBD` |
 | 10 | [10-Page Pattern - List Page.md](./10-Page%20Pattern%20-%20List%20Page.md) | 页面模板:列表页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
 | 11 | [11-Page Pattern - Wizard Page.md](./11-Page%20Pattern%20-%20Wizard%20Page.md) | 页面模板:步骤表单页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
 | 12 | [12-Page Pattern - Drawer Page.md](./12-Page%20Pattern%20-%20Drawer%20Page.md) | 页面模板:抽屉页(滑入动画/面板结构/内嵌编辑表/窗口化弹性,组件规格引用 07 §4.2) | ✅ 已完成 | `@TBD` |
@@ -106,7 +106,7 @@
 - [x] ~~迁移 `Woqu-Design-System-开发分享.md` 到 woqu/~~ ✅ 2026-07-21
 - [ ] **P0** 把 `design-md/woqu/` 整个目录 `git add` 并提交,保留清理成果
 - [ ] **P3** 编写 woqu/08-Chart Specifications.md
-- [ ] **P3** 编写 woqu/09-Interaction Specifications.md
+- [x] **P3** 编写 woqu/09-Interaction Specifications.md(2026-10-30 完成,含存量 z-index/时长对齐)
 
 ---
 
