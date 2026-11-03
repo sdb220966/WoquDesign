@@ -1,0 +1,15 @@
+# 设计规范压缩备份（内容已由 git 历史版本化）
+*.rar
+
+# 诊断/对比截图杂项
+_both.png
+scroll-test/*.png
+
+# 有意不入库的工作区杂项（见 HANDOFF-CLUSTER-LIST.md §7.1）
+figmingo-tools/
+fire-review/
+list-layout-1920.html
+overview-db-1920.html
+
+# Remotion 实验项目（含 node_modules）
+remotion-loading/
