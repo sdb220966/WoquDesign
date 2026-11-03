@@ -42,6 +42,7 @@
 | 10 | [10-Page Pattern - List Page.md](./10-Page%20Pattern%20-%20List%20Page.md) | 页面模板:列表页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
 | 11 | [11-Page Pattern - Wizard Page.md](./11-Page%20Pattern%20-%20Wizard%20Page.md) | 页面模板:步骤表单页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
 | 12 | [12-Page Pattern - Drawer Page.md](./12-Page%20Pattern%20-%20Drawer%20Page.md) | 页面模板:抽屉页(滑入动画/面板结构/内嵌编辑表/窗口化弹性,组件规格引用 07 §4.2) | ✅ 已完成 | `@TBD` |
+| 13 | [13-Page Pattern - Confirm Page.md](./13-Page%20Pattern%20-%20Confirm%20Page.md) | 页面模板:高危操作确认页(面包屑/描述列表/只读实体表/决策开关/底部提交,组件规格引用 04 §4 / 07 §4.1 / 06 §4) | ✅ 已完成 | `@TBD` |
 | — | [Woqu-Design-System-开发分享.md](./Woqu-Design-System-开发分享.md) | 给开发同事的介绍文档(why & how) | ✅ 已完成 | `@TBD` |
 
 > Owner 列的 `@TBD` 请在团队分工会上填入 GitHub/GitLab 用户名。

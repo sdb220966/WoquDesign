@@ -1,9 +1,9 @@
 # HANDOFF — cluster-list.html 列表页(继续修改上下文)
 
-> 更新时间:2026-10-20 · 新建模板抽屉会话(工作区未提交)
+> 更新时间:2026-11-02 · 移除集群确认页会话(工作区未提交)
 > 用途:新开 Claude 会话继续修改 cluster-list.html 时先读本文件
 > 关联文档:`HANDOFF-CREATE-CLUSTER.md`(向导拆分会话)、`HANDOFF-FONT-REPLACE.md`(字体替换)
-> Git 基线:`20d6087`(向导拆分+规范回写)→ `1e09377`(params tab)→ main → **工作区:新建模板抽屉(未提交)**
+> Git 基线:`20d6087` → `1e09377` → `bd89c4e`(新建模板抽屉)→ `b2ca331`(复制/应用模板+修改密码 Modal)→ main → **工作区:remove-cluster.html 确认页(未提交)**
 
 ---
 
@@ -76,7 +76,9 @@ app-content
 |---|---|
 | `20d6087` | create-cluster.html 拆分、10/11 号 Page Pattern 文档、04/05/07/README 规范回写、CLAUDE.md、HANDOFF ×3、verify-*.js ×9、moqu 旧目录清理、.gitignore secrets |
 | `1e09377` | params tab 完整实现、名称单元格双行图标、禁用三色标准、窗口化阴影修复、03/06 规范回写、capture-param-tab.js |
-| (工作区未提交) | **新建模板抽屉**(Figma 226-18821):DOM/CSS/JS + capture-param-drawer.js + **12 号 Page Pattern 新建**(`12-Page Pattern - Drawer Page.md`,抽屉页组合规范;07 §4.2 已瘦身为组件本体 + 引用 12)+ README/CLAUDE.md 索引;交互经 OCP 参考页(10.10.210.169:18080)帧捕获对齐;**参考页全量审计(ref-tenant-audit.js)后采纳 3 项**:标题字重 600、关闭图标 16px+24×24 热区(padding 24+热区 24+gap 8 → 标题 x=56)、添加行圆角 6px(12 号 §3.2/§3.5/§6 已记录);**滚动条全局标准统一 10px/N3→hover+active N5**(cluster-list 4 处 + create-cluster sidebar + sticky 阴影 bottom 8→10;06 §4.7.4 升格为全局标准 + Token 表,10 号 §2、12 号 §3.7 同步) |
+| (工作区未提交) | **移除集群确认页**(Figma 414-16114):新页 `remove-cluster.html`(独立 HTML,壳层 = cluster-list 最新标准:无 antialiased/滚动条 12px 通配);更多菜单 remove action 由 toast 改为跳转;**13 号 Page Pattern 新建**(`13-Page Pattern - Confirm Page.md`:面包屑/描述列表/只读实体表/嵌套描述块/决策 Switch/底部操作区)+ README 索引;本页新组件样式(面包屑 12px 紧凑版落地 04 §4、Warning Alert 落地 07 §4.1、Descriptions 4 列网格、ip-tag 描边值、ob-block 嵌套描述块、woq-switch 泛化自 pwd-switch)**尚未回写组件层规范(06/07/05),待用户确认**;验证 `scroll-test/capture-remove-cluster.js`(44 断言 + remove-cluster.png)+ `render-remove-expanded.js`(展开内部滚动全页图)+ figmingo compare_html_to_image 像素对比(diff 3.0%,band 峰值 7.9% 为字体渲染与累计 ≤13px 行距差,无结构性差异);cluster-list 回归 22 项全绿 |
+| (已提交 bd89c4e) | **新建模板抽屉**(Figma 226-18821):DOM/CSS/JS + capture-param-drawer.js + **12 号 Page Pattern 新建**(`12-Page Pattern - Drawer Page.md`,抽屉页组合规范;07 §4.2 已瘦身为组件本体 + 引用 12)+ README/CLAUDE.md 索引;交互经 OCP 参考页(10.10.210.169:18080)帧捕获对齐;**参考页全量审计(ref-tenant-audit.js)后采纳 3 项**:标题字重 600、关闭图标 16px+24×24 热区(padding 24+热区 24+gap 8 → 标题 x=56)、添加行圆角 6px(12 号 §3.2/§3.5/§6 已记录);**滚动条全局标准统一 12px/N3→hover+active N5**(06 §4.7.4 升格为全局标准 + Token 表,10 号 §2、12 号 §3.7 同步;定稿 12px,早期 10px 记录已过时) |
+| (已提交 b2ca331) | 复制模板抽屉(Figma 250-27880,copy 模式 + PARAM_CATALOG 字典联动)、应用模板窄抽屉(234-15350,560 Small 档共用遮罩)、修改密码 Modal(356-9498,`pwdModalApi` 挂 window)、名称单元格图标接交互、展开按钮 CSS +/−(06 §4.9.8)、状态列健康二态 + 波纹(06 §9.5)、表头 N8/400、移除 antialiased |
 
 ## 4. 全局组件标准(改动时遵守)
 
@@ -96,6 +98,7 @@ app-content
 | 子 Tab 轻量列表(独立 controller) | 10 §3.2 |
 | Modal 关闭图标 / Popover / Hint / InputNumber | 07 §4.4 / §4.12 / 05 §9.1 / §4.2 |
 | Drawer 页面组装(面板解剖/表单栅格/内嵌编辑表/窗口化弹性/反模式) | **12-Page Pattern - Drawer Page**;组件本体(档位/滑入/遮罩/关闭) | 07 §4.2 |
+| 确认页页面组装(面包屑/描述列表/只读表/决策开关/底部操作) | **13-Page Pattern - Confirm Page**;实现 `remove-cluster.html` | 04 §4 / 07 §4.1 / 06 §4 |
 
 实现级参考:`create-cluster.html`(组件样板)+ `cluster-list.html` params pane(轻量列表样板)。
 
@@ -125,6 +128,7 @@ app-content
 
 ## 7. 当前待办 / 注意
 
+0. **移除集群确认页(本轮,工作区未提交)**:`remove-cluster.html` + `scroll-test/capture-remove-cluster.js`(44 断言)+ `render-remove-expanded.js` + `13-Page Pattern - Confirm Page.md` + README/HANDOFF 索引;cluster-list.html 仅改一处(remove action → 跳转)。**本页新组件样式(Descriptions 网格 / ip-tag / ob-block 嵌套描述块 / woq-switch / Alert warning 落地样式)未回写组件层规范**,已询问用户;面包屑(04 §4)与 Alert(07 §4.1)为已有规范的本页落地。更多菜单 remove 分支改跳转后,`labels.remove` 文案保留但不再使用(菜单项仍显示「移除集群」,由 labels 渲染)。
 1. **工作区杂项未入库**(有意保留):`Design-system*.rar` ×5、`scroll-test/*.png` ~40 张、`figmingo-tools/`、`fire-review/`、`_both.png`、`list-layout-1920.html`、`overview-db-1920.html`,及仓库根无关项目目录(Remotion/blender 等)。可考虑 .gitignore 屏蔽截图/归档。
 2. **名称单元格图标已接交互**(2026-10):meta 行复制图标 = 真实 clipboard 写入模板 ID + toast(无 clipboard 权限时降级 execCommand);name 行修改图标 = toast「重命名(演示)」(行内编辑待需要时再做);抽屉帮助图标已接 title tooltip(模板名称/应用至集群两处)。**集群主列表(树形父/子行)的 cell-cluster-edit 修改图标已移除**(2026-10 用户调整:集群名称修改不经列表行内入口;子行 cell-cluster-copy 复制图标保留),06 §4.4 适用范围已收窄。**树形表展开按钮已重构**(2026-10 对齐 OCP 参考页交互):IconPark caret + wobble 弹性动画 → **CSS 绘制 +/−**(16×16 白底/N3 边框/**radius 4**,grid 重叠居中,伪元素横 9×1 + 竖 1×9 **N9**),展开 = 竖线 rotate 90° 收合(transform 0.3s);hover/展开态转主色;caret 无 data-ip/renderIconPark 依赖(toggle handler 已删 iconPark/wobble 块),expanded 类挂在按钮上(重渲染经 parentTreeRow(expanded) 保持);**规格已升格为组件通用标准 06 §4.9.8(所有表格行展开按钮通用)+ token `tree.icon.width` 16px**(最终规格:radius 4 / 线 9×1·1×9 N9 / grid 上下左右居中)。**集群列表「OCP、OBShell Dashboard云平台」列已移除**(2026-10):colgroup 分母 87→72(份量不变自动瓜分)、thead/列管理 option/CELL_RENDERERS/dashboardCell/c.ocp·obshell/hide-dashboard 规则/cell-links 死样式全清;`c.status`(running/creating/stopped/abnormal/deleting 五态)**保留驱动 CGROUP_BY_STATUS**,新增派生 `c.health` 二态(running→healthy,其余→unhealthy)。**状态列已改无背景健康二态**(2026-10,Figma/OCP 参考页动效):`status-plain`(dot 8×8 + 文字,无 tag 底框)——Healthy = success 绿点静态,Unhealthy = error 红点 + **波纹扩散动画**(`::after` 1px 圆环 1.2s 无限,scale 0.8→2.4 淡出);状态筛选 options/过滤逻辑同步二态(`filters.status` 比较改 `c.health`);**组件规格定稿于 06 §9.5「状态点组件」**(§4.4 视觉规则引用)。**表头文字样式已校准**(2026-10,OCP 参考页):`.data-table thead th` + `.tree-subtable thead th` 色 **N8** / weight **400**(原 N8/500);规范 06 §4.4/§11.2、10 号 §3.5 同步;抽屉 `.drawer-param-table th` 按其稿(226-18821)维持 N1 底/N8/500。**body 全局 `-webkit-font-smoothing: antialiased` 已移除**(2026-10):antialiased 使 Windows Chrome 文字灰阶渲染、笔画变细,与参考页(默认亚像素渲染、笔画饱满)观感不符——**勿再加回**,全页文字渲染以参考页为准。**行操作「复制」已接抽屉**(2026-10,Figma 250-27880):open('copy') 双模式(标题「复制模板」+ 参数表预填源参数 COPY_SOURCE_ITEMS 三行,表单留空),确定追加副本 toast「复制成功」;经 drawerApi 桥接(IIFE 内 `drawerApi = { open }`,行操作 handler 调 `drawerApi.open('copy')`——**drawerApi 须声明在 initParamCard 作用域**,IIFE 内声明外部不可见)。**copy 模式参数表为「名称选择 + 属性只读联动」模式**:预填行与添加参数行的说明/是否重启生效/取值类型三列只读,取值范围/默认值只读且与名称按 **PARAM_CATALOG 字典**联动(bindRowSelects:第 1 列 select 挂 onChange → applyParamInfo 刷五列;当前值/删除保持操作态);新建模式默认 3 行仍为全操作态(稿面 226-18821 编辑态),与 copy 模式行为有意不同。**行操作「应用模板」已接窄抽屉**(2026-10,Figma 234-15350):`#param-apply-drawer`(560 Small 档,复用 .param-drawer 骨架与遮罩),单列 1 行 1 个控件满宽——4 个只读元信息(名称/引擎版本/参数个数/需重启,禁用 input 灰底)+ 应用至集群(可选 Select);确定 = 应用成功 toast;`setupApplyDrawer` IIFE 与 create 抽屉**共用遮罩**且引用**提升到 initParamCard 作用域的共享函数**(lockPageScroll/unlockPageScroll/closeDropdownLayered——IIFE 内私有函数跨 IIFE 引用会 ReferenceError,曾致 open/close 半途而废)。
 3. ~~`.btn-primary[disabled]` 旧灰化例外~~ **已统一**(2026-10):两页删除/合并例外规则,primary 禁用同全局三色 N2/N3/N5(03 §2.2 与 Primary Disabled 建议行同步更新);断言 btnPrimaryDisabled(注意 `.btn transition all .15s`,量样式前等 400ms——陷阱 8)。**行操作「修改密码」已接 Modal**(2026-10,Figma 356-9498):420 居中弹窗(✕ 右上 14px svg + 24×24 热区/footer 右对齐;修改对象 sys租户禁用满宽、root/监控用户 radio、原/新密码眼睛显隐、强密码 Switch、确定 toast「密码修改成功」;`.modal-field .input` 满宽);首个 Modal 组件(`#pwd-modal` + 独立遮罩,07 §4.4)。**跨控制器引用陷阱**:`pwdModalApi` 须挂 **window**(主列表委托在 initClusterCard、Modal IIFE 在 initParamCard,函数作用域互不可见——曾因 undefined 静默不打开,eye 点击被穿透的 td 拦截;症状隐蔽,断言须走真实 click 而非 evaluate 直调)。

@@ -3806,7 +3806,7 @@
           remove: '移除集群', 'enable-cgroup': '启用 CGroup', delete: '删除集群'
         };
         if (action === 'delete') showToast('error', '已发起删除请求：' + activeRowId + '（需二次确认）');
-        else if (action === 'remove') showToast('warning', '已发起移除请求：' + activeRowId);
+        else if (action === 'remove') window.location.href = 'remove-cluster.html';
         else if (action === 'enable-cgroup') showToast('success', '已启用 CGroup：' + activeRowId);
         else showToast('info', labels[action] + '：' + activeRowId);
         moreMenu.classList.remove('open');
