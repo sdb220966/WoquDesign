@@ -181,3 +181,45 @@ Blocks inside standard cards:
 - **Reference implementation**: `design-md/woqu/remove-cluster.html` (Figma 414-16114); verification `scroll-test/capture-remove-cluster.js` (44 assertions: entry navigation, structure, interactions, exit paths, full-page screenshot); pixel comparison vs design file `scroll-test/render-remove-expanded.js` + `remove-cluster-expanded.png`; footer-bar `scroll-test/footer-align-check.png`.
 - **Component specs**: **03 §2.9 FooterBar**(docked action bar)/ 03 §2.2 button disabled / §2.3 sizes / §2.7 char-2 / §2.4 icon interaction; 04 §4 Breadcrumb / §5 Pagination / §7.8.4 (navigation-scenario note); 06 §3.3 section-title standard / §3.5 Basic Info Card / §4.4 table row heights + inline-flex rule + tree-parent row / §4 Table; 07 §4.1 Alert (finalized spec) / §4.3 Message.
 - Related page patterns: `10-Page Pattern - List Page.md` (the host that launches it), `11-Page Pattern - Wizard Page.md` (multi-step creation — the confirm page is its destructive counterpart; same docked footer-bar), `12-Page Pattern - Drawer Page.md` (in-context lightweight confirm alternative).
+
+## 附录 A:描述页生成描述模板(无设计稿生成)
+
+按以下模板以文字描述即可生成本标准定义的描述页(无需设计稿);`〔 〕`内为填写位,**缺省项自动走本规范默认值**,只需描述与标准的差异点。
+
+```markdown
+【描述页生成描述】
+
+1. 页面
+- 页面标题(= 面包屑末级):〔如:移除集群〕
+- 面包屑:〔模块名 / 列表名 / 页面名〕〔缺省:OB集群 / OB集群 / 页面标题〕
+- 入口:〔来源列表页 + 行操作名〕〔缺省:cluster-list.html 行「更多」菜单〕
+
+2. 警告条
+- 类型:〔Warning | Info | Success | Error〕〔缺省:Warning〕
+- 行数:〔单行〕或〔多行:编号 1、2、3、… 共 N 条〕〔缺省:多行 3 条〕
+- 文案:〔每条文字〕
+
+3. 卡片(按出现顺序逐张描述)
+- 字段展示卡(基本信息型,无分割线):
+  · 字段:〔label: value〕× N〔如:一体机名称: 10.10.90.154〕
+  · 列数:〔2 | 3 | 4〕〔缺省:4〕
+- 实体表卡(标准型,标题带分割线):
+  · 标题:〔如:主机列表〕
+  · 列(从左到右):〔列名:类型〕…  类型可选:文本 | ip-tag(IP 描边值) | 状态点
+  · 行:〔条数 + 首行样例〕〔缺省:3 行确定性生成〕
+  · 分页:〔有 | 无〕〔缺省:有(共 N 条 ‹ 1 › + 10条/页,prev/next 禁用)〕
+- 嵌套描述块卡(标准型):
+  · 块:〔块名:内容(每行几项)〕…〔如:Proxy与VIP: VIP 1 项 + OBProxy 3 项;OB实例: OBServer 3 项〕
+- 决策开关卡(标准型):
+  · 开关:〔label: 默认 on | off〕〔缺省:on〕
+
+4. 底部操作(吸底 footer-bar,自动生成)
+- 按钮:〔左按钮 + 右主按钮〕〔缺省:取消 + 提交〕
+- 提交反馈:〔toast 文案〕〔缺省:成功提示后返回来源列表〕
+
+5. 差异声明
+- 与 13 号标准不一致的点:〔无 | 逐条列出〕〔缺省:无(全按 13 号默认:面包屑 12/18/8、
+  卡片两型 20/16、desc 列距 32、行高 46/38、thead 白底、footer-bar 64/左 216)〕
+```
+
+> 填写示例见 `design-md/woqu/remove-cluster.html`(移除集群页,与 Figma 414-16114 对照);缺省值即本规范各章节默认标准,组件细节引用 §7 所列组件层章节。
