@@ -14,7 +14,7 @@
 
 基线实例：
 
-- **Figma 226-18821**「OB集群-集群参数模板-新建模板」→ 实现于 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html`（params tab「新建」）。
+- **Figma 226-18821**「OB集群-集群参数模板-新建模板」→ 实现于 `design-md/woqu/prototypes/odm/ob-cluster/param-template/param-template.html`（「新建模板」按钮,2026-11-04 起 params tab 已拆分为本独立页面）。
 - **Figma 250-27880**「复制模板」→ 同抽屉的复制模式变体（标题「复制模板」+ 参数表预填源模板参数，表单留空），在同一抽屉实现（行操作「复制」打开，即 copy mode）。引擎版本在 copy 模式下**禁用并默认 4.3**（副本继承源引擎版本，不可改；新建模式可编辑），禁用视觉 = 灰底 / N3 边框 / N5 文字、无 hover 反馈。预填行与「添加参数」行内「说明 / 是否重启生效 / 取值类型」三列为**只读显示状态**；取值范围 / 默认值同为只读，五列内容随「参数名称」选择按参数字典（PARAM_CATALOG）联动；「参数名称 / 当前值 / 删除」保持操作状态。
 - **Figma 234-15350**「应用模板」→ **窄抽屉变体（560 = 07 §4.2 Small 档）**，同一文件实现（`#param-apply-drawer`，行操作「应用模板」打开）。内容 = 源模板只读元信息（名称 / 引擎版本 / 参数个数 / 需重启，禁用 input 灰底）+ 应用至集群（可选 Select）。**单列布局：1 行 1 个控件满宽**（label 22 + 8 + 控件 32，字段间距 24）；确定 = 应用成功 toast（集群可选）。
 - **交互基线（生产参考页）**：OCP「新建租户参数模板」抽屉（`/tenant?tab=parameterTemplate`）——滑入方向/时长、独立面板滚动、流内按钮、窗口化行为均按它帧捕获对齐。
@@ -199,7 +199,7 @@ DOM 说明：
 
 ## 7. 参考实现与来源
 
-- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html` params tab 抽屉（Figma 226-18821）；验证 `scroll-test/capture-param-drawer.js`（滑入状态、结构、窗口化下限）。
+- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/param-template/param-template.html` 新建/复制/应用模板抽屉(2026-11-04 起 params tab 已拆分为本独立页面;Figma 226-18821/250-27880/234-15350)；验证 `scroll-test/capture-param-drawer.js`（滑入状态、结构、窗口化下限）。
 - **交互基线（生产参考页）**：OCP `/tenant?tab=parameterTemplate`「新建租户参数模板」；帧捕获脚本 `scroll-test/ref-tenant-capture.js` / `ref-tenant-detail.js`；滚动模式验证（独立面板、461px 视口）`scroll-test/ref-scrollmode.js`。
 - **组件规格**：07 §4.2 Drawer（分档/动效/遮罩/关闭）、07 §4.4 关闭路径、07 §4.3 Message、05 §9 Form、05 §5.1 Select。
 - 相关页面模板：`10-Page Pattern - List Page.md`（典型宿主）、`11-Page Pattern - Wizard Page.md`（多步流程的替代——单表单任务优先用抽屉）。

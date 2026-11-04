@@ -10,7 +10,7 @@
 
 分步完成复杂配置的页面：创建集群向导、导入向导、实例变更流程、部署任务向导等。
 
-参考实现：`design-md/woqu/prototypes/odm/ob-cluster/create-cluster.html`（独立页面：壳层 + `steps-bar` / `step-panes` / `step-actions-bar`）。
+参考实现：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/create-cluster.html`（独立页面：壳层 + `steps-bar` / `step-panes` / `step-actions-bar`）。
 
 ### 1.3 使用方法
 
@@ -263,7 +263,7 @@
 
 ## 7. 参考实现与来源
 
-- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/create-cluster.html`（独立向导页，6 步：选择一体机 → 配置集群 → ONM → NUMA → 负载均衡 → 保存集群；由 cluster-list.html 的「创建集群」按钮跳转进入）。
+- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/create-cluster.html`（独立向导页，6 步：选择一体机 → 配置集群 → ONM → NUMA → 负载均衡 → 保存集群；由 cluster-list/cluster-list.html 的「创建集群」按钮跳转进入）。
 - **回归验证**：`design-md/woqu/scroll-test/verify-split.js`（23 项交互链路：步骤流转 / 密码显隐 / 下拉转换 / 双向跳转）；列表页表格回归为 `scroll-test/` 的 22 项 Playwright 用例。
 - **规范来源**：04 §7 / §7.8、05 §2 / §5 / §7 / §9.1、06 §4 / §7、07 §2 / §4 / §5；沉淀过程见 `design-md/woqu/HANDOFF.md`。
 - 相关页面模板：`10-Page Pattern - List Page.md`（列表页）。

@@ -719,7 +719,7 @@ StepItem 字段：
 
 ### 7.8 Woqu 实现规则（cluster-list 原型）
 
-以下为 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html` 创建集群向导中步骤条的实际实现规则，后续沿用。
+以下为 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list/create-cluster.html` 创建集群向导中步骤条的实际实现规则，后续沿用。
 
 #### 7.8.1 步骤条布局
 

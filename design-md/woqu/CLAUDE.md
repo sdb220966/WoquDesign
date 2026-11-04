@@ -28,14 +28,17 @@ woqu/
 │   │   ├── 13-Page Pattern - Confirm Page.md # Destructive confirm page
 │   │   └── 14-Page Pattern - Form Page.md   # Single-page create form
 │   └── README.md            # Collaboration entry + file index (§2 grouped by layer, §3 prototype page index)
-├── prototypes/              # Generated HTML prototypes: product → module two-level
+├── prototypes/              # Generated HTML prototypes: product → module → tab-domain
 │   └── odm/                 # Product: ODM
 │       ├── ob-cluster/      # Module: OB cluster
-│       │   ├── cluster-list.html       # Cluster module list page (10-List Page)
-│       │   ├── create-cluster.html     # Create-cluster wizard (11-Wizard Page)
-│       │   ├── remove-cluster.html     # Remove-cluster confirm page (13-Confirm Page)
-│       │   └── create-alert-rule.html  # Create-alert-rule form page (14-Form Page)
-│       └── ob-tenant/       # Module: OB tenant
+│       │   ├── cluster-list/            # Tab domain「集群列表」
+│       │   │   ├── cluster-list.html   # Cluster list main page (10-List Page)
+│       │   │   ├── create-cluster.html # Create-cluster wizard (11-Wizard Page)
+│       │   │   ├── remove-cluster.html # Remove-cluster confirm page (13-Confirm Page)
+│       │   │   └── create-alert-rule.html # Alert-rule form page (14-Form Page)
+│       │   └── param-template/          # Tab domain「集群参数模板」
+│       │       └── param-template.html # Param-template page (10-List + 12-Drawer)
+│       └── ob-tenant/       # Module: OB tenant (single page, no tabs)
 │           └── ob-tenant.html          # Tenant list page (10-List Page)
 ├── scroll-test/             # Playwright regression suite (cross-module, root level)
 └── HANDOFF*.md              # Session handoff docs: design-decision history (historical paths kept as-is)
@@ -45,7 +48,8 @@ woqu/
 
 - **New page** → `prototypes/<product-code>/<module-code>/<page>.html` (kebab-case); do NOT put HTML pages in `Design-system/`
 - **New module** → create `prototypes/<product-code>/<module-code>/`; **new product** → create `prototypes/<product-code>/`
-- **Cross-page links**: same-module pages use relative filenames; cross-module links use `../<module>/<page>.html`
+- **Tab-domain subdirectories**: when one module page hosts multiple tabs, split into `prototypes/<product>/<module>/<tab-domain>/<page>.html` — one directory per tab, the main page named after the tab (e.g. `cluster-list/cluster-list.html`), the tab's action pages (wizard/confirm/form) beside it. Drawers/modals stay embedded in their host page, never standalone files. The tab bar is duplicated on every page with itself active; switching tab = `location.href` to the sibling domain (`../<other-domain>/<page>.html`). No runtime coupling between domains — shell/tokens are duplicated per the self-contained convention
+- **Cross-page links**: same-directory pages use relative filenames; cross-directory links use `../<dir>/<page>.html`
 - **Regression scripts** live in root `scroll-test/` (cross-module, not per-module)
 - When adding a page, register it in `Design-system/README.md` § 3 (prototype page index) and link it to its Page Pattern doc
 
@@ -99,7 +103,7 @@ When implementing a new page, read specs in this order:
 
 ## Spec Write-back Rule (MANDATORY)
 
-When a change to a prototype page (e.g. `cluster-list.html`) **establishes or modifies a UI convention** — a size, color, layout rule, interaction pattern, or DOM structure that should apply to future pages of the same type — write it back to the design system **in the same session, without being asked**:
+When a change to a prototype page (e.g. `prototypes/odm/ob-cluster/cluster-list/cluster-list.html`) **establishes or modifies a UI convention** — a size, color, layout rule, interaction pattern, or DOM structure that should apply to future pages of the same type — write it back to the design system **in the same session, without being asked**:
 
 | Rule kind | Write-back target |
 |---|---|

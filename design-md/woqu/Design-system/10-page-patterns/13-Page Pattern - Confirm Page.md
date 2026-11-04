@@ -14,7 +14,7 @@
 
 基线实例：
 
-- **Figma 414-16114**「01-04OB集群-移除集群」→ 实现于 `design-md/woqu/prototypes/odm/ob-cluster/remove-cluster.html`；入口为 `cluster-list.html` 行「更多」菜单 →「移除集群」（此页之前是 toast 占位）。
+- **Figma 414-16114**「01-04OB集群-移除集群」→ 实现于 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list/remove-cluster.html`；入口为 `cluster-list/cluster-list.html` 行「更多」菜单 →「移除集群」（此页之前是 toast 占位）。
 
 ### 1.3 使用方法
 
@@ -178,7 +178,7 @@ DOM 说明：
 
 ## 7. 参考实现与来源
 
-- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/remove-cluster.html`（Figma 414-16114）；验证 `scroll-test/capture-remove-cluster.js`（44 断言：入口导航、结构、交互、退出路径、整页截图）；与设计文件像素对比 `scroll-test/render-remove-expanded.js` + `remove-cluster-expanded.png`；footer-bar `scroll-test/footer-align-check.png`。
+- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/remove-cluster.html`（Figma 414-16114）；验证 `scroll-test/capture-remove-cluster.js`（44 断言：入口导航、结构、交互、退出路径、整页截图）；与设计文件像素对比 `scroll-test/render-remove-expanded.js` + `remove-cluster-expanded.png`；footer-bar `scroll-test/footer-align-check.png`。
 - **组件规格**：**03 §2.9 FooterBar**（停靠操作栏）/ 03 §2.2 按钮禁用 / §2.3 尺寸 / §2.7 char-2 / §2.4 图标交互；04 §4 面包屑 / §5 分页 / §7.8.4（导航场景注）；06 §3.3 section-title 标准 / §3.5 基础信息卡片 / §4.4 表格行高 + inline-flex 规则 + 树形父行 / §4 表格；07 §4.1 Alert（定稿）/ §4.3 Message。
 - 相关页面模板：`10-Page Pattern - List Page.md`（发起宿主）、`11-Page Pattern - Wizard Page.md`（多步创建——确认页是其破坏性对应面；同款停靠 footer-bar）、`12-Page Pattern - Drawer Page.md`（轻量确认替代形态）。
 
@@ -222,4 +222,4 @@ DOM 说明：
   卡片两型 20/16、desc 列距 32、行高 46/38、thead 白底、footer-bar 64/左 216)〕
 ```
 
-> 填写示例见 `design-md/woqu/prototypes/odm/ob-cluster/remove-cluster.html`(移除集群页,与 Figma 414-16114 对照);缺省值即本规范各章节默认标准,组件细节引用 §7 所列组件层章节。
+> 填写示例见 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list/remove-cluster.html`(移除集群页,与 Figma 414-16114 对照);缺省值即本规范各章节默认标准,组件细节引用 §7 所列组件层章节。

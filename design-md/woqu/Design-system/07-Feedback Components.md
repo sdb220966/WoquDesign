@@ -167,7 +167,7 @@ Alert 用于页面内持久、非模态的信息提示，适合展示风险提�
 | 备份策略未配置 | 使用 Info Alert 引导配置 |
 | 许可证即将过期 | 使用 Warning Banner |
 | 任务失败原因说明 | 使用 Error Alert 并提供查看日志入口 |
-| 高危操作确认页（移除集群） | 满宽多行 Warning Alert：3 条编号风险说明、无关闭（`design-md/woqu/prototypes/odm/ob-cluster/remove-cluster.html`，Figma 414-16114；页面组装规则见 13 号 §3.3） |
+| 高危操作确认页（移除集群） | 满宽多行 Warning Alert：3 条编号风险说明、无关闭（`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/remove-cluster.html`，Figma 414-16114；页面组装规则见 13 号 §3.3） |
 
 ### 4.2 Drawer 抽屉
 
@@ -557,7 +557,7 @@ Popover 用于字段帮助说明等 **hover 触发的辅助信息浮层**（如�
 
 - 触发图标尺寸 14px x 14px（IconPark `1282944`），颜色 `--color-neutral-6`。
 - 旋转/定位类 transform 必须与垂直居中偏移写在**同一条**声明（`translateY(-50%) rotate(180deg)`），避免后置规则覆盖导致箭头不居中。
-- 参考实现：`design-md/woqu/prototypes/odm/ob-cluster/create-cluster.html` 的 `.cf-popover`（含 JS 定位增强：浮层随视口收拢、箭头对齐）。
+- 参考实现：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/create-cluster.html` 的 `.cf-popover`（含 JS 定位增强：浮层随视口收拢、箭头对齐）。
 
 ## 5. 反馈场景建议
 

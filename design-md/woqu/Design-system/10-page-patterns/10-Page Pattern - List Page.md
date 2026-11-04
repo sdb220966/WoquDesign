@@ -12,7 +12,7 @@
 
 一切"主内容 = 数据表格"的页面：集群列表、实例列表、告警列表、任务列表、审计日志等。
 
-参考实现：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html`（「集群列表」tab）。
+参考实现：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/cluster-list.html`（「集群列表」tab）。
 
 ### 1.3 使用方法
 
@@ -176,9 +176,11 @@
 - 状态列用状态圆点 + 文字（成功绿 / 失败红 / 进行中蓝）。
 - 长文本（IP、版本号）不换行撑行高，用省略 + Tooltip（06 §7）。
 
-### 4.3 批量操作
+### 4.3 批量操作（批量工具条 batch-toolbar）
 
-- 表格选中 ≥1 项时，toolbar 左侧出现「已选 N 项」统计 + 批量操作入口；清空选择即隐藏。
+- 表格选中 ≥1 项时，toolbar 左侧出现「已选 N 项」统计 + 批量操作入口（批量重启 / 批量停止 / 批量删除，Danger 红色文案）；清空选择即隐藏。
+- **显隐实现**：工具条默认 `display: none`，勾选任意行后加 `.show` 类（`display: flex`）；批量按钮 `disabled` 状态随勾选联动（无选中时禁用）。
+- 结构：`toolbar-left` = 「已选 <span class="count">N</span> 项」统计 + 按钮组；统计数字 N10、说明文字 N8。
 
 ---
 
@@ -231,8 +233,8 @@
 
 ## 7. 参考实现与来源
 
-- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html`（「集群列表」tab；含 Playwright 回归 `scroll-test/`，22 项覆盖固定列/阴影/子表）。
-- **子 Tab 轻量列表参考**：同文件「集群参数模板」tab（Figma 170-2，斑马纹平铺表 + `initParamCard` 独立 controller）。
+- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/cluster-list.html`（「集群列表」tab；含 Playwright 回归 `scroll-test/`，22 项覆盖固定列/阴影/子表）。
+- **子 Tab 轻量列表参考**：`design-md/woqu/prototypes/odm/ob-cluster/param-template/param-template.html`（「集群参数模板」，Figma 170-2，斑马纹平铺表 + `initParamCard` 独立 controller；2026-11-04 起由同页 tab 拆分为独立页面）。
 - **规范来源**：组件层 02–07 各章节；沉淀过程见 `design-md/woqu/HANDOFF.md`。
 - 相关页面模板：`11-Page Pattern - Wizard Page.md`（步骤表单页）、`12-Page Pattern - Drawer Page.md`（抽屉页——列表页上的新建/编辑表单优先走抽屉而非跳转）。
 

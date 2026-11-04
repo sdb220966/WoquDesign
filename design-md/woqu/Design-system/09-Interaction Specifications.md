@@ -294,7 +294,7 @@
 
 ### 6.6 表单帮助图标 Tooltip(label-help ⓘ · 2026-11 定稿)
 
-表单字段 label 右侧的帮助说明图标(`label-help`,IconPark ⓘ **14px**、颜色 N5)hover 时显示说明气泡,**替代原生 `title` 属性**——适用于 Drawer / Modal / 页面内一切表单字段的口径说明。实现样例:`design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html` `.label-help-tip`。
+表单字段 label 右侧的帮助说明图标(`label-help`,IconPark ⓘ **14px**、颜色 N5)hover 时显示说明气泡,**替代原生 `title` 属性**——适用于 Drawer / Modal / 页面内一切表单字段的口径说明。实现样例:Drawer 见 `design-md/woqu/prototypes/odm/ob-cluster/param-template/param-template.html`(新建模板抽屉),Modal 见 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list/cluster-list.html`(修改密码弹窗),均为 `.label-help-tip`。
 
 | 项目 | 标准 |
 |---|---|

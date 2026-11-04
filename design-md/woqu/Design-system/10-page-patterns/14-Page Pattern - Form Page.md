@@ -127,7 +127,7 @@
 
 ## 6. 参考实现与来源
 
-- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/create-alert-rule.html`（「创建告警规则」，2026-11-04 落地）
+- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/create-alert-rule.html`（「创建告警规则」，2026-11-04 落地）
   - 形态：双卡分组（基本信息 7 字段 + 高级设置折叠区 3 字段，字段栅格 2 列 `gap: 24px 32px`）；壳层与 footer-bar 同 `remove-cluster.html` 最新标准（03 §2.9）
   - 验证脚本：`scroll-test/verify-form-page.js`（12 断言：标题与侧栏高亮 / 无原生 select / footer-bar 三要素 / 必填红星 / `min-width: 0` / 折叠默认收起与展开 / 失焦校验 error 态 / 提交聚焦首错 / dirty Popconfirm / 提交 loading + 成功跳转），纳入回归
 - **落地偏差升格记录**（实现 → 规范，均已写入上文）：
