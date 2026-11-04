@@ -519,8 +519,8 @@ detail 行的唯一 colspan `<td>` 同时是 `:first-child` 与 `:last-child`,�
 
 - 表头高 46px、背景 `--color-neutral-1`;数据行高 46px。
 - 斑马纹:奇数行白底、偶数行 `--color-neutral-1`(规则置于 hover 之前,保证 hover 的 primary-1 优先)。
-- 横向滚动条样式按**滚动条全局标准**(§4.7.4:10px、neutral-3 拇指、hover/active neutral-5、透明轨道、radius 5px)。
-- 卡片视觉:`border-radius` + `box-shadow: var(--shadow-1-down)`;容器无 padding(表格铺满卡片)。
+- 横向滚动条样式按**滚动条全局标准**(§4.7.4:12px、neutral-3 拇指、hover/active neutral-5、透明轨道、radius 6px)。
+- 卡片视觉:**直角(无圆角)** + `box-shadow: var(--shadow-1-down)`(2026-10 由 radius-md 调整为 0,子表与主表上下缘齐平);容器无 padding(表格铺满卡片)。
 
 #### 4.9.8 展开列(独立列)
 
