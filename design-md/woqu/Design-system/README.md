@@ -44,17 +44,17 @@
 | 08 | [08-Chart Specifications.md](./08-Chart%20Specifications.md) | 图表规范 | ⬜ 空文件(待编写) | `@TBD` |
 | 09 | [09-Interaction Specifications.md](./09-Interaction%20Specifications.md) | 交互规范(动效三档 / z-index 分段体系 / 浮层行为 / 焦点键盘 / 时机 / 无障碍) | ✅ 已完成 | `@TBD` |
 
-### 2.2 页面模板层(10–14,[page-patterns/](./page-patterns/) 子目录)
+### 2.2 页面模板层(10–14,[10-page-patterns/](./10-page-patterns/) 子目录)
 
 页面怎么组装——解剖结构/装配规则/反模式/验收清单,引用组件层章节号。新增页面类型在此层续编(15、16、…)。
 
 | # | 文件 | 内容 | 状态 | Owner |
 |---|------|------|------|-------|
-| 10 | [10-Page Pattern - List Page.md](./page-patterns/10-Page%20Pattern%20-%20List%20Page.md) | 页面模板:列表页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
-| 11 | [11-Page Pattern - Wizard Page.md](./page-patterns/11-Page%20Pattern%20-%20Wizard%20Page.md) | 页面模板:步骤表单页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
-| 12 | [12-Page Pattern - Drawer Page.md](./page-patterns/12-Page%20Pattern%20-%20Drawer%20Page.md) | 页面模板:抽屉页(滑入动画/面板结构/内嵌编辑表/窗口化弹性,组件规格引用 07 §4.2) | ✅ 已完成 | `@TBD` |
-| 13 | [13-Page Pattern - Confirm Page.md](./page-patterns/13-Page%20Pattern%20-%20Confirm%20Page.md) | 页面模板:高危操作确认页(面包屑/描述列表/只读实体表/决策开关/底部提交,组件规格引用 04 §4 / 07 §4.1 / 06 §4) | ✅ 已完成 | `@TBD` |
-| 14 | [14-Page Pattern - Form Page.md](./page-patterns/14-Page%20Pattern%20-%20Form%20Page.md) | 页面模板:单页创建(无步骤条整页表单;分区栅格/字段级标准引用 05/吸底操作栏引用 03 §2.9/形态选择指引 §1.2;参考实现 `prototypes/odm/ob-cluster/create-alert-rule.html`) | ✅ 已完成 | `@TBD` |
+| 10 | [10-Page Pattern - List Page.md](./10-page-patterns/10-Page%20Pattern%20-%20List%20Page.md) | 页面模板:列表页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
+| 11 | [11-Page Pattern - Wizard Page.md](./10-page-patterns/11-Page%20Pattern%20-%20Wizard%20Page.md) | 页面模板:步骤表单页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
+| 12 | [12-Page Pattern - Drawer Page.md](./10-page-patterns/12-Page%20Pattern%20-%20Drawer%20Page.md) | 页面模板:抽屉页(滑入动画/面板结构/内嵌编辑表/窗口化弹性,组件规格引用 07 §4.2) | ✅ 已完成 | `@TBD` |
+| 13 | [13-Page Pattern - Confirm Page.md](./10-page-patterns/13-Page%20Pattern%20-%20Confirm%20Page.md) | 页面模板:高危操作确认页(面包屑/描述列表/只读实体表/决策开关/底部提交,组件规格引用 04 §4 / 07 §4.1 / 06 §4) | ✅ 已完成 | `@TBD` |
+| 14 | [14-Page Pattern - Form Page.md](./10-page-patterns/14-Page%20Pattern%20-%20Form%20Page.md) | 页面模板:单页创建(无步骤条整页表单;分区栅格/字段级标准引用 05/吸底操作栏引用 03 §2.9/形态选择指引 §1.2;参考实现 `prototypes/odm/ob-cluster/create-alert-rule.html`) | ✅ 已完成 | `@TBD` |
 
 其他文档:[Woqu-Design-System-开发分享.md](./Woqu-Design-System-开发分享.md) — 给开发同事的介绍文档(why & how)。
 
