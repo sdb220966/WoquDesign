@@ -35,7 +35,7 @@ const { chromium } = require('playwright');
   const maskVisible = await page.locator('#param-create-mask').evaluate(el => getComputedStyle(el).opacity === '1');
   const maskBg = await page.locator('#param-create-mask').evaluate(el => getComputedStyle(el).backgroundColor);
   const title = (await drawer.locator('.drawer-title').textContent()).trim();
-  // 参考页采纳项:标题 600 / 关闭 16px in 24×24 热区(标题 x=56)/ 添加行圆角 6(12 号 §3.2/§3.5)
+  // 参考页采纳项:标题 600 / 关闭 16px in 24×24 热区(标题 x=56)/ 添加行圆角 6(22 号 §3.2/§3.5)
   const titleWeight = await drawer.locator('.drawer-title').evaluate(el => getComputedStyle(el).fontWeight);
   const titleOffsetX = await drawer.evaluate(el => Math.round(el.querySelector('.drawer-title').getBoundingClientRect().x - el.getBoundingClientRect().x));
   const closeBox = await drawer.locator('.drawer-close').evaluate(el => {
@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
     const cs = getComputedStyle(document.documentElement);
     return { overflow: cs.overflow, vGone: !(document.documentElement.scrollHeight > document.documentElement.clientHeight + 1), hGone: !(document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) };
   });
-  // 独立滚动面板(12 号 §4.1,与参考页一致):fixed 面板、内容溢出在 body 内滚、页面不动
+  // 独立滚动面板(22 号 §4.1,与参考页一致):fixed 面板、内容溢出在 body 内滚、页面不动
   const panelState = await drawer.evaluate(el => ({
     position: getComputedStyle(el).position,
     heightEqualsViewport: Math.round(el.getBoundingClientRect().height) === innerHeight,
@@ -101,7 +101,7 @@ const { chromium } = require('playwright');
   const addBtnText = (await drawer.locator('.js-drawer-add-param').textContent()).trim();
   // 窗口化标准(参考页):全弹性收缩,表格 960 以下才出横滚
   const tableColW = await drawer.locator('.drawer-param-table th:first-child').evaluate(el => Math.round(el.getBoundingClientRect().width));
-  // 表格内下拉:选项框移挂抽屉层(absolute)→ 不撑出表格滚动容器滚动条、不被裁剪、随 body 滚动对齐(12 号 §3.4)
+  // 表格内下拉:选项框移挂抽屉层(absolute)→ 不撑出表格滚动容器滚动条、不被裁剪、随 body 滚动对齐(22 号 §3.4)
   await drawer.locator('.js-drawer-param-tbody tr:first-child td:nth-child(7) .select-trigger').click();
   await page.waitForTimeout(200);
   const dropdownFixed = await drawer.locator('.js-drawer-param-tbody tr:first-child td:nth-child(7)').evaluate(el => {
@@ -121,7 +121,7 @@ const { chromium } = require('playwright');
       scrollerVOverflow: scroller.scrollHeight > scroller.clientHeight + 1
     };
   });
-  // resize 跟随:打开状态下缩放视口 → 选项框位置/宽度与 trigger 同步(12 号 §3.4 Scroll 子规则)
+  // resize 跟随:打开状态下缩放视口 → 选项框位置/宽度与 trigger 同步(22 号 §3.4 Scroll 子规则)
   await page.setViewportSize({ width: 900, height: 461 });
   await page.waitForTimeout(250);
   const dropdownResized = await drawer.locator('.js-drawer-param-tbody tr:first-child td:nth-child(7)').evaluate(el => {
@@ -139,7 +139,7 @@ const { chromium } = require('playwright');
   await page.waitForTimeout(250);
   await drawer.locator('.js-drawer-param-tbody tr:first-child td:nth-child(7) .select-trigger').click(); // 收起下拉
   await page.waitForTimeout(150);
-  // 矮视口 + 最后一行:仍放正下方(不上翻),高度自适应内部滚动(12 号 §3.4);col7 当前值仍为操作态
+  // 矮视口 + 最后一行:仍放正下方(不上翻),高度自适应内部滚动(22 号 §3.4);col7 当前值仍为操作态
   await page.setViewportSize({ width: 1298, height: 311 });
   await page.waitForTimeout(250);
   await drawer.locator('.js-drawer-param-tbody tr:last-child td:nth-child(7) .select-trigger').click();
@@ -257,7 +257,7 @@ const { chromium } = require('playwright');
     const body = el.querySelector('.drawer-body');
     const scroller = el.querySelector('.drawer-table-scroll');
     const table = el.querySelector('.drawer-param-table');
-    // 滚动条规格断言(12 号 §3.7:10px / thumb N3)
+    // 滚动条规格断言(22 号 §3.7:10px / thumb N3)
     const bar = getComputedStyle(scroller, '::-webkit-scrollbar');
     const thumb = getComputedStyle(scroller, '::-webkit-scrollbar-thumb');
     return {
@@ -370,7 +370,7 @@ const { chromium } = require('playwright');
   const applyClosed = !(await applyDrawer.evaluate(el => el.classList.contains('open')));
   const applyToast = (await page.locator('#message-toast').textContent()).trim();
 
-  // 表单响应式:抽屉 >960 两列;≤960 单列且输入框最宽 640(12 号 §3.7)
+  // 表单响应式:抽屉 >960 两列;≤960 单列且输入框最宽 640(22 号 §3.7)
   await pane.locator('.js-param-create').click();
   await page.waitForTimeout(400);
   const drawerResponsive = {};

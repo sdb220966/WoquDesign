@@ -236,7 +236,7 @@
 - **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/cluster-list.html`（「集群列表」tab；含 Playwright 回归 `scroll-test/`，22 项覆盖固定列/阴影/子表）。
 - **子 Tab 轻量列表参考**：`design-md/woqu/prototypes/odm/ob-cluster/param-template/param-template.html`（「集群参数模板」，Figma 170-2，斑马纹平铺表 + `initParamCard` 独立 controller；2026-11-04 起由同页 tab 拆分为独立页面）。
 - **规范来源**：组件层 02–07 各章节；沉淀过程见 `design-md/woqu/HANDOFF.md`。
-- 相关页面模板：`11-Page Pattern - Wizard Page.md`（步骤表单页）、`12-Page Pattern - Drawer Page.md`（抽屉页——列表页上的新建/编辑表单优先走抽屉而非跳转）。
+- 相关页面模板：`21-Page Pattern - Wizard Page.md`（步骤表单页）、`22-Page Pattern - Drawer Page.md`（抽屉页——列表页上的新建/编辑表单优先走抽屉而非跳转）。
 
 ## 附录 A:列表页生成描述模板(无设计稿生成)
 

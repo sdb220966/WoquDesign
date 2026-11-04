@@ -223,7 +223,7 @@
       min-height: 0;
     }
     /* =========================================================
-       全局滚动条标准(06 §4.7.4 / 12 号 §3.7 同源;2026-10 定稿 12px)
+       全局滚动条标准(06 §4.7.4 / 22 号 §3.7 同源;2026-10 定稿 12px)
        通配所有元素:任何 overflow 滚动容器(表格/侧边栏/下拉/抽屉/文档)零配置统一,
        新增滚动容器无需再挂样式。thumb 默认 N3、hover/active N5、透明轨道、radius 6;
        Firefox 经 scrollbar-color 取默认色(不支持 hover 变色)。
@@ -1695,7 +1695,7 @@
        列宽 = 设计稿 240/300/120×5/92(分母 1232)的百分比 → 窗口化等比收缩(参考页标准),
        min-width 960px 为 8 列内容下限。横向滚动发生在表格自己的滚动容器
        .drawer-table-scroll 上(滚动条贴表格底部,不在抽屉 body;参考页标准)。
-       滚动条样式由全局滚动条标准接管(通配规则,12 号 §3.7)。 */
+       滚动条样式由全局滚动条标准接管(通配规则,22 号 §3.7)。 */
     .drawer-table-scroll { overflow-x: auto; }
     .drawer-param-table { width: 100%; min-width: 960px; table-layout: fixed; border-collapse: collapse; font-size: 14px; line-height: 22px; }
     .drawer-param-table th {
@@ -3494,7 +3494,7 @@
       if (takeoverBtn) takeoverBtn.addEventListener('click', () => {
         showToast('info', '接管集群（演示）');
       });
-      // 「创建集群」→ 跳转独立向导页(向导已拆分至 ../ob-cluster/cluster-list/create-cluster.html,见 11-Page Pattern - Wizard Page.md)
+      // 「创建集群」→ 跳转独立向导页(向导已拆分至 ../ob-cluster/cluster-list/create-cluster.html,见 21-Page Pattern - Wizard Page.md)
       q('.js-create').addEventListener('click', () => { window.location.href = '../ob-cluster/cluster-list/create-cluster.html'; });
 
       // 初次渲染

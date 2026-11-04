@@ -180,7 +180,7 @@ DOM 说明：
 
 - **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/remove-cluster.html`（Figma 414-16114）；验证 `scroll-test/capture-remove-cluster.js`（44 断言：入口导航、结构、交互、退出路径、整页截图）；与设计文件像素对比 `scroll-test/render-remove-expanded.js` + `remove-cluster-expanded.png`；footer-bar `scroll-test/footer-align-check.png`。
 - **组件规格**：**03 §2.9 FooterBar**（停靠操作栏）/ 03 §2.2 按钮禁用 / §2.3 尺寸 / §2.7 char-2 / §2.4 图标交互；04 §4 面包屑 / §5 分页 / §7.8.4（导航场景注）；06 §3.3 section-title 标准 / §3.5 基础信息卡片 / §4.4 表格行高 + inline-flex 规则 + 树形父行 / §4 表格；07 §4.1 Alert（定稿）/ §4.3 Message。
-- 相关页面模板：`10-Page Pattern - List Page.md`（发起宿主）、`11-Page Pattern - Wizard Page.md`（多步创建——确认页是其破坏性对应面；同款停靠 footer-bar）、`12-Page Pattern - Drawer Page.md`（轻量确认替代形态）。
+- 相关页面模板：`20-Page Pattern - List Page.md`（发起宿主）、`21-Page Pattern - Wizard Page.md`（多步创建——确认页是其破坏性对应面；同款停靠 footer-bar）、`22-Page Pattern - Drawer Page.md`（轻量确认替代形态）。
 
 ## 附录 A:描述页生成描述模板(无设计稿生成)
 
@@ -218,7 +218,7 @@ DOM 说明：
 - 提交反馈:〔toast 文案〕〔缺省:成功提示后返回来源列表〕
 
 5. 差异声明
-- 与 13 号标准不一致的点:〔无 | 逐条列出〕〔缺省:无(全按 13 号默认:面包屑 12/18/8、
+- 与 23 号标准不一致的点:〔无 | 逐条列出〕〔缺省:无(全按 23 号默认:面包屑 12/18/8、
   卡片两型 20/16、desc 列距 32、行高 46/38、thead 白底、footer-bar 64/左 216)〕
 ```
 

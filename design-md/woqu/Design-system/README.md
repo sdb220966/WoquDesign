@@ -30,7 +30,7 @@
 
 组件怎么长、怎么交互(页内动效/页面间路径)——尺寸/状态/Token/行为,跨产品共享。页面模板层通过 § 编号引用本层,**永不复制**其内容。
 
-> 组件层 10 与页面模板层 `10-page-patterns/` 的 10(List Page)编号并存,按层消歧:组件层文档称「交互 10」;页面模板沿用「10 号模板」。
+> 编号分层:组件层 00–10,页面模板层 20–24(`20-page-patterns/`,从 25 续编),两段不重叠,「N 号」引用全程唯一(如「22 号 §3.4」= 抽屉页模板)。
 
 | # | 文件 | 内容 | 状态 | Owner |
 |---|------|------|------|-------|
@@ -47,17 +47,17 @@
 | 09 | [09-Interaction Specifications.md](./09-Interaction%20Specifications.md) | 交互规范(动效三档 / z-index 分段体系 / 浮层行为 / 焦点键盘 / 时机 / 无障碍) | ✅ 已完成 | `@TBD` |
 | 10 | [10-Interaction Paths.md](./10-Interaction%20Paths.md) | 交互路径规范(页面/功能级:形态判据 / 导航入口与返回 / 跨页流转 / 路径闭环验收;09 的姊妹篇——09 管页内微观,10 管跨页宏观) | ✅ 已完成 | `@TBD` |
 
-### 2.2 页面模板层(10–14,[10-page-patterns/](./10-page-patterns/) 子目录)
+### 2.2 页面模板层(20–24,[20-page-patterns/](./20-page-patterns/) 子目录)
 
-页面怎么组装——解剖结构/装配规则/反模式/验收清单,引用组件层章节号。新增页面类型在此层续编(15、16、…)。
+页面怎么组装——解剖结构/装配规则/反模式/验收清单,引用组件层章节号。新增页面类型在此层续编(25、26、…)。
 
 | # | 文件 | 内容 | 状态 | Owner |
 |---|------|------|------|-------|
-| 10 | [10-Page Pattern - List Page.md](./10-page-patterns/10-Page%20Pattern%20-%20List%20Page.md) | 页面模板:列表页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
-| 11 | [11-Page Pattern - Wizard Page.md](./10-page-patterns/11-Page%20Pattern%20-%20Wizard%20Page.md) | 页面模板:步骤表单页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
-| 12 | [12-Page Pattern - Drawer Page.md](./10-page-patterns/12-Page%20Pattern%20-%20Drawer%20Page.md) | 页面模板:抽屉页(滑入动画/面板结构/内嵌编辑表/窗口化弹性,组件规格引用 07 §4.2) | ✅ 已完成 | `@TBD` |
-| 13 | [13-Page Pattern - Confirm Page.md](./10-page-patterns/13-Page%20Pattern%20-%20Confirm%20Page.md) | 页面模板:高危操作确认页(面包屑/描述列表/只读实体表/决策开关/底部提交,组件规格引用 04 §4 / 07 §4.1 / 06 §4) | ✅ 已完成 | `@TBD` |
-| 14 | [14-Page Pattern - Form Page.md](./10-page-patterns/14-Page%20Pattern%20-%20Form%20Page.md) | 页面模板:单页创建(无步骤条整页表单;分区栅格/字段级标准引用 05/吸底操作栏引用 03 §2.9/形态选择指引 §1.2;参考实现 `prototypes/odm/ob-cluster/cluster-list/create-alert-rule.html`) | ✅ 已完成 | `@TBD` |
+| 20 | [20-Page Pattern - List Page.md](./20-page-patterns/20-Page%20Pattern%20-%20List%20Page.md) | 页面模板:列表页(组合层规范,引用 00–10 章节号) | ✅ 已完成 | `@TBD` |
+| 21 | [21-Page Pattern - Wizard Page.md](./20-page-patterns/21-Page%20Pattern%20-%20Wizard%20Page.md) | 页面模板:步骤表单页(组合层规范,引用 00–10 章节号) | ✅ 已完成 | `@TBD` |
+| 22 | [22-Page Pattern - Drawer Page.md](./20-page-patterns/22-Page%20Pattern%20-%20Drawer%20Page.md) | 页面模板:抽屉页(滑入动画/面板结构/内嵌编辑表/窗口化弹性,组件规格引用 07 §4.2) | ✅ 已完成 | `@TBD` |
+| 23 | [23-Page Pattern - Confirm Page.md](./20-page-patterns/23-Page%20Pattern%20-%20Confirm%20Page.md) | 页面模板:高危操作确认页(面包屑/描述列表/只读实体表/决策开关/底部提交,组件规格引用 04 §4 / 07 §4.1 / 06 §4) | ✅ 已完成 | `@TBD` |
+| 24 | [24-Page Pattern - Form Page.md](./20-page-patterns/24-Page%20Pattern%20-%20Form%20Page.md) | 页面模板:单页创建(无步骤条整页表单;分区栅格/字段级标准引用 05/吸底操作栏引用 03 §2.9/形态选择指引 §1.2;参考实现 `prototypes/odm/ob-cluster/cluster-list/create-alert-rule.html`) | ✅ 已完成 | `@TBD` |
 
 其他文档:[Woqu-Design-System-开发分享.md](./Woqu-Design-System-开发分享.md) — 给开发同事的介绍文档(why & how)。
 
@@ -73,12 +73,12 @@
 
 | 产品 | 模块 | 域(Tab) | 页面 | 对应页面模板 |
 |------|------|----------|------|--------------|
-| ODM | ob-cluster | 集群列表 | [cluster-list.html](../prototypes/odm/ob-cluster/cluster-list/cluster-list.html) | 10-List Page |
-| ODM | ob-cluster | 集群列表(操作页) | [create-cluster.html](../prototypes/odm/ob-cluster/cluster-list/create-cluster.html) | 11-Wizard Page |
-| ODM | ob-cluster | 集群列表(操作页) | [remove-cluster.html](../prototypes/odm/ob-cluster/cluster-list/remove-cluster.html) | 13-Confirm Page |
-| ODM | ob-cluster | 集群列表(操作页) | [create-alert-rule.html](../prototypes/odm/ob-cluster/cluster-list/create-alert-rule.html) | 14-Form Page |
-| ODM | ob-cluster | 集群参数模板 | [param-template.html](../prototypes/odm/ob-cluster/param-template/param-template.html) | 10-List Page + 12-Drawer |
-| ODM | ob-tenant | — | [ob-tenant.html](../prototypes/odm/ob-tenant/ob-tenant.html) | 10-List Page |
+| ODM | ob-cluster | 集群列表 | [cluster-list.html](../prototypes/odm/ob-cluster/cluster-list/cluster-list.html) | 20-List Page |
+| ODM | ob-cluster | 集群列表(操作页) | [create-cluster.html](../prototypes/odm/ob-cluster/cluster-list/create-cluster.html) | 21-Wizard Page |
+| ODM | ob-cluster | 集群列表(操作页) | [remove-cluster.html](../prototypes/odm/ob-cluster/cluster-list/remove-cluster.html) | 23-Confirm Page |
+| ODM | ob-cluster | 集群列表(操作页) | [create-alert-rule.html](../prototypes/odm/ob-cluster/cluster-list/create-alert-rule.html) | 24-Form Page |
+| ODM | ob-cluster | 集群参数模板 | [param-template.html](../prototypes/odm/ob-cluster/param-template/param-template.html) | 20-List Page + 22-Drawer |
+| ODM | ob-tenant | — | [ob-tenant.html](../prototypes/odm/ob-tenant/ob-tenant.html) | 20-List Page |
 
 Playwright 回归套件在根级 [`scroll-test/`](../scroll-test/)(跨模块共用,不随模块归档)。
 

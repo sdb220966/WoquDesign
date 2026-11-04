@@ -222,7 +222,7 @@
       min-height: 0;
     }
     /* =========================================================
-       全局滚动条标准(06 §4.7.4 / 12 号 §3.7 同源;2026-10 定稿 12px)
+       全局滚动条标准(06 §4.7.4 / 22 号 §3.7 同源;2026-10 定稿 12px)
        通配所有元素:任何 overflow 滚动容器零配置统一,
        新增滚动容器无需再挂样式。thumb 默认 N3、hover/active N5、透明轨道、radius 6;
        Firefox 经 scrollbar-color 取默认色(不支持 hover 变色)。
@@ -593,7 +593,7 @@
     .message-toast.error .msg-icon { color: var(--color-error); }
     /* =========================================================
        创建集群 表单页(create-cluster.html)—— 独立步骤向导页,
-       顶部/左侧导航不变,主内容为分步表单。 11-Page Pattern - Wizard Page.md
+       顶部/左侧导航不变,主内容为分步表单。 21-Page Pattern - Wizard Page.md
     ========================================================= */
     .view-create { padding: 0; }
     .cf-card { width: 100%; background: #fff; border-radius: 8px; box-shadow: var(--shadow-1-down); }
@@ -1956,7 +1956,7 @@
       if (activeMenu && pageTitle) pageTitle.textContent = activeMenu.textContent.trim();
 
       /* =========================================================
-         创建集群向导(独立页面版) — 11-Page Pattern - Wizard Page.md
+         创建集群向导(独立页面版) — 21-Page Pattern - Wizard Page.md
          全部监听器只在顶层绑定一次。旧内嵌版本随 initClusterCard 对
          list/demo 两个 pane 各执行一次而双绑,导致「下一步」一次跳两级、
          密码显隐开关连点两次互相抵消;拆分为独立页面后顺带修复。

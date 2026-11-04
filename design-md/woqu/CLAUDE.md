@@ -9,7 +9,7 @@ This project contains the **Woqu Design System** specification documents and gen
 ```
 woqu/
 ├── CLAUDE.md                # This file
-├── Design-system/           # Spec layer (00–09 + 10-page-patterns/, shared across products; NO HTML pages here)
+├── Design-system/           # Spec layer (00–10 + 20-page-patterns/, shared across products; NO HTML pages here)
 │   ├── 00-DESIGN.md         # Design principles (Natural, Certain, Meaningful, Growing)
 │   ├── 01-Foundations.md    # Color system, typography, spacing, radius, shadows
 │   ├── 02-Layout Guidelines.md  # T-shaped layout, 24-col grid, responsive breakpoints
@@ -21,26 +21,26 @@ woqu/
 │   ├── 07-Feedback Components.md      # Feedback component specs
 │   ├── 08-Chart Specifications.md     # Chart design specs (placeholder)
 │   ├── 09-Interaction Specifications.md # Interaction specs (motion/z-index/overlay/focus/timing/a11y)
-│   ├── 10-Interaction Paths.md          # Page/feature interaction paths (form criterion / nav exits / transitions / closure) — component layer 10; page-patterns keeps its own 10–14
-│   ├── 10-page-patterns/       # Page template layer (composition; numbering continues 15, 16, …)
-│   │   ├── 10-Page Pattern - List Page.md   # List page
-│   │   ├── 11-Page Pattern - Wizard Page.md # Wizard / step form page
-│   │   ├── 12-Page Pattern - Drawer Page.md # Drawer page
-│   │   ├── 13-Page Pattern - Confirm Page.md # Destructive confirm page
-│   │   └── 14-Page Pattern - Form Page.md   # Single-page create form
+│   ├── 10-Interaction Paths.md          # Page/feature interaction paths (form criterion / nav exits / transitions / closure) — component layer 10; page-patterns keeps its own 20–24
+│   ├── 20-page-patterns/       # Page template layer (composition; numbering continues 25, 26, …)
+│   │   ├── 20-Page Pattern - List Page.md   # List page
+│   │   ├── 21-Page Pattern - Wizard Page.md # Wizard / step form page
+│   │   ├── 22-Page Pattern - Drawer Page.md # Drawer page
+│   │   ├── 23-Page Pattern - Confirm Page.md # Destructive confirm page
+│   │   └── 24-Page Pattern - Form Page.md   # Single-page create form
 │   └── README.md            # Collaboration entry + file index (§2 grouped by layer, §3 prototype page index)
 ├── prototypes/              # Generated HTML prototypes: product → module → tab-domain
 │   └── odm/                 # Product: ODM
 │       ├── ob-cluster/      # Module: OB cluster
 │       │   ├── cluster-list/            # Tab domain「集群列表」
-│       │   │   ├── cluster-list.html   # Cluster list main page (10-List Page)
-│       │   │   ├── create-cluster.html # Create-cluster wizard (11-Wizard Page)
-│       │   │   ├── remove-cluster.html # Remove-cluster confirm page (13-Confirm Page)
-│       │   │   └── create-alert-rule.html # Alert-rule form page (14-Form Page)
+│       │   │   ├── cluster-list.html   # Cluster list main page (20-List Page)
+│       │   │   ├── create-cluster.html # Create-cluster wizard (21-Wizard Page)
+│       │   │   ├── remove-cluster.html # Remove-cluster confirm page (23-Confirm Page)
+│       │   │   └── create-alert-rule.html # Alert-rule form page (24-Form Page)
 │       │   └── param-template/          # Tab domain「集群参数模板」
-│       │       └── param-template.html # Param-template page (10-List + 12-Drawer)
+│       │       └── param-template.html # Param-template page (20-List + 22-Drawer)
 │       └── ob-tenant/       # Module: OB tenant (single page, no tabs)
-│           └── ob-tenant.html          # Tenant list page (10-List Page)
+│           └── ob-tenant.html          # Tenant list page (20-List Page)
 ├── scroll-test/             # Playwright regression suite (cross-module, root level)
 └── HANDOFF*.md              # Session handoff docs: design-decision history (historical paths kept as-is)
 ```
@@ -59,7 +59,7 @@ woqu/
 ## Spec Layering (Two Layers)
 
 - **Component layer (`00`–`10`)**: how each component looks/behave — sizes, states, tokens; `09` = in-page micro-interactions, `10-Interaction Paths` = cross-page/feature macro paths.
-- **Page pattern layer (`10-page-patterns/`, `10`+)**: how regions compose into a page type — anatomy, assembly rules, anti-patterns, acceptance checklist. Composition docs **reference** component specs by § number and **never duplicate** their content.
+- **Page pattern layer (`20-page-patterns/`, `20`+)**: how regions compose into a page type — anatomy, assembly rules, anti-patterns, acceptance checklist. Composition docs **reference** component specs by § number and **never duplicate** their content.
 
 ## Design Tokens (Quick Reference)
 
@@ -97,7 +97,7 @@ woqu/
 ## Spec File Reading Order
 
 When implementing a new page, read specs in this order:
-1. The matching **Page Pattern** doc first (in `Design-system/10-page-patterns/`) — `10-List Page` for list pages, `11-Wizard Page` for step form pages, `12-Drawer Page` for drawer forms, `13-Confirm Page` for destructive confirmations, `14-Form Page` for single-page create forms (anatomy + checklist)
+1. The matching **Page Pattern** doc first (in `Design-system/20-page-patterns/`) — `20-List Page` for list pages, `21-Wizard Page` for step form pages, `22-Drawer Page` for drawer forms, `23-Confirm Page` for destructive confirmations, `24-Form Page` for single-page create forms (anatomy + checklist)
 2. `01-Foundations.md` — color tokens, typography, spacing
 3. `02-Layout Guidelines.md` — page structure, grid, responsive rules
 4. `03-General.md` — buttons, icons
@@ -111,8 +111,8 @@ When a change to a prototype page (e.g. `prototypes/odm/ob-cluster/cluster-list/
 | Rule kind | Write-back target |
 |---|---|
 | Component-level (a component's size / state / behavior) | The owning `00`–`09` component spec (correct § section) |
-| Composition-level (region layout, assembly, page-type-specific rule) | The matching page-type doc in `Design-system/10-page-patterns/`: `10-List Page` / `11-Wizard Page` / `12-Drawer Page` / `13-Confirm Page` / `14-Form Page` |
-| New page type emerges (dashboard, detail page, …) | Create the next numbered Page Pattern doc in `10-page-patterns/` (15, 16, …; same five-part structure: anatomy / assembly / page rules / anti-patterns / checklist) |
+| Composition-level (region layout, assembly, page-type-specific rule) | The matching page-type doc in `Design-system/20-page-patterns/`: `20-List Page` / `21-Wizard Page` / `22-Drawer Page` / `23-Confirm Page` / `24-Form Page` |
+| New page type emerges (dashboard, detail page, …) | Create the next numbered Page Pattern doc in `20-page-patterns/` (15, 16, …; same five-part structure: anatomy / assembly / page rules / anti-patterns / checklist) |
 | User-stated preference or correction | Also save to auto-memory |
 
 Rules:

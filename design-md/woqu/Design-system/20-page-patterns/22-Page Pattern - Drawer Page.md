@@ -202,4 +202,4 @@ DOM 说明：
 - **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/param-template/param-template.html` 新建/复制/应用模板抽屉(2026-11-04 起 params tab 已拆分为本独立页面;Figma 226-18821/250-27880/234-15350)；验证 `scroll-test/capture-param-drawer.js`（滑入状态、结构、窗口化下限）。
 - **交互基线（生产参考页）**：OCP `/tenant?tab=parameterTemplate`「新建租户参数模板」；帧捕获脚本 `scroll-test/ref-tenant-capture.js` / `ref-tenant-detail.js`；滚动模式验证（独立面板、461px 视口）`scroll-test/ref-scrollmode.js`。
 - **组件规格**：07 §4.2 Drawer（分档/动效/遮罩/关闭）、07 §4.4 关闭路径、07 §4.3 Message、05 §9 Form、05 §5.1 Select。
-- 相关页面模板：`10-Page Pattern - List Page.md`（典型宿主）、`11-Page Pattern - Wizard Page.md`（多步流程的替代——单表单任务优先用抽屉）。
+- 相关页面模板：`20-Page Pattern - List Page.md`（典型宿主）、`21-Page Pattern - Wizard Page.md`（多步流程的替代——单表单任务优先用抽屉）。

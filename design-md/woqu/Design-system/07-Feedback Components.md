@@ -167,7 +167,7 @@ Alert 用于页面内持久、非模态的信息提示，适合展示风险提�
 | 备份策略未配置 | 使用 Info Alert 引导配置 |
 | 许可证即将过期 | 使用 Warning Banner |
 | 任务失败原因说明 | 使用 Error Alert 并提供查看日志入口 |
-| 高危操作确认页（移除集群） | 满宽多行 Warning Alert：3 条编号风险说明、无关闭（`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/remove-cluster.html`，Figma 414-16114；页面组装规则见 13 号 §3.3） |
+| 高危操作确认页（移除集群） | 满宽多行 Warning Alert：3 条编号风险说明、无关闭（`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/remove-cluster.html`，Figma 414-16114；页面组装规则见 23 号 §3.3） |
 
 ### 4.2 Drawer 抽屉
 
@@ -195,7 +195,7 @@ Drawer 用于从页面边缘滑出的临时面板，适合承载详情查看、�
 - 多层 Drawer 应谨慎使用，避免形成复杂嵌套。
 - 复杂内容建议在关闭后销毁内部状态，避免再次打开时残留旧表单数据。
 
-> **页面级组装**（表单栅格、内嵌编辑表、添加行、操作区、窗口化弹性收缩等抽屉页组合规则）见 **`12-Page Pattern - Drawer Page.md`**，本节只保留组件本体规格。
+> **页面级组装**（表单栅格、内嵌编辑表、添加行、操作区、窗口化弹性收缩等抽屉页组合规则）见 **`22-Page Pattern - Drawer Page.md`**，本节只保留组件本体规格。
 
 内部产品示例：
 
