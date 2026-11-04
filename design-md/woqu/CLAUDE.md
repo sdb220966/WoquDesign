@@ -21,6 +21,7 @@ woqu/
 │   ├── 07-Feedback Components.md      # Feedback component specs
 │   ├── 08-Chart Specifications.md     # Chart design specs (placeholder)
 │   ├── 09-Interaction Specifications.md # Interaction specs (motion/z-index/overlay/focus/timing/a11y)
+│   ├── 10-Interaction Paths.md          # Page/feature interaction paths (form criterion / nav exits / transitions / closure) — component layer 10; page-patterns keeps its own 10–14
 │   ├── 10-page-patterns/       # Page template layer (composition; numbering continues 15, 16, …)
 │   │   ├── 10-Page Pattern - List Page.md   # List page
 │   │   ├── 11-Page Pattern - Wizard Page.md # Wizard / step form page
@@ -49,7 +50,7 @@ woqu/
 - **New page** → `prototypes/<product-code>/<module-code>/<page>.html` (kebab-case); do NOT put HTML pages in `Design-system/`
 - **New module** → create `prototypes/<product-code>/<module-code>/`; **new product** → create `prototypes/<product-code>/`
 - **Tab-domain subdirectories**: when one module page hosts multiple tabs, split into `prototypes/<product>/<module>/<tab-domain>/<page>.html` — one directory per tab, the main page named after the tab (e.g. `cluster-list/cluster-list.html`), the tab's action pages (wizard/confirm/form) beside it. Drawers/modals stay embedded in their host page, never standalone files. The tab bar is duplicated on every page with itself active; switching tab = `location.href` to the sibling domain (`../<other-domain>/<page>.html`). No runtime coupling between domains — shell/tokens are duplicated per the self-contained convention
-- **Page vs overlay rule (interaction-form criterion)**: whether an action becomes a standalone page is decided ONLY by whether the **content-area list region gets replaced** — replaced (URL jump, list gone) → NEW page: a standalone HTML placed in the tab-domain directory that triggers it, same level as the domain's main page (wizard / confirm / form / detail pages). List region stays (modal / drawer / popover / toast overlaying the list) → embedded in the host page file, never a standalone file. A new page that later grows its own sub-tabs graduates into its own tab-domain directory
+- **Page vs overlay rule (interaction-form criterion)**: whether an action becomes a standalone page is decided ONLY by whether the **content-area list region gets replaced** — replaced (URL jump, list gone) → NEW page: a standalone HTML placed in the tab-domain directory that triggers it, same level as the domain's main page (wizard / confirm / form / detail pages). List region stays (modal / drawer / popover / toast overlaying the list) → embedded in the host page file, never a standalone file. A new page that later grows its own sub-tabs graduates into its own tab-domain directory. Authoritative wording: `Design-system/10-Interaction Paths.md` § 2 (nav exits / page transitions / closure checklist live there too)
 - **Reorg thresholds**: revisit the directory structure when a tab-domain exceeds ~10 HTML files or a module exceeds ~8 tab-domain directories
 - **Cross-page links**: same-directory pages use relative filenames; cross-directory links use `../<dir>/<page>.html`
 - **Regression scripts** live in root `scroll-test/` (cross-module, not per-module)
@@ -57,8 +58,8 @@ woqu/
 
 ## Spec Layering (Two Layers)
 
-- **Component layer (`00`–`09`)**: how each component looks/behave — sizes, states, tokens.
-- **Page pattern layer (`10`+)**: how regions compose into a page type — anatomy, assembly rules, anti-patterns, acceptance checklist. Composition docs **reference** component specs by § number and **never duplicate** their content.
+- **Component layer (`00`–`10`)**: how each component looks/behave — sizes, states, tokens; `09` = in-page micro-interactions, `10-Interaction Paths` = cross-page/feature macro paths.
+- **Page pattern layer (`10-page-patterns/`, `10`+)**: how regions compose into a page type — anatomy, assembly rules, anti-patterns, acceptance checklist. Composition docs **reference** component specs by § number and **never duplicate** their content.
 
 ## Design Tokens (Quick Reference)
 
