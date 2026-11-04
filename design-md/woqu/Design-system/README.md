@@ -66,6 +66,8 @@
 
 可交互 HTML 原型统一放在 [`design-md/woqu/prototypes/`](../prototypes/) 下,按 **产品 → 模块 → 域(Tab)** 目录组织,与 Design-system 规范层分离。模块内单页多 tab 超限时按 tab 域拆子目录(主页面=tab 名,tab 的操作页与主页面同层,见 CLAUDE.md 目录约定):
 
+> **页面 vs 浮层落位判据**:点击操作后**内容区域列表被替换**(URL 跳转)→ 独立页面,入触发它的域目录;列表仍在、仅浮出**弹窗/抽屉/气泡**→ 内嵌宿主页面文件,永不独立成文件。
+
 | 产品 | 模块 | 域(Tab) | 页面 | 对应页面模板 |
 |------|------|----------|------|--------------|
 | ODM | ob-cluster | 集群列表 | [cluster-list.html](../prototypes/odm/ob-cluster/cluster-list/cluster-list.html) | 10-List Page |
