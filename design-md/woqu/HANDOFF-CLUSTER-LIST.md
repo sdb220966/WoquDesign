@@ -1,9 +1,9 @@
 # HANDOFF — cluster-list.html 列表页(继续修改上下文)
 
-> 更新时间:2026-11-02 · 移除集群确认页会话(工作区未提交)
+> 更新时间:2026-11-03 · 移除集群确认页 + 组件标准定稿(已提交 e3b5eda)
 > 用途:新开 Claude 会话继续修改 cluster-list.html 时先读本文件
 > 关联文档:`HANDOFF-CREATE-CLUSTER.md`(向导拆分会话)、`HANDOFF-FONT-REPLACE.md`(字体替换)
-> Git 基线:`20d6087` → `1e09377` → `bd89c4e`(新建模板抽屉)→ `b2ca331`(复制/应用模板+修改密码 Modal)→ main → **工作区:remove-cluster.html 确认页(未提交)**
+> Git 基线:`20d6087` → `1e09377` → `bd89c4e` → `b2ca331` → `f6b8a71`(移除集群页+13号初版)→ `e3b5eda`(样式定稿+组件标准批)→ main(工作区干净)
 
 ---
 
@@ -76,7 +76,8 @@ app-content
 |---|---|
 | `20d6087` | create-cluster.html 拆分、10/11 号 Page Pattern 文档、04/05/07/README 规范回写、CLAUDE.md、HANDOFF ×3、verify-*.js ×9、moqu 旧目录清理、.gitignore secrets |
 | `1e09377` | params tab 完整实现、名称单元格双行图标、禁用三色标准、窗口化阴影修复、03/06 规范回写、capture-param-tab.js |
-| (工作区未提交) | **移除集群确认页**(Figma 414-16114):新页 `remove-cluster.html`(独立 HTML,壳层 = cluster-list 最新标准:无 antialiased/滚动条 12px 通配);更多菜单 remove action 由 toast 改为跳转;**13 号 Page Pattern 新建**(`13-Page Pattern - Confirm Page.md`:面包屑/描述列表/只读实体表/嵌套描述块/决策 Switch/底部操作区)+ README 索引;本页新组件样式(面包屑 12px 紧凑版落地 04 §4、Warning Alert 落地 07 §4.1、Descriptions 4 列网格、ip-tag 描边值、ob-block 嵌套描述块、woq-switch 泛化自 pwd-switch)**尚未回写组件层规范(06/07/05),待用户确认**;验证 `scroll-test/capture-remove-cluster.js`(44 断言 + remove-cluster.png)+ `render-remove-expanded.js`(展开内部滚动全页图)+ figmingo compare_html_to_image 像素对比(diff 3.0%,band 峰值 7.9% 为字体渲染与累计 ≤13px 行距差,无结构性差异);cluster-list 回归 22 项全绿 |
+| (已提交 f6b8a71) | **移除集群确认页**(Figma 414-16114):新页 `remove-cluster.html`(独立 HTML,壳层 = cluster-list 最新标准:无 antialiased/滚动条 12px 通配);更多菜单 remove action 由 toast 改为跳转;**13 号 Page Pattern 新建** + README 索引;验证 `scroll-test/capture-remove-cluster.js`(44 断言)+ `render-remove-expanded.js` |
+| (已提交 e3b5eda) | **移除集群页样式定稿 + 组件标准一批**(2026-11-03):footer-bar 吸底(left 216/64/shadow-1-up/上角 8px/按钮 40/滚动条补偿/横滚同步,规范升入 **03 §2.9**)、卡片两型(字段展示 20/无线 vs 标准 ruled 16+通栏线,06 §3.3)、**行高 46/38 强制定稿 + inline-flex vertical-align:top 细则**(06 §4.4)、**基础信息卡片 §3.5**、**Alert §4.1 全类型通用定稿**、树形父行白底+每行分割线(06 §4.4)、表头分割线字段列规则、面包屑 12/18/8、ip-tag 22、ob-block 46+32、13 号全面定稿、09 z99 档;脚本 ref-spin-container/ref-footer-bar/check-row-height |
 | (已提交 bd89c4e) | **新建模板抽屉**(Figma 226-18821):DOM/CSS/JS + capture-param-drawer.js + **12 号 Page Pattern 新建**(`12-Page Pattern - Drawer Page.md`,抽屉页组合规范;07 §4.2 已瘦身为组件本体 + 引用 12)+ README/CLAUDE.md 索引;交互经 OCP 参考页(10.10.210.169:18080)帧捕获对齐;**参考页全量审计(ref-tenant-audit.js)后采纳 3 项**:标题字重 600、关闭图标 16px+24×24 热区(padding 24+热区 24+gap 8 → 标题 x=56)、添加行圆角 6px(12 号 §3.2/§3.5/§6 已记录);**滚动条全局标准统一 12px/N3→hover+active N5**(06 §4.7.4 升格为全局标准 + Token 表,10 号 §2、12 号 §3.7 同步;定稿 12px,早期 10px 记录已过时) |
 | (已提交 b2ca331) | 复制模板抽屉(Figma 250-27880,copy 模式 + PARAM_CATALOG 字典联动)、应用模板窄抽屉(234-15350,560 Small 档共用遮罩)、修改密码 Modal(356-9498,`pwdModalApi` 挂 window)、名称单元格图标接交互、展开按钮 CSS +/−(06 §4.9.8)、状态列健康二态 + 波纹(06 §9.5)、表头 N8/400、移除 antialiased |
 
@@ -139,3 +140,7 @@ app-content
 4. `.js-create` 跳转的 create-cluster.html 与本页共享全局标准——组件改动**双向同步**。
 5. figmingo 插件桥未连接:写画布(import_html_replica / execute_plugin_command)需 Figma 桌面端开启插件;纯读取用 REST 即可。
 6. 抽屉帮助图标(1282944)为纯视觉,未接 tooltip(cluster-list 无 create-cluster 的 cf-popover 基建);「应用至集群」下拉选项 obcluster-01/02 为演示数据。
+
+## 附:列表页生成描述模板(无设计稿生成)
+
+新列表页可**免设计稿、按文字描述生成**:填写模板(页面/表格/数据/操作/特殊交互五段,缺省走本规范默认值)交给 Claude 即可。模板全文见 `Design-system/10-Page Pattern - List Page.md` **附录 A**;填写示例 = 本文件待办 2 的集群列表页描述。
