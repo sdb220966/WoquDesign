@@ -9,9 +9,8 @@ const { chromium } = require('playwright');
   page.on('pageerror', e => console.log('PAGEERROR:', e.message));
   page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE:', m.text()); });
 
-  await page.goto('file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html');
+  await page.goto('file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/param-template/param-template.html');
   await page.waitForTimeout(1500);
-  await page.click('.tab-item[data-tab="params"]');
   await page.waitForTimeout(600);
 
   const pane = page.locator('.tab-pane[data-tab="params"]');
@@ -391,11 +390,11 @@ const { chromium } = require('playwright');
   await page.setViewportSize({ width: 1680, height: 1077 });
   await page.waitForTimeout(250);
 
-  // 修改密码 Modal:关抽屉 → 切回集群列表 tab,行操作「修改密码」→ 居中弹窗(标题/修改对象 sys租户/radio root/强密码开)→ 确定
+  // 修改密码 Modal:关抽屉 → 跳集群列表页(pwd-modal 属 list 域,2026-11-04 tab 拆分),行操作「修改密码」→ 居中弹窗(标题/修改对象 sys租户/radio root/强密码开)→ 确定
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
-  await page.click('.tab-item[data-tab="list"]');
-  await page.waitForTimeout(400);
+  await page.goto('file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list/cluster-list.html');
+  await page.waitForTimeout(800);
   await page.locator('.tab-pane[data-tab="list"] tbody tr:first-child .btn-text[data-row-action="pwd"]').click();
   await page.waitForTimeout(400);
   const pwdClosePos = await page.evaluate(() => {

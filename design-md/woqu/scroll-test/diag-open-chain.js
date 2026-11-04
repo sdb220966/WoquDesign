@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1680, height: 1077 } });
   page.on('pageerror', e => console.log('PAGEERROR:', e.message));
-  await page.goto('file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html');
+  await page.goto('file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list/cluster-list.html');
   await page.waitForTimeout(1500);
   await page.click('.tab-item[data-tab="list"]');
   await page.waitForTimeout(400);

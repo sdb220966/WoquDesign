@@ -6,7 +6,7 @@ const path = require('path');
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-  const url = 'file:///' + path.resolve(__dirname, '../prototypes/odm/ob-cluster/cluster-list.html').replace(/\\/g, '/');
+  const url = 'file:///' + path.resolve(__dirname, '../prototypes/odm/ob-cluster/param-template/param-template.html').replace(/\\/g, '/');   // part1 抽屉 tooltip 属 params 域(2026-11-04 tab 拆分)
   await page.goto(url);
   await page.waitForTimeout(1500); // IconPark bundle 加载
 
@@ -27,8 +27,7 @@ const path = require('path');
     console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + ': ' + got + (ok ? '' : '  (want ' + want + ')'));
   };
 
-  // ---- 1) 打开新建模板抽屉,hover「模板名称」帮助图标 ----
-  await page.click('.tab-item[data-tab="params"]');
+  // ---- 1) 打开新建模板抽屉,hover「模板名称」帮助图标(本页即 params 域,无需切 tab) ----
   await page.click('.js-param-create');
   await page.waitForTimeout(500);
   const icon1 = '#param-create-drawer .drawer-label .label-help';
@@ -83,11 +82,11 @@ const path = require('path');
   const goneOpacity = await page.$eval(tip, el => getComputedStyle(el).opacity);
   expect('移开后最终隐藏', goneOpacity, '0');
 
-  // ---- 3) Modal:新密码帮助图标 ----
+  // ---- 3) Modal:新密码帮助图标(pwd-modal 属 list 域,跳转集群列表页) ----
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
-  await page.click('.tab-item[data-tab="list"]');
-  await page.waitForTimeout(600);
+  await page.goto(url.replace('param-template/param-template.html', 'cluster-list/cluster-list.html'));
+  await page.waitForTimeout(1500);
   await page.click('.data-table tbody tr .btn-text[data-row-action="pwd"]');
   await page.waitForTimeout(400);
   const icon2 = '#pwd-modal .label-help';

@@ -10,7 +10,7 @@ const path = require('path');
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const base = 'file:///' + path.resolve('..').split(path.sep).join('/') + '/';
-  await page.goto(base + 'prototypes/odm/ob-cluster/create-alert-rule.html');
+  await page.goto(base + 'prototypes/odm/ob-cluster/cluster-list/create-alert-rule.html');
   await page.waitForTimeout(900);
 
   const results = [];

@@ -1,7 +1,7 @@
 // capture-load.js — 抓"刚加载"时 th-expand 与首列之间的白色空隙
 const { chromium } = require('@playwright/test');
 const path = require('path');
-const PAGE_URL = 'file:///c:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html';
+const PAGE_URL = 'file:///c:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list/cluster-list.html';
 const SHOT = path.join(__dirname, 'screenshots');
 (async () => {
   const b = await chromium.launch();

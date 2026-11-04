@@ -14,7 +14,7 @@ const path = require('path');
   const ok = (name, cond) => console.log((cond ? 'PASS ' : 'FAIL ') + name);
 
   /* ---------- create-cluster.html ---------- */
-  await page.goto(base + '/prototypes/odm/ob-cluster/create-cluster.html');
+  await page.goto(base + '/prototypes/odm/ob-cluster/cluster-list/create-cluster.html');
   await page.waitForTimeout(900);
   ok('title=创建集群', (await page.title()).includes('创建集群'));
   ok('page-title h1=创建集群', (await page.locator('#page-title').textContent()).trim() === '创建集群');
@@ -56,21 +56,14 @@ const path = require('path');
   ok('取消 → 回 cluster-list.html', page.url().endsWith('cluster-list.html'));
 
   /* ---------- cluster-list.html ---------- */
-  await page.goto(base + '/prototypes/odm/ob-cluster/cluster-list.html');
+  await page.goto(base + '/prototypes/odm/ob-cluster/cluster-list/cluster-list.html');
   await page.waitForTimeout(900);
   ok('列表页标题=集群列表', (await page.title()).includes('集群列表'));
   ok('view-create 已移除', await page.locator('#view-create').count() === 0);
   ok('列表行已渲染', await page.locator('.tab-pane[data-tab="list"] .data-table tbody tr').count() > 0);
   ok('page-title h1=OB 集群', (await page.locator('#page-title').textContent()).trim() === 'OB 集群');
 
-  // demo tab 克隆正常
-  await page.locator('.tab-item[data-tab="demo"]').click();
-  await page.waitForTimeout(300);
-  ok('demo tab 有独立列表', await page.locator('.tab-pane[data-tab="demo"] .data-table tbody tr').count() > 0);
-
-  // 创建集群 → 跳转新页
-  await page.locator('.tab-item[data-tab="list"]').click();
-  await page.waitForTimeout(300);
+  // demo tab 已移除(2026-11-04);创建集群 → 跳转新页
   await page.locator('.js-create').first().click();
   await page.waitForTimeout(500);
   ok('创建集群 → 跳 create-cluster.html', page.url().endsWith('create-cluster.html'));

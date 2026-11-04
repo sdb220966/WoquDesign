@@ -1,0 +1,3395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>集群列表 · Woqu Design</title>
+  <!-- IconPark bundle (03-GeneralProject.md §2.1) — populates window.__iconpark__. ES2019, 1006 icons -->
+  <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_35059_1006.2437dd74f725e0b52e034ff3854da56a.js"></script>
+  <style>
+    /* =========================================================
+       Woqu Design Tokens  ·  01-Foundations.md
+    ========================================================= */
+    :root {
+      /* Neutral - 10 step */
+      --color-neutral-1: #f5f8fc;
+      --color-neutral-2: #f0f3f7;
+      --color-neutral-3: #e3e7ed;
+      --color-neutral-4: #c7cdd8;
+      --color-neutral-5: #a7b0c0;
+      --color-neutral-6: #8590a4;
+      --color-neutral-7: #6b778e;
+      --color-neutral-8: #4e5b74;
+      --color-neutral-9: #27334b;
+      --color-neutral-10: #131d30;
+
+      /* Primary - 6 step, L5 = #005aff default */
+      --color-primary-1: #e5f0ff;
+      --color-primary-2: #b8d4ff;
+      --color-primary-3: #7aadff;
+      --color-primary-4: #3b82ff;
+      --color-primary-5: #005aff;
+      --color-primary-6: #003fcc;
+
+      /* Functional - L1 bg / L5 default */
+      --color-success-bg: #e6faf2;  --color-success: #0ac185;
+      --color-warning-bg: #fff4e5;  --color-warning: #ffa21a;
+      --color-medium-bg:  #fff0e8;  --color-medium:  #ff7937;
+      --color-error-bg:   #fee8e8;  --color-error:   #f53f3f;
+      --color-critical-bg:#f8e6ef;  --color-critical:#b8004e;
+
+      /* Typography */
+      --font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                     "PingFang SC", "Microsoft YaHei", "Noto Sans",
+                     "Helvetica Neue", Arial, sans-serif,
+                     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+      /* Radius */
+      --radius-xs: 2px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      /* Shadows */
+      --shadow-1-down: 0 1px 2px -2px rgba(19,29,48,.06), 0 2px 4px 0 rgba(19,29,48,.04), 0 4px 8px 3px rgba(19,29,48,.02);
+      --shadow-1-up: 0 -1px 2px -2px rgba(19,29,48,.06), 0 -2px 4px 0 rgba(19,29,48,.04), 0 -4px 8px 3px rgba(19,29,48,.02);
+      --shadow-2-down: 0 3px 6px -4px rgba(19,29,48,.09), 0 5px 12px 0 rgba(19,29,48,.07), 0 7px 20px 3px rgba(19,29,48,.05);
+      --shadow-3-down: 0 6px 16px -8px rgba(19,29,48,.12), 0 9px 28px 0 rgba(19,29,48,.09), 0 12px 48px 16px rgba(19,29,48,.06);
+      --shadow-2-left: -3px 0 6px -4px rgba(19,29,48,.09), -5px 0 12px 0 rgba(19,29,48,.07), -7px 0 20px 3px rgba(19,29,48,.05);
+
+      /* Spacing - 8px base grid */
+      --size-xxs: 4px;
+      --size-xs: 8px;
+      --size-sm: 12px;
+
+      /* Sticky action column width — shared by colgroup and shadow overlay */
+      --action-col-width: 128px;
+      /* Sticky left columns: checkbox(40) + name(240) */
+      --sticky-left-width: 280px;
+      --size-md: 16px;
+      --size-lg: 20px;
+      --size-xl: 24px;
+      --size-xxl: 28px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    html { overflow-x: auto; }
+    body {
+      margin: 0;
+      min-width: 1280px;
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      background: var(--color-neutral-1);
+      font-variant-numeric: tabular-nums;
+      /* 不设置 -webkit-font-smoothing(保持默认亚像素渲染,笔画饱满);
+         antialiased 会使 Windows 文字灰阶渲染、笔画变细,与线上参考页观感不符 */
+    }
+    button { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+    ul { margin: 0; padding: 0; list-style: none; }
+
+    /* =========================================================
+       IconPark placeholders  ·  03-General.md §2.1 / 03-GeneralProject.md
+       Sidebar nav uses raw mode (preserve IconPark original colors);
+       Logo uses raw mode (ID 1643180) + wordmark fill #000000 (03-GeneralProject.md §5.4)
+    ========================================================= */
+    .ip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+    .ip-icon svg { display: block; }
+    .ip-icon.fallback svg { width: 1em; height: 1em; }
+
+    /* =========================================================
+       Layout - T-shape  ·  02-Layout Guidelines.md
+       Header 48px + Sidebar 192px + Content padding 24px
+    ========================================================= */
+    .app {
+      position: relative;
+      display: grid;
+      grid-template-columns: 192px 1fr;
+      grid-template-rows: 48px 1fr;
+      grid-template-areas:
+        "header header"
+        "sidebar content";
+      height: 100vh;
+    }
+
+    /* =========================================================
+       Header (48px)  ·  02 §2.3
+    ========================================================= */
+    .app-header {
+      grid-area: header;
+      height: 48px;
+      background: #f5f8fc;
+      border-bottom: 1px solid var(--color-neutral-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 60px; }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 600; color: var(--color-neutral-10);
+    }
+    .brand .brand-logo {
+      height: 24px;
+      width: auto;
+      display: block;
+    }
+    .top-nav { display: flex; gap: 12px; height: 48px; align-items: center; }
+    .top-nav-item {
+      position: relative;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-9);
+      cursor: pointer;
+      height: 48px;
+      line-height: 48px;
+      transition: color .15s ease;
+    }
+    .top-nav-item:hover { color: var(--color-primary-5); }
+    .top-nav-item.active { color: var(--color-primary-5); font-weight: 500; }
+    .top-nav-item.active::after {
+      content: '';
+      position: absolute;
+      left: 20px; right: 20px;
+      bottom: 0;
+      height: 2px;
+      background: var(--color-primary-5);
+      border-radius: 1px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      background: transparent;
+      border: none;
+      color: var(--color-neutral-9);
+      font-size: 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .icon-btn:hover { background: var(--color-neutral-2); color: var(--color-neutral-10); }
+    .icon-btn.icon-only { padding: 0; width: 32px; justify-content: center; border: 1px solid var(--color-neutral-4); }
+    /* 激活态:用于「列管理」等带下拉的图标按钮,下拉打开时显示主色边框 + 主色图标(无背景色) */
+    .icon-btn.icon-only.active {
+      border: 1px solid var(--color-primary-5);
+      color: var(--color-primary-5);
+    }
+    .icon-btn.icon-only.active .ip-icon { color: var(--color-primary-5); }
+    .icon-btn .ip-icon { color: var(--color-neutral-7); font-size: 14px; display: inline-flex; align-items: center; }
+    .icon-btn .ip-icon svg { width: 14px; height: 14px; display: block; }
+
+    .avatar {
+      height: 24px;
+      padding: 0 12px;
+      border-radius: 24px;
+      background: #ffffff;
+      border: 1px solid #c7cdd8;
+      color: var(--color-neutral-9);
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center; justify-content: center;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    /* =========================================================
+       Sidebar (192px)  ·  04-Navigation.md + 03-General.md §2.1
+       Sidebar icons use raw mode (preserve IconPark original colors);
+       default + selected are two distinct icons toggled by CSS.
+    ========================================================= */
+    .app-sidebar {
+      grid-area: sidebar;
+      background: var(--color-neutral-1);
+      padding: 16px 0 16px 16px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    /* =========================================================
+       全局滚动条标准(06 §4.7.4 / 12 号 §3.7 同源;2026-10 定稿 12px)
+       通配所有元素:任何 overflow 滚动容器(表格/侧边栏/下拉/抽屉/文档)零配置统一,
+       新增滚动容器无需再挂样式。thumb 默认 N3、hover/active N5、透明轨道、radius 6;
+       Firefox 经 scrollbar-color 取默认色(不支持 hover 变色)。
+    ========================================================= */
+    *::-webkit-scrollbar { width: 12px; height: 12px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background-color: var(--color-neutral-3); border-radius: 6px; }
+    *::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:active { background-color: var(--color-neutral-5); }
+    * { scrollbar-width: thin; scrollbar-color: var(--color-neutral-3) transparent; }
+    .menu-group { margin-bottom: 8px; }
+    .menu-group + .menu-group {
+      padding-top: 16px;
+      margin-top: 0;
+      border-top: 1px solid transparent;
+      border-image: linear-gradient(90deg, rgb(193, 203, 224) 0%, rgba(193, 203, 224, 0) 100%) 1 / 1 / 0 stretch;
+    }
+    .menu-item {
+      position: relative;
+      height: 40px;
+      line-height: 40px;
+      padding: 0 16px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      border: .5px solid transparent;
+      border-radius: var(--radius-md);
+      transition: all .15s ease;
+    }
+    .menu-item:hover {
+      background-image: linear-gradient(to right, #e3e7ed, #f3f6fc), linear-gradient(90deg, #c7cdd8, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      font-weight: 500;
+    }
+    .menu-item .menu-icon { font-size: 18px; }
+    .menu-item .menu-icon.icon-def { display: inline-flex; }
+    .menu-item .menu-icon.icon-sel { display: none; }
+    .menu-item.active .menu-icon.icon-def,
+    .menu-item.has-sub.has-active .menu-icon.icon-def { display: none; }
+    .menu-item.active .menu-icon.icon-sel,
+    .menu-item.has-sub.has-active .menu-icon.icon-sel { display: inline-flex; }
+
+    .menu-item.active {
+      color: var(--color-primary-5);
+      background-image: linear-gradient(to right, #E5EEFF, #F4F8FF), linear-gradient(90deg, #b3ccff, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      font-weight: 500;
+      border-radius: 8px 0 0 8px;
+      margin-right: 0;
+    }
+
+    /* Sub-menu (level 2)  ·  04-Navigation.md §3.6 */
+    .menu-item.has-sub { position: relative; }
+    .menu-arrow {
+      margin-left: auto;
+      color: var(--color-neutral-7);
+      font-size: 12px;
+      transition: transform .2s ease;
+      flex-shrink: 0;
+    }
+    .menu-item.has-sub.expanded .menu-arrow { transform: rotate(90deg); }
+    .menu-sub {
+      margin-top: -16px;
+      margin-bottom: 16px;
+      padding-top: 4px;
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height .2s ease;
+    }
+    .menu-item.has-sub.expanded + .menu-sub { max-height: 320px; }
+    .menu-sub .menu-item.sub-item {
+      display: block;
+      height: 40px;
+      line-height: 40px;
+      padding: 0 8px 0 28px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      margin: 0 16px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-sub .menu-item.sub-item:hover { color: var(--color-neutral-10); font-weight: 500; }
+    .menu-sub .menu-item.sub-item.active {
+      color: var(--color-primary-5);
+      background-image: linear-gradient(to right, #E5EEFF, #F4F8FF), linear-gradient(90deg, #b3ccff, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      border-radius: var(--radius-md);
+      margin-right: 16px;
+      font-weight: 500;
+    }
+    .menu-item.has-sub.has-active {
+      color: var(--color-primary-5);
+      font-weight: 400;
+      background-image: none;
+    }
+    .menu-item.has-sub.has-active .menu-arrow { color: var(--color-primary-5); }
+
+    /* =========================================================
+       Content area  ·  24px padding
+    ========================================================= */
+    .app-content {
+      grid-area: content;
+      padding: 16px 24px 24px 24px;
+      overflow: auto;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--color-neutral-8);
+      margin-bottom: 12px;
+    }
+    .breadcrumb a { color: var(--color-neutral-8); cursor: pointer; }
+    .breadcrumb a:hover { color: var(--color-primary-5); }
+    .breadcrumb .sep { color: var(--color-neutral-4); }
+    .breadcrumb .current { color: var(--color-neutral-10); font-weight: 500; }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 40px;
+      margin-bottom: 16px;
+    }
+    .tab-nav {
+      display: flex;
+      gap: 24px;
+      height: 34px;
+      padding-bottom: 0px;
+      margin-bottom: 16px;
+    }
+    .tab-item {
+      position: relative;
+      padding-bottom: 12px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      cursor: pointer;
+      transition: color .15s ease;
+    }
+    .tab-item:hover { color: var(--color-primary-5); }
+    .tab-item.active {
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+    .tab-item.active::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 0;
+      height: 2px;
+      background: var(--color-primary-5);
+    }
+    /* Tab panes: only the active pane is shown */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .page-title-row { display: flex; flex-direction: column; gap: 4px; }
+    .page-title {
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--color-neutral-10);
+    }
+    .page-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .page-title-icon {
+      font-size: 14px;
+      color: var(--color-neutral-9);
+      cursor: pointer;
+      display: inline-flex;
+      transition: color .15s ease;
+    }
+    .page-title-icon:hover { color: var(--color-primary-5); }
+    /* hover tooltip「刷新」(06 §7.3 规格 × 参考页实测:白底/N10 14px/22px、
+       padding 6px 8px、圆角 6px、底部箭头、阴影两级)。
+       浮层挂 body 根层(fixed + JS 视口定位,z 1002 高于 sticky 页头,
+       不受任何中间 stacking context 封装);点击 spin 只转图标,tooltip 独立隐藏。 */
+    .page-title-tip {
+      position: fixed;
+      z-index: 1200; /* 高于 sticky 页头(app-header z100)与抽屉(901),低于 toast */
+      display: none;
+      padding: 6px 12px;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(54, 69, 99, .08), 0 3px 6px -4px rgba(54, 69, 99, .12);
+      font-size: 14px;
+      line-height: 22px;
+      font-style: normal;
+      color: var(--color-neutral-10);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .page-title-tip::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: var(--tip-arrow-left, 14px); /* 箭头水平位置由 JS 按触发元素中心设置(默认偏左下) */
+      width: 8px; height: 8px;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    .page-title-tip.show { display: block; }
+    /* =========================================================
+       表单 label 帮助图标 Tooltip  ·  06 §7.3 规格 + 09 §2.3/§6.4 动效
+       白底 14px/22px、padding 6px 12px、圆角 6px、两级阴影、max-width 250、
+       底部箭头 8×8 rotate45;挂 body 根层(fixed + JS 视口定位,
+       z 1200 = 09 §3.2 Tooltip 档,高于抽屉 901 / Modal 1001)。
+       动效:Fast 150ms opacity 淡入淡出(纯属性变化用 ease,09 §2.2),
+       hover 显示延迟 100ms 防扫过闪烁(§6.4)、移开立即隐藏。
+       定位:触发图标上方 8px 水平居中;上方空间不足翻到下方(.below,箭头置顶);
+       近视口边缘整体收拢(边距 8px);箭头水平位置随触发图标居中(钳制内边距 8px)。
+    ========================================================= */
+    .label-help-tip {
+      position: fixed;
+      z-index: 1200;
+      max-width: 250px;
+      padding: 6px 12px;
+      background: #fff;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(54, 69, 99, .08), 0 3px 6px -4px rgba(54, 69, 99, .12);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      /* 常驻 body 用 opacity 显隐(非 display):任意时刻可测量,无「先显后量」时序问题 */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s ease;
+    }
+    .label-help-tip.show { opacity: 1; }
+    .label-help-tip::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: var(--tip-arrow-left, 14px); /* 箭头水平位置由 JS 按触发图标中心设置(钳制在气泡内) */
+      width: 8px; height: 8px;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    /* 翻转到触发元素下方时箭头置顶 */
+    .label-help-tip.below::after { top: -3px; bottom: auto; }
+    /* 点击 spin:旋转至刷新完成(参考页 anticon-spin 同款交互);tooltip 为兄弟元素不受旋转影响 */
+    .page-title-icon.spinning { animation: iconSpin .6s linear infinite; }
+    @keyframes iconSpin { to { transform: rotate(360deg); } }
+    .page-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* =========================================================
+       Buttons  ·  03-General.md
+       large 40 / middle 32 (default) / small 24
+    ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1px solid var(--color-neutral-4);
+      background: #fff;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s ease;
+    }
+    .btn:hover { color: var(--color-primary-5); border-color: var(--color-primary-5); }
+    .btn:active { color: var(--color-primary-6); border-color: var(--color-primary-6); }
+    .btn .ip-icon { color: var(--color-neutral-9); font-size: 14px; }
+    .btn:hover .ip-icon { color: var(--color-primary-5); }
+
+    .btn-primary {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+      color: #fff;
+    }
+    .btn-primary .ip-icon { color: #fff; }
+    .btn-primary:hover .ip-icon { color: #fff; }
+    .btn-primary:hover {
+      background: var(--color-primary-3);
+      border-color: var(--color-primary-3);
+      color: #fff;
+    }
+    .btn-primary:active {
+      background: var(--color-primary-6);
+      border-color: var(--color-primary-6);
+      color: #fff;
+    }
+
+    .btn-text {
+      background: transparent;
+      border-color: transparent;
+      color: var(--color-primary-5);
+      padding: 0 8px;
+    }
+    .btn-text:hover { background: var(--color-primary-1); color: var(--color-primary-5); border-color: transparent; }
+    .btn-text.danger { color: var(--color-error); }
+    .btn-text.danger:hover { background: var(--color-error-bg); }
+    .btn-text .ip-icon { color: inherit; }
+
+    .btn-large { height: 40px; padding: 0 16px; font-size: 16px; }
+    .btn-large .ip-icon { font-size: 16px; }
+    .btn-small { height: 28px; padding: 0 12px; font-size: 14px; }
+    .btn-small .ip-icon { font-size: 14px; }
+
+    /* 按钮禁用态全局标准(03-General.md §2.2):
+       背景 N2 / 边框 N3(比背景深一档,描边可见)/ 文字 N5(再深一档,可读)。
+       Primary 禁用同全局三色(03 §2.2,2026-10 统一,不再单独例外)。 */
+    .btn[disabled] {
+      background: var(--color-neutral-2) !important;
+      border-color: var(--color-neutral-3) !important;
+      color: var(--color-neutral-5) !important;
+      cursor: not-allowed;
+    }
+    .btn[disabled] .ip-icon { color: var(--color-neutral-4) !important; }
+
+    /* 全局按钮标准:2 字按钮文字中间加空格(letter-spacing),
+       3 字及以上不处理。
+       仅适用于"有固定背景区域"的按钮(.btn / .btn-primary / .select-footer-btn 等),
+       纯文字按钮(.btn-text,如 row-actions 里的"编辑""更多")无背景区域,不参与此规则。
+       JS 检测按钮纯文字长度,只为 2 字按钮加 .char-2 类。 */
+    .btn.char-2, .select-footer-btn.char-2 {
+      letter-spacing: 0.25em;
+      text-indent: 0.25em;
+    }
+
+    /* =========================================================
+       Card  ·  06-Data Display.md
+    ========================================================= */
+    .card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-1-down);
+      overflow: hidden;
+    }
+
+    /* =========================================================
+       Filter bar  ·  05-Data Input.md
+    ========================================================= */
+    .filter-bar {
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--color-neutral-3);
+      background: #fff;
+    }
+    .filter-item { display: flex; align-items: center; gap: 8px; }
+    .filter-bar-title {
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--color-neutral-10);
+      flex-shrink: 0;
+    }
+    .filter-label {
+      font-size: 14px;
+      color: var(--color-neutral-8);
+      flex-shrink: 0;
+    }
+
+    .input,
+    .select {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--color-neutral-10);
+      background: #fff;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: all .15s ease;
+      min-width: 180px;
+    }
+    .input:hover, .select:hover { border-color: var(--color-primary-3); }
+    .input:focus, .select:focus {
+      border-color: var(--color-primary-5);
+      box-shadow: 0 0 0 2px var(--color-primary-2);
+    }
+    .input::placeholder { color: var(--color-neutral-4); }
+
+    .input-search { display: flex; align-items: stretch; gap: 0; }
+    .input-search .input { width: 220px; min-width: 220px; flex-shrink: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .input-search-icon {
+      position: relative;
+      left: -1px;
+      color: var(--color-neutral-6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      font-size: 14px;
+      background: transparent;
+      border: 1px solid var(--color-neutral-4);
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      border-top-right-radius: var(--radius-md);
+      border-bottom-right-radius: var(--radius-md);
+      cursor: pointer;
+      transition: color .15s ease, border-color .15s ease;
+    }
+    .input-search-icon:hover { color: var(--color-primary-5); border-color: var(--color-primary-3); }
+    .input-search-icon:active { color: var(--color-primary-6); }
+
+    .filter-spacer { flex: 1; }
+
+    /* Custom dropdown (native option heights unreliable) */
+    .custom-select { position: relative; width: 180px; height: 32px; }
+    .custom-select .select-trigger {
+      position: relative;
+      width: 100%;
+      height: 32px;
+      padding: 0 32px 0 12px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--color-neutral-10);
+      background: #fff;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+      outline: none;
+      transition: all .15s ease;
+    }
+    .custom-select .select-trigger:hover { border-color: var(--color-primary-3); }
+    .custom-select.open .select-trigger {
+      border-color: var(--color-primary-5);
+      box-shadow: 0 0 0 2px var(--color-primary-2);
+    }
+    .custom-select .select-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .custom-select .select-arrow {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-neutral-6);
+      transition: transform .15s ease;
+      pointer-events: none;
+      font-size: 12px;
+      display: inline-flex;
+    }
+    .custom-select.open .select-arrow { transform: translateY(-50%) rotate(180deg); }
+    /* 禁用态(复制模式:引擎版本继承源模板,不可改):灰底灰字、无 hover 反馈、箭头弱化 */
+    .custom-select.disabled .select-trigger {
+      background: var(--color-neutral-2);
+      border-color: var(--color-neutral-3);
+      color: var(--color-neutral-5);
+      cursor: not-allowed;
+    }
+    .custom-select.disabled .select-trigger:hover { border-color: var(--color-neutral-3); }
+    .custom-select.disabled .select-arrow { color: var(--color-neutral-4); }
+
+    .custom-select .select-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2-down);
+      z-index: 200;
+      max-height: 320px;
+      display: none;
+      flex-direction: column;
+    }
+    .custom-select.open .select-dropdown { display: flex; }
+    /* dropup 变体:下拉向上展开(用于分页等位于底部的场景) */
+    .custom-select.dropup .select-dropdown {
+      top: auto;
+      bottom: calc(100% + 4px);
+    }
+    /* 单选下拉沿用旧行为:整个 dropdown 滚动 */
+    .custom-select:not(.multi) .select-dropdown { overflow-y: auto; padding: 4px; }
+    /* 多选下拉:选项区域滚动,操作区域固定 */
+    .custom-select.multi .select-options {
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 4px;
+      /* 6 项以内完整展示(6 × 32px + 8px padding = 200px);
+         超过则内部出现滚动条(滚动条样式由全局标准接管)。 */
+      max-height: 200px;
+    }
+    .custom-select .select-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .custom-select .select-option:hover { background: var(--color-neutral-2); }
+    .custom-select .select-option.selected {
+      background: var(--color-primary-1);
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+    .custom-select .opt-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 浮层态下拉(抽屉内嵌表格的选项框,打开时移挂到 .drawer-body 层,见 setupCreateDrawer):
+       脱离 .custom-select 后代链,后代选择器规则全部失效 —— 此处按单选下拉同规格补全
+       (容器:白底/圆角/阴影/z-index/内滚;选项:flex/32px/hover N2/选中 P1+P5)。 */
+    .select-dropdown-floating {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2-down);
+      z-index: 200;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .select-dropdown-floating .select-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .select-dropdown-floating .select-option:hover { background: var(--color-neutral-2); }
+    .select-dropdown-floating .select-option.selected {
+      background: var(--color-primary-1);
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+
+    /* Multi-select dropdown (状态 filter)
+       视觉 checkbox 由 .select-option.selected 驱动,
+       不使用真实 input,避免点击事件冒泡到 option 处理器。 */
+    .custom-select.multi .select-option.selected {
+      background: var(--color-primary-1);
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+    /* 列管理:选中态只靠 checkbox 表达,选项行不需要背景色 */
+    .custom-select.multi.col-manage .select-option.selected {
+      background: transparent;
+      color: var(--color-neutral-10);
+      font-weight: 400;
+    }
+    /* 列管理:选项排成 2 列,列间距 16px */
+    .custom-select.multi.col-manage .select-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 16px;
+      align-items: center;
+    }
+    /* 列管理:列名单行显示,超长(如「OBServer节点分布」)省略号截断;
+       min-width:0 让 flex 子项可收缩,悬停 title 看全文。 */
+    .custom-select.multi.col-manage .opt-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .custom-select.multi .select-option .checkbox {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: 4px;
+      background: #fff;
+      position: relative;
+      flex-shrink: 0;
+      transition: all .15s ease;
+    }
+    .custom-select.multi .select-option:hover .checkbox { border-color: var(--color-primary-5); }
+    .custom-select.multi .select-option.selected .checkbox {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+    }
+    .custom-select.multi .select-option.selected .checkbox::after {
+      content: '';
+      position: absolute;
+      left: 4px; top: 1px;
+      width: 4px; height: 8px;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(45deg);
+    }
+
+    /* Footer: 重置 / 确定 — 操作区域,固定在底部不滚动 */
+    .custom-select.multi .select-dropdown-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      margin-top: 4px;
+      border-top: 1px solid var(--color-neutral-3);
+      flex-shrink: 0;
+    }
+    .custom-select.multi .select-footer-btn {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    /* 重置:默认灰色(无选中项时);有选中项时变蓝 */
+    .custom-select.multi .select-footer-reset {
+      background: #fff;
+      border: none;
+      color: var(--color-neutral-4);
+    }
+    .custom-select.multi .select-dropdown-footer.has-selection .select-footer-reset {
+      color: var(--color-primary-5);
+    }
+    .custom-select.multi .select-dropdown-footer.has-selection .select-footer-reset:hover {
+      color: var(--color-primary-4);
+    }
+    .custom-select.multi .select-footer-confirm {
+      background: var(--color-primary-5);
+      border: 1px solid var(--color-primary-5);
+      color: #fff;
+    }
+    .custom-select.multi .select-footer-confirm:hover {
+      background: var(--color-primary-3);
+      border-color: var(--color-primary-3);
+    }
+
+    /* =========================================================
+       Table toolbar
+    ========================================================= */
+    .table-toolbar {
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+    }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; }
+    /* 树形表工具条只有右侧,需右对齐 */
+    .toolbar-right { margin-left: auto; }
+    .icon-btn-group { display: flex; align-items: center; gap: 4px; }
+    .toolbar-meta {
+      font-size: 14px;
+      color: var(--color-neutral-8);
+    }
+    .toolbar-meta .count { color: var(--color-neutral-10); }
+
+    /* =========================================================
+       Table  ·  06-Data Display.md
+    ========================================================= */
+    /* outer 作为定位锚点(不滚动),inner(.table-wrap) 才滚动 */
+    /* 阴影放在 outer 上,right: 0 固定在 outer 视口右边缘,不跟随横向滚动 */
+    .table-wrap-outer { position: relative; background: #fff; overflow: clip; }
+    .table-wrap { overflow-x: auto; background: #fff; }
+    /* 操作列左边缘的连贯阴影:用线性渐变精确控制起始位置,
+       避免box-shadow 渲染时最深位置偏移。
+       伪元素紧贴 sticky 列 left edge 左侧,渐变右边缘(最深)
+       精确对齐 sticky 列 left edge。
+       文字到此距离 = padding-left(16px)。 */
+    .table-wrap-outer::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 12px; /* 预留 12px 滚动条高度(全局滚动条标准) */
+      right: var(--action-col-width);
+      width: 24px;
+      background: linear-gradient(to right,
+        rgba(19,29,48,0) 0%,
+        rgba(19,29,48,.04) 35%,
+        rgba(19,29,48,.07) 70%,
+        rgba(19,29,48,.09) 100%);
+      opacity: 0;
+      transition: opacity .2s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .table-wrap-outer.has-right-shadow::after { opacity: 1; }
+
+    /* 左侧 sticky 列(checkbox + name)右边缘的连贯阴影
+       规则同右侧操作列,但投影方向相反(向右扩散)。
+       伪元素紧贴 sticky 左列 right edge 右侧,渐变左边缘(最深)
+       精确对齐 sticky 列 right edge。 */
+    .table-wrap-outer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 12px; /* 预留 12px 滚动条高度(全局滚动条标准) */
+      left: var(--sticky-left-width);
+      width: 24px;
+      background: linear-gradient(to right,
+        rgba(19,29,48,.09) 0%,
+        rgba(19,29,48,.07) 30%,
+        rgba(19,29,48,.04) 65%,
+        rgba(19,29,48,0) 100%);
+      opacity: 0;
+      transition: opacity .2s ease;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .table-wrap-outer.has-left-shadow::before { opacity: 1; }
+    .data-table {
+      width: 100%;
+      min-width: 1500px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+      table-layout: fixed;
+      /* 操作列固定为内容驱动宽 var(--action-col-width);数据列按原比例(分母 90)分配
+         --data-cols(= 表宽 - 操作列)。--data-cols 由 JS updateActionColWidth 写入精确值;
+         此处给默认 1371px(=1500-129,窗口化常见值),避免首帧 JS 未跑时 calc 失效致空 th 列塌缩。 */
+      --data-cols: 1331px;
+    }
+    .data-table thead th {
+      position: relative;
+      box-sizing: content-box; /* 表头行高纯内容 + 分割线在外(06 §4.4,compact 同链继承) */
+      height: 46px;
+      padding: 0 12px 0 16px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--color-neutral-8);
+      background: var(--color-neutral-1);
+      border-bottom: 1px solid var(--color-neutral-3);
+      white-space: nowrap;
+    }
+    /* 表头竖分割线:每个字段列后面(最后一列除外);
+       前置控件列(展开 th-expand / checkbox)自身无线——线从第一个字段后面开始(2026-11-03) */
+    .data-table thead th:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1px;
+      height: 14px;
+      background: #c7cdd8;
+    }
+    .data-table thead th.th-expand::after,
+    .data-table thead th:has(> input.checkbox)::after { content: none; }
+    .data-table thead th .th-sort {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .data-table thead th .th-sort:hover { color: var(--color-primary-5); }
+    .data-table thead th .th-sort-icon {
+      color: var(--color-neutral-5);
+      display: inline-flex;
+      font-size: 12px;
+    }
+    .data-table thead th .th-sort.active .th-sort-icon { color: var(--color-primary-5); }
+    .data-table thead th .th-filter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .data-table thead th .th-filter-icon {
+      font-size: 14px;
+      color: var(--color-neutral-5);
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .data-table tbody tr { transition: background .15s ease; }
+    .data-table tbody tr:hover { background: var(--color-primary-1); }
+    .data-table tbody tr.selected { background: var(--color-primary-1); }
+    .data-table tbody td {
+      padding: 12px 12px 12px 16px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      vertical-align: middle;
+      /* sticky 列(checkbox / name / 操作)有自己的 background 规则,
+         必须和 tr 共用同一套 transition,hover 时才会同步过渡,
+         否则中间列随 tr 渐变、sticky 列瞬间跳变。 */
+      transition: background .15s ease;
+    }
+    .data-table tbody tr:last-child td { border-bottom: 1px solid var(--color-neutral-3); }
+    /* 斑马纹排除树形主表父行(2026-11-03:父行一律白底 + 每行 1px 分割线,见 tree-table 区规则) */
+    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected):not(.tree-parent) > td { background: var(--color-neutral-1); }
+    .data-table.compact tbody td { padding: 8px 16px 12px 8px; font-size: 14px; line-height: 22px; }
+    .data-table.compact thead th { height: 40px; }
+    .data-table thead th:first-child,
+    .data-table tbody td:first-child { padding-left: 24px; padding-right: 0; }
+
+    /* Sticky left columns — checkbox + name (固定在左侧,规则同右侧操作列) */
+    .data-table thead th:first-child,
+    .data-table tbody td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+    /* 第 2 列 sticky(名称列):树形=OB集群(展开列之后),平铺=name(checkbox 之后)。
+       直接子选择器(> thead > tr > / > tbody > tr >)限定主表行,避免误伤嵌套子表第 2 列;
+       left 取首列实测宽 var(--first-col-width)(树形=展开列,平铺=checkbox 40px)。 */
+    .data-table > thead > tr > th:nth-child(2),
+    .data-table > tbody > tr > td:nth-child(2) {
+      position: sticky;
+      left: var(--first-col-width, 40px);
+      z-index: 1;
+    }
+    /* thead 的 sticky 单元格要比 tbody 高一级,遮挡滚动的 tbody 内容 */
+    .data-table > thead > tr > th:first-child,
+    .data-table > thead > tr > th:nth-child(2) { z-index: 2; }
+
+    /* Sticky right action column */
+    .data-table thead th:last-child,
+    .data-table tbody td:last-child {
+      position: sticky;
+      right: 0;
+      z-index: 1;
+      padding-left: 16px;
+      padding-right: 24px;
+    }
+    .data-table thead th:last-child {
+      background: var(--color-neutral-1);
+      z-index: 2;
+    }
+    .data-table tbody td:last-child { background: #fff; }
+    .data-table tbody tr:nth-child(even):not(:hover):not(.selected):not(.tree-parent) td:last-child { background: var(--color-neutral-1); }
+    .data-table tbody tr:hover td:last-child { background: var(--color-primary-1); }
+    .data-table tbody tr.selected td:last-child { background: var(--color-primary-1); }
+
+    /* sticky 左侧两列背景规则(同右侧操作列)。
+       直接子选择器限定主表行,避免误伤嵌套子表行(子表首/末列由其自身规则定义)。 */
+    .data-table > thead > tr > th:first-child,
+    .data-table > thead > tr > th:nth-child(2) { background: var(--color-neutral-1); }
+    .data-table > tbody > tr > td:first-child,
+    .data-table > tbody > tr > td:nth-child(2) { background: #fff; }
+    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected):not(.tree-parent) > td:first-child,
+    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected):not(.tree-parent) > td:nth-child(2) { background: var(--color-neutral-1); }
+    .data-table > tbody > tr:hover > td:first-child,
+    .data-table > tbody > tr:hover > td:nth-child(2) { background: var(--color-primary-1); }
+    .data-table > tbody > tr.selected > td:first-child,
+    .data-table > tbody > tr.selected > td:nth-child(2) { background: var(--color-primary-1); }
+
+    /* 列管理:通过 table 上的 .hide-<key> 类隐藏对应列(col + th + td 三处同步) */
+    .data-table.hide-status [data-col="status"],
+    .data-table.hide-version [data-col="version"],
+    .data-table.hide-arch [data-col="arch"],
+    .data-table.hide-appliance [data-col="appliance"],
+    .data-table.hide-observers [data-col="observers"],
+    .data-table.hide-cgroup [data-col="cgroup"],
+    .data-table.hide-cpu [data-col="cpu"],
+    .data-table.hide-mem [data-col="mem"],
+    .data-table.hide-region [data-col="region"],
+    .data-table.hide-createdAt [data-col="createdAt"] { display: none; }
+
+    .cell-cluster { display: flex; flex-direction: column; gap: 0px; }
+    /* name 行:名称文字撑满单元格区域,修改图标(1263570,14×14 主色)钉在区域最右缘,
+       与 name 区域间距 8px(margin-left)——重命名入口 */
+    .cell-cluster-name-row { display: flex; align-items: center; }
+    .cell-cluster-name-row .name { flex: 1; min-width: 0; }
+    .cell-cluster-edit {
+      margin-left: 8px;
+      color: var(--color-primary-5);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cell-cluster-edit:hover { color: var(--color-primary-4); }
+    /* meta 行:副信息(ID / IP)+ 复制图标(1263572,14×14 主色)钉在区域最右缘,
+       与 meta 区域间距 8px(margin-left)——复制入口;行高仍由 12px 文字行盒决定(18px) */
+    .cell-cluster-meta-row { display: flex; align-items: center; line-height: 18px; }
+    .cell-cluster-meta-row .meta { flex: 1; min-width: 0; }
+    .cell-cluster-copy {
+      margin-left: 8px;
+      color: var(--color-primary-5);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cell-cluster-copy:hover { color: var(--color-primary-4); }
+    .cell-cluster .name {
+      color: var(--color-primary-5);
+      cursor: pointer;
+    }
+    .cell-cluster .name:hover { color: var(--color-primary-4); text-decoration: underline; }
+    .cell-cluster .meta {
+      font-size: 12px;
+      color: var(--color-neutral-6);
+    }
+
+    /* 所属一体机 / Dashboard 等单元格内的文字链接 */
+    .cell-link {
+      color: var(--color-primary-5);
+      cursor: pointer;
+    }
+    .cell-link:hover { color: var(--color-primary-4); text-decoration: underline; }
+    /* 未接入的 Dashboard 链接:灰色、不可点 */
+    .cell-link.muted { color: var(--color-neutral-6); cursor: not-allowed; }
+    .cell-link.muted:hover { color: var(--color-neutral-6); text-decoration: none; }
+    /* OBServer 节点分布 */
+    .cell-observers { color: var(--color-neutral-8); }
+
+    .cell-usage { display: flex; align-items: center; gap: 8px; }
+    .usage-bar {
+      flex: 1;
+      max-width: 80px;
+      height: 6px;
+      background: var(--color-neutral-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .usage-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--color-primary-5);
+      border-radius: 999px;
+    }
+    .usage-bar.warn > span { background: var(--color-warning); }
+    .usage-bar.danger > span { background: var(--color-error); }
+    .cell-usage .pct {
+      font-size: 13px;
+      color: var(--color-neutral-8);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* Checkbox 14×14 */
+    .checkbox {
+      appearance: none;
+      width: 16px; height: 16px;
+      margin: 0;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+      vertical-align: middle;
+      flex-shrink: 0;
+      transition: all .15s ease;
+    }
+    .checkbox:hover { border-color: var(--color-primary-5); }
+    .checkbox:checked {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+    }
+    .checkbox:checked::after {
+      content: '';
+      position: absolute;
+      left: 4px; top: 1px;
+      width: 4px; height: 8px;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(45deg);
+    }
+    .checkbox:indeterminate {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+    }
+    .checkbox:indeterminate::after {
+      content: '';
+      position: absolute;
+      left: 3px; top: 6px;
+      width: 8px; height: 2px;
+      background: #fff;
+    }
+    .checkbox[disabled] { background: var(--color-neutral-2); cursor: not-allowed; }
+
+    /* Tag  ·  06-Data Display.md (24px) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .tag .tag-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 状态显示(无背景:dot 8×8 + 文字;06 §4.4 / 对齐 OCP 参考页 Badge 状态):
+       Healthy = success 绿点静态;Unhealthy = error 红点 + 波纹扩散(进行/异常警示)。
+       vertical-align: top:盒高 = line-height 22,默认 baseline 对齐会因内部文字
+       metrics 与 td strut 基线差 ~1px 撑高行盒(22→23,行 47);top 对齐不撑。 */
+    .status-plain {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      vertical-align: top;
+    }
+    .status-plain .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .status-plain.status-success .status-dot { background: var(--color-success); }
+    .status-plain.status-error .status-dot { background: var(--color-error); }
+    /* 三态扩展(CGroup 启动状态等):warning 橙 / neutral 灰,均静态无波纹 */
+    .status-plain.status-warning .status-dot { background: var(--color-warning); }
+    .status-plain.status-neutral .status-dot { background: var(--color-neutral-4); }
+    .status-plain.status-error .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--color-error);
+      border-radius: 50%;
+      animation: statusWave 1.2s infinite ease-in-out;
+    }
+    @keyframes statusWave {
+      0% { transform: scale(0.8); opacity: .5; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .tag-success { background: var(--color-success-bg); color: var(--color-success); }
+    .tag-success .tag-dot { background: var(--color-success); }
+    .tag-processing { background: var(--color-primary-1); color: var(--color-primary-5); }
+    .tag-processing .tag-dot { background: var(--color-primary-5); animation: pulse 1.4s infinite ease-in-out; }
+    .tag-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+    .tag-warning .tag-dot { background: var(--color-warning); }
+    .tag-error { background: var(--color-error-bg); color: var(--color-error); }
+    .tag-error .tag-dot { background: var(--color-error); }
+    .tag-default { background: var(--color-neutral-2); color: var(--color-neutral-8); }
+    .tag-default .tag-dot { background: var(--color-neutral-6); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+
+    /* Row actions — 纯文字操作,无按钮盒子 */
+    /* inline-flex 让 .row-actions 成为 inline-level,
+       这样 td 的 vertical-align: middle 才能生效,让它在 td 高度内垂直居中 */
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      /* vertical-align 必须 top:inline-level 盒(高=line-height 22)若用默认 baseline /
+         middle 与 td 文本 strut 对齐,会把行盒撑到 24 → 行高 48(> 06 §4.4 标准 46+1)。
+         顶对齐时盒高=行盒高,行盒保持 strut 的 22;单元格整体居中仍由 td 的
+         vertical-align: middle 负责(cell 级属性,与内部元素 display 无关)。 */
+      vertical-align: top;
+      /* 操作列内容永远单行排布,禁止换行——即使列偏窄也只水平溢出,避免"上下错乱" */
+      white-space: nowrap;
+      flex-wrap: nowrap;
+    }
+    .row-actions .btn-text {
+      padding: 0;
+      height: auto;
+      line-height: 22px;
+      align-items: center;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+    }
+    .row-actions .btn-text .ip-icon { margin-left: 4px; align-self: center; }
+    .row-actions .btn-text:hover {
+      background: transparent;
+      color: var(--color-primary-6);
+    }
+
+
+    /* =========================================================
+       Tree table(集群列表 树形展开)· 仅 .tree-table
+       父行 OB集群 列带展开箭头;展开后在父行下方插入跨列 detail 行,
+       内嵌 OBServer 实例子表(独立列头)。
+    ========================================================= */
+    .cell-tree { display: flex; align-items: center; }
+    /* 独立展开列(Ant Design 风格):单元格内水平+垂直居中。
+       用 table-cell 原生 text-align + vertical-align —— 不用 display:flex,
+       因为 flex 会破坏 td 的 table-cell 行为,使 td 不随行高拉伸 → caret 贴顶无法垂直居中。 */
+    .cell-expand { padding: 0 0 0 24px; vertical-align: middle; }
+    .cell-expand .tree-caret { margin-right: 0; vertical-align: middle; }
+    /* 展开按钮:16×16 白底圆角方块(radius 4),CSS 绘制 +/− —— grid 重叠居中:
+       横线 9×1 + 竖线 1×9(N9),上下左右居中于白底色块;
+       展开 = 竖线 rotate 90° 收合为 −(0.3s 过渡,对齐 OCP 参考页交互);
+       颜色按 Woqu 标准:N9 线 / N3 边框 / hover·展开主色(线 + 边框)。 */
+    .tree-caret {
+      display: grid;
+      place-items: center;
+      width: 16px; height: 16px;
+      margin-right: 8px;
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--color-neutral-3);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color .15s ease;
+    }
+    .tree-caret::before, .tree-caret::after {
+      content: '';
+      grid-area: 1 / 1;
+      background: var(--color-neutral-9);
+    }
+    .tree-caret::before { width: 9px; height: 1px; }
+    .tree-caret::after { width: 1px; height: 9px; transition: transform .3s ease, background .15s ease; }
+    .tree-caret:hover { border-color: var(--color-primary-5); }
+    .tree-caret:hover::before, .tree-caret:hover::after { background: var(--color-primary-5); }
+    .tree-caret.expanded { border-color: var(--color-primary-5); }
+    .tree-caret.expanded::before, .tree-caret.expanded::after { background: var(--color-primary-5); }
+    .tree-caret.expanded::after { transform: rotate(90deg); }
+
+    /* 树形主表父行(2026-11-03):一律白底 + 每行 1px N3 分割线(不参与斑马纹,
+       斑马纹规则已加 :not(.tree-parent) 排除;hover/selected 主色背景保持不变;
+       子表 detail 行样式独立,不受影响)。 */
+    .data-table.tree-table > tbody > tr.tree-parent > td {
+      background: #fff;
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
+
+    /* detail 行:跨所有列的单格,承载子表。取消 sticky、去 padding、固定浅灰底 */
+    .data-table tbody tr.tree-detail > td {
+      position: static !important;
+      padding: 0 !important;
+      background: var(--color-neutral-1) !important;
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
+    /* 外层包裹 .tree-subtable-pin:用 CSS position:sticky 把子表钉在主表可视区左缘
+       (浏览器同步处理,零抖动;替代会抖动的 JS transform 方案)。宽度随 .table-wrap 可视宽
+       (--table-vw,JS 在渲染/resize 时更新),使内层 .tree-subtable 始终铺满可视区。 */
+    .tree-subtable-pin {
+      position: sticky;
+      left: 0;
+      width: var(--table-vw, 100%);
+      z-index: 4; /* 高于主表 sticky 列阴影(z-index:3),让子表卡片遮盖主表阴影,不在子表区域显示 */
+    }
+    /* 内层 .tree-subtable:独立横向滚动容器(有自己的滚动条)。负责首列/操作列 sticky 与阴影
+       (位置由 setupSubShadows 实测列宽 --sub-first-w/--sub-last-w);
+       position:relative 供阴影伪元素定位;白底圆角阴影呈现"嵌套卡片"。 */
+    .tree-subtable {
+      position: relative;
+      z-index: 4; /* 高于主表阴影(z-index:3 on .table-wrap-outer::before/::after),
+                       让子表卡片遮盖主表在 detail 行区域的投影,实现"各自投影互不干扰" */
+      overflow-x: auto;
+      overscroll-behavior: contain;
+      background: #fff;
+      border-radius: 0; /* 子表背景直角(用户调整,原 radius-md) */
+      box-shadow: var(--shadow-1-down);
+    }
+    /* 子表横向滚动条样式由全局滚动条标准接管(通配规则) */
+    /* 子表:table-layout:fixed + 固定 px colgroup + min-width,使其始终保持自身固定宽度
+       (1710 > 容器宽)→ 始终有自己的横向滚动条,独立于主表。列宽由 detailTreeRow 的 colgroup 决定。 */
+    .tree-subtable > table {
+      width: 100%;
+      min-width: 1710px;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+      background: #fff;
+    }
+    .tree-subtable thead th {
+      box-sizing: content-box; /* 表头行高纯内容 + 分割线在外(06 §4.4) */
+      height: 46px;
+      padding: 0 12px 0 16px;
+      text-align: left;
+      font-weight: 400;
+      color: var(--color-neutral-8);
+      background: var(--color-neutral-1);
+      border-bottom: 1px solid var(--color-neutral-3);
+      white-space: nowrap;
+    }
+    .tree-subtable tbody td {
+      /* 行高 46 纯内容 + 1px 分割线在外(06 §4.4 行高与分割线规则;content-box 覆盖全局 border-box) */
+      box-sizing: content-box;
+      height: 46px;
+      padding: 0 12px;
+      color: var(--color-neutral-10);
+      vertical-align: middle;
+      border-bottom: 1px solid var(--color-neutral-2);
+    }
+    .tree-subtable tbody tr:last-child td { border-bottom: none; }
+    /* 子表偶数行斑马纹(中间列):奇数行白底、偶数行 neutral-1。
+       置于 hover 前,保证 hover(primary-1)优先;首/末列由各自 !important 规则同步 neutral-1。 */
+    .tree-subtable tbody tr:nth-child(even) td { background: var(--color-neutral-1); }
+    .tree-subtable tbody tr:hover td { background: var(--color-primary-1); }
+    /* 子表路径列省略号:fixed 布局下列宽由 colgroup 决定,这里只负责超出省略 */
+    .tree-subtable .cell-path {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* 子表状态圆点 */
+    .sub-dot { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .sub-dot::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .sub-dot.ok { color: var(--color-success); }
+    .sub-dot.err { color: var(--color-error); }
+    .sub-dot.muted { color: var(--color-neutral-6); }
+    .tree-subtable .row-actions { gap: 12px; }
+
+    /* ---- 子表 sticky 列:独立滚动容器内的首列 + 操作列(独立于主表)----------
+       .tree-subtable 自身 overflow-x:auto 是子表的滚动容器,故这里的 sticky 相对本容器
+       (不是主表 .table-wrap)。首列 sticky left、操作列 sticky right。
+       主表 .data-table … :first-child/:last-child 的 sticky/背景会因后代选择器误伤嵌套
+       子表,这里显式覆盖:位置规则同特异性后写胜出;背景用 !important 压过带 :not() 的
+       高特异性条纹规则,且用子表自己的配色(thead neutral-2 / tbody #fff,随条纹·hover 同步)。 */
+    .tree-subtable thead th:first-child,
+    .tree-subtable tbody td:first-child { position: sticky; left: 0; z-index: 2; }
+    .tree-subtable thead th:last-child,
+    .tree-subtable tbody td:last-child { position: sticky; right: 0; z-index: 2; }
+    .tree-subtable thead th:first-child,
+    .tree-subtable thead th:last-child { background: var(--color-neutral-1) !important; }
+    .tree-subtable tbody td:first-child,
+    .tree-subtable tbody td:last-child { background: #fff !important; }
+    .tree-subtable tbody tr:nth-child(even) td:first-child,
+    .tree-subtable tbody tr:nth-child(even) td:last-child { background: var(--color-neutral-1) !important; }
+    .tree-subtable tbody tr:hover td:first-child,
+    .tree-subtable tbody tr:hover td:last-child { background: var(--color-primary-1) !important; }
+
+    /* 子表首列右边缘阴影:挂在【非滚动】外层 .tree-subtable-pin(不是滚动容器 .tree-subtable),
+       故子表内部横滚时阴影不跟随内容移动、始终钉在首列右边缘。
+       left=首列宽(实测 --sub-first-w);z-index 5 > 子表卡片(4),盖在子表之上可见。 */
+    .tree-subtable-pin::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 12px;
+      left: var(--sub-first-w, 170px); /* 子表首列宽(由 setupSubShadows 实测,写在 pin 上) */
+      width: 24px;
+      background: linear-gradient(to right,
+        rgba(19,29,48,.09) 0%,
+        rgba(19,29,48,.07) 30%,
+        rgba(19,29,48,.04) 65%,
+        rgba(19,29,48,0) 100%);
+      opacity: 0;
+      transition: opacity .2s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .tree-subtable-pin.has-sub-left-shadow::before { opacity: 1; }
+
+    /* 子表操作列左边缘阴影:同 ::before,挂在非滚动外层 .tree-subtable-pin,子表横滚时不跑。
+       right=末列宽(实测 --sub-last-w);z-index 5 盖在子表之上。 */
+    .tree-subtable-pin::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 12px;
+      right: var(--sub-last-w, 170px); /* 子表操作列宽(由 setupSubShadows 实测,写在 pin 上) */
+      width: 24px;
+      background: linear-gradient(to right,
+        rgba(19,29,48,0) 0%,
+        rgba(19,29,48,.04) 35%,
+        rgba(19,29,48,.07) 70%,
+        rgba(19,29,48,.09) 100%);
+      opacity: 0;
+      transition: opacity .2s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .tree-subtable-pin.has-sub-right-shadow::after { opacity: 1; }
+
+    /* "更多" dropdown */
+    .more-menu {
+      position: fixed; /* fixed 让 top/left 直接对应 viewport 坐标,与 getBoundingClientRect 一致,
+                           避免 .app-content 滚动时 offset parent 偏移导致的错位 */
+      /* 宽度按最宽选项自适应(fixed 默认 shrink-to-fit),
+         上限为 6 个字符宽(6em)+ item 内边距 24px + 菜单内边距 8px + 边框 2px */
+      max-width: calc(6em + 34px);
+      background: #fff;
+      border: 1px solid var(--color-neutral-3);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2-down);
+      padding: 4px;
+      z-index: 200;
+      display: none;
+    }
+    .more-menu.open { display: block; }
+    .more-menu-item {
+      display: block;
+      height: 32px;
+      line-height: 32px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background .15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .more-menu-item:hover { background: var(--color-neutral-2); }
+    .more-menu-item.danger { color: var(--color-error); }
+    .more-menu-item.danger:hover { background: var(--color-error-bg); }
+
+    /* =========================================================
+       Pagination  ·  04-Navigation.md
+    ========================================================= */
+    .pagination-bar {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      background: #fff;
+    }
+    .pagination-total {
+      font-size: 14px;
+      color: var(--color-neutral-8);
+    }
+    .pagination-total .count { color: var(--color-neutral-10); }
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* 分页 page-size 复用 custom-select 组件样式,仅覆盖宽度。
+       旧的 native <select> 样式已移除。 */
+    .page-size.custom-select { width: 110px; }
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      background: #fff;
+      border: 1px solid var(--color-neutral-4);
+      color: var(--color-neutral-10);
+      font-size: 14px;
+      font-family: inherit;
+      line-height: 1;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s ease;
+    }
+    .page-btn:hover:not([disabled]):not(.active) {
+      color: var(--color-primary-5);
+      border-color: var(--color-primary-3);
+    }
+    .page-btn.active {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+      color: #fff;
+      cursor: default;
+    }
+    .page-btn[disabled] {
+      color: var(--color-neutral-4);
+      background: var(--color-neutral-2);
+      border-color: var(--color-neutral-2);
+      cursor: not-allowed;
+    }
+    .page-btn.icon-only { padding: 0; }
+    .page-btn .ip-icon { font-size: 12px; color: inherit; }
+    .page-btn.icon-only .ip-icon { color: var(--color-neutral-7); }
+    .page-ellipsis {
+      color: var(--color-neutral-6);
+      letter-spacing: 2px;
+      padding: 0 4px;
+    }
+    .page-jumper {
+      /* 默认隐藏,总页数超过 30 时由 JS 加 .show 类显示 */
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--color-neutral-8);
+    }
+    .page-jumper.show { display: flex; }
+    .page-jumper input {
+      width: 48px;
+      height: 32px;
+      padding: 0 8px;
+      text-align: center;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--color-neutral-10);
+      background: #fff;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: all .15s ease;
+    }
+    .page-jumper input:hover { border-color: var(--color-primary-3); }
+    .page-jumper input:focus {
+      border-color: var(--color-primary-5);
+      box-shadow: 0 0 0 2px var(--color-primary-2);
+    }
+
+    /* =========================================================
+       Modal 弹窗(07 §4.4):居中遮罩弹窗、✕ 右上关闭、footer 右对齐
+    ========================================================= */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(19, 32, 57, .45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .modal-mask.show { opacity: 1; pointer-events: auto; }
+    .modal {
+      position: fixed;
+      left: 50%;
+      top: 100px; /* 距页面顶部固定 100px(07 §4.4):水平居中、垂直定距 */
+      z-index: 1001;
+      width: 420px;
+      transform: translate(-50%, -8px) scale(.96);
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-3-down);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .modal.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
+    .modal-header { height: 56px; display: flex; align-items: center; padding: 0 16px 0 24px; }
+    .modal-header .drawer-title { flex: 1; padding-right: 28px; } /* 让出右上关闭图标热区 */
+    /* 关闭图标:absolute 距右上各 12px(07 §4.4 关闭图标全局标准);24×24 热区不变 */
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 14px; /* svg 尺寸 14(1em 机制) */
+    }
+    .modal-body { padding: 0 24px 8px; }
+    .modal-field { margin-bottom: 20px; }
+    .modal-field .drawer-label { margin-bottom: 8px; }
+    .modal-field .input { width: 100%; min-width: 0; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 0 24px 20px; }
+    .modal .input:disabled {
+      background: var(--color-neutral-2);
+      border-color: var(--color-neutral-3);
+      color: var(--color-neutral-5);
+      cursor: not-allowed;
+    }
+    /* 修改用户密码 radio */
+    .pwd-radio-group { display: flex; gap: 24px; height: 32px; align-items: center; }
+    .pwd-radio { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--color-neutral-10); cursor: pointer; }
+    .pwd-radio input[type="radio"] { accent-color: var(--color-primary-5); width: 14px; height: 14px; margin: 0; cursor: pointer; }
+    /* 密码输入 + 眼睛显隐 */
+    .pwd-input-wrap { position: relative; }
+    .pwd-input-wrap .input { width: 100%; padding-right: 36px; }
+    .pwd-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: inline-flex; color: var(--color-neutral-6); cursor: pointer; }
+    /* 强密码 Switch:控件行 32px(与其他字段控件区一致),Switch 垂直居中 */
+    .pwd-switch-row { height: 32px; display: flex; align-items: center; }
+    .pwd-switch {
+      position: relative;
+      width: 40px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--color-neutral-4);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+    .pwd-switch.on { background: var(--color-primary-5); }
+    .pwd-switch-dot {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(19, 29, 48, .2);
+      transition: left .2s ease;
+    }
+    .pwd-switch.on .pwd-switch-dot { left: 22px; }
+
+    /* =========================================================
+       Message Toast  ·  07-Feedback.md (Message)
+    ========================================================= */
+    .message-toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-3-down);
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .2s ease;
+    }
+    .message-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .message-toast .msg-icon { display: inline-flex; font-size: 16px; }
+    .message-toast.success .msg-icon { color: var(--color-success); }
+    .message-toast.info .msg-icon { color: var(--color-primary-5); }
+    .message-toast.warning .msg-icon { color: var(--color-warning); }
+    .message-toast.error .msg-icon { color: var(--color-error); }
+
+    /* Empty state */
+    .empty-state {
+      padding: 64px 24px;
+      text-align: center;
+      color: var(--color-neutral-6);
+    }
+    .empty-state .empty-icon {
+      font-size: 64px;
+      color: var(--color-neutral-4);
+      margin-bottom: 16px;
+      display: inline-flex;
+    }
+    .empty-state .empty-title {
+      font-size: 14px;
+      color: var(--color-neutral-8);
+      margin-bottom: 4px;
+    }
+    .empty-state .empty-desc {
+      font-size: 12px;
+      color: var(--color-neutral-6);
+    }
+
+    /* Density popover */
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ============== Header (48px) ============== -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand">
+          <!-- Logo: IconPark ID 1643180 — inlined as static SVG with only the 图层_1 layer preserved (03-GeneralProject.md §5.4) -->
+          <svg class="brand-logo" viewBox="0 0 1200 136" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ODM"><g data-name="图层_1"><path d="M209.06 77.22c-.06 2.24-.27 4.34-.63 6.3s-.95 3.79-1.76 5.5-1.97 3.32-3.49 4.83c-2.13 2.13-4.49 3.75-7.1 4.87-2.6 1.12-5.62 1.68-9.03 1.68s-6.44-.56-9.07-1.68c-2.63-1.12-5.01-2.74-7.14-4.87-1.51-1.51-2.67-3.12-3.49-4.83-.81-1.71-1.39-3.54-1.72-5.5-.34-1.96-.53-4.06-.59-6.3-.06-2.24-.08-4.65-.08-7.22s.03-4.98.08-7.22c.06-2.24.25-4.34.59-6.3.34-1.96.91-3.79 1.72-5.5.81-1.71 1.97-3.32 3.49-4.83 2.13-2.13 4.51-3.75 7.14-4.87s5.66-1.68 9.07-1.68 6.43.56 9.03 1.68c2.6 1.12 4.97 2.74 7.1 4.87 1.51 1.51 2.67 3.12 3.49 4.83.81 1.71 1.4 3.54 1.76 5.5.36 1.96.57 4.06.63 6.3.06 2.24.08 4.65.08 7.22s-.03 4.98-.08 7.22ZM197.34 62.9c-.08-1.88-.24-3.43-.46-4.66-.22-1.23-.53-2.23-.92-2.98-.39-.76-.87-1.44-1.43-2.06-.84-.95-1.89-1.72-3.15-2.31-1.26-.59-2.7-.88-4.33-.88s-3.08.29-4.37.88c-1.29.59-2.35 1.36-3.19 2.31-.56.62-1.02 1.3-1.39 2.06-.36.76-.66 1.75-.88 2.98-.22 1.23-.38 2.79-.46 4.66-.08 1.88-.13 4.24-.13 7.1s.04 5.22.13 7.1c.08 1.88.24 3.43.46 4.66.22 1.23.52 2.23.88 2.98.36.76.83 1.44 1.39 2.06.84.95 1.9 1.72 3.19 2.31 1.29.59 2.74.88 4.37.88s3.07-.29 4.33-.88c1.26-.59 2.31-1.36 3.15-2.31.56-.62 1.04-1.3 1.43-2.06.39-.76.7-1.75.92-2.98.22-1.23.38-2.79.46-4.66.08-1.88.13-4.24.13-7.1s-.04-5.22-.13-7.1ZM245.64 98.94c-2.32.98-5 1.47-8.02 1.47-2.18 0-4.44-.34-6.76-1.01-2.32-.67-4.42-1.86-6.3-3.57-1.88-1.71-3.43-4-4.66-6.89-1.23-2.88-1.85-6.54-1.85-10.96s.62-8.08 1.85-10.96c1.23-2.88 2.79-5.17 4.66-6.85 1.88-1.68 3.98-2.86 6.3-3.53 2.32-.67 4.58-1.01 6.76-1.01 3.02 0 5.7.48 8.02 1.43 2.32.95 4.47 2.44 6.43 4.45l-7.39 7.39c-1.12-1.23-2.21-2.11-3.28-2.65-1.06-.53-2.32-.8-3.78-.8-2.58 0-4.65.95-6.22 2.86-.84 1.06-1.46 2.35-1.85 3.86-.39 1.51-.59 3.44-.59 5.8 0 4.48.81 7.73 2.44 9.74 1.57 1.9 3.64 2.86 6.22 2.86 1.46 0 2.72-.27 3.78-.8 1.06-.53 2.16-1.41 3.28-2.65l7.39 7.31c-1.96 2.02-4.1 3.51-6.43 4.49ZM267.6 81.42c0 2.86.83 5.19 2.48 7.01 1.65 1.82 4.02 2.73 7.1 2.73 2.41 0 4.31-.34 5.71-1.01 1.4-.67 2.8-1.71 4.2-3.11l6.64 6.47c-1.12 1.12-2.24 2.1-3.36 2.94-1.12.84-2.34 1.55-3.65 2.14-1.32.59-2.76 1.04-4.33 1.34-1.57.31-3.33.46-5.29.46-2.58 0-5.08-.34-7.52-1.01s-4.59-1.86-6.47-3.57c-1.88-1.71-3.39-4-4.54-6.89-1.15-2.88-1.72-6.54-1.72-10.96 0-3.58.46-6.76 1.39-9.53s2.23-5.11 3.91-7.01c1.68-1.9 3.68-3.35 6.01-4.33 2.32-.98 4.91-1.47 7.77-1.47 3.02 0 5.73.53 8.11 1.6 2.38 1.06 4.38 2.52 6.01 4.37 1.62 1.85 2.86 4.05 3.7 6.59.84 2.55 1.26 5.33 1.26 8.36v4.87h-27.38Zm16.34-9.95c-.14-.7-.38-1.44-.71-2.23-.62-1.29-1.53-2.36-2.73-3.23-1.21-.87-2.73-1.3-4.58-1.3s-3.37.43-4.58 1.3a8.468 8.468 0 0 0-2.73 3.23c-.34.79-.57 1.53-.71 2.23s-.24 1.53-.29 2.48h16.63c-.06-.95-.15-1.78-.29-2.48ZM327.5 99.9v-3.78c-1.46 1.46-2.98 2.52-4.58 3.19-1.6.67-3.65 1.01-6.17 1.01-4.87 0-8.6-1.29-11.17-3.86-1.18-1.23-2.07-2.69-2.69-4.37-.62-1.68-.92-3.5-.92-5.46 0-1.74.31-3.37.92-4.91.62-1.54 1.54-2.88 2.77-4.03 1.23-1.15 2.78-2.06 4.66-2.73 1.88-.67 4.07-1.01 6.59-1.01h10.33v-2.18c0-2.41-.63-4.16-1.89-5.25-1.26-1.09-3.35-1.64-6.26-1.64-1.06 0-1.99.07-2.77.21-.79.14-1.5.35-2.14.63-.64.28-1.25.64-1.81 1.09-.56.45-1.12 1.01-1.68 1.68l-6.97-6.8c2.13-2.35 4.38-3.95 6.76-4.79 2.38-.84 5.39-1.26 9.03-1.26 6.16 0 10.81 1.29 13.94 3.86 3.14 2.58 4.7 6.44 4.7 11.59V99.9h-10.67Zm-.26-18.48h-8.65c-1.96 0-3.47.43-4.54 1.3-1.06.87-1.6 2.09-1.6 3.65s.52 2.73 1.55 3.65c1.04.92 2.62 1.39 4.75 1.39 1.51 0 2.8-.11 3.86-.34 1.06-.22 2.07-.81 3.02-1.76 1.06-1.01 1.6-2.86 1.6-5.54v-2.35ZM375.38 99.9V73.44c0-1.51-.21-2.77-.63-3.78-.42-1.01-.98-1.82-1.68-2.44-.7-.62-1.48-1.06-2.35-1.34-.87-.28-1.72-.42-2.56-.42s-1.69.14-2.56.42c-.87.28-1.65.73-2.35 1.34-.7.62-1.27 1.43-1.72 2.44-.45 1.01-.67 2.27-.67 3.78V99.9h-10.92V56.14h10.67v4.03c1.46-1.51 3.14-2.65 5.04-3.4 1.9-.76 3.86-1.13 5.88-1.13 2.18 0 4.14.34 5.88 1.01 1.73.67 3.22 1.62 4.45 2.86 1.79 1.79 2.98 3.71 3.57 5.75.59 2.04.88 4.27.88 6.68v27.97h-10.92ZM440.9 90.07c-.9 2.13-2.16 3.92-3.78 5.38-1.62 1.46-3.56 2.56-5.8 3.32-2.24.76-4.7 1.13-7.39 1.13H398.9V40.09h24.02c5.88 0 10.43 1.51 13.65 4.54 3.22 3.02 4.83 7.11 4.83 12.26 0 1.68-.24 3.19-.71 4.54-.48 1.34-1.09 2.53-1.85 3.57s-1.57 1.92-2.44 2.65c-.87.73-1.67 1.26-2.39 1.6.9.45 1.83 1.02 2.81 1.72s1.86 1.58 2.65 2.65c.78 1.06 1.44 2.34 1.97 3.82s.8 3.23.8 5.25c0 2.8-.45 5.26-1.34 7.39ZM427.75 52.4c-1.32-1.26-3.23-1.89-5.75-1.89h-11.42v13.78H422c2.52 0 4.44-.63 5.75-1.89 1.31-1.26 1.97-2.93 1.97-5s-.66-3.74-1.97-5Zm.92 24.53c-1.26-1.43-3.23-2.14-5.92-2.14h-12.18v14.7h12.18c2.69 0 4.66-.73 5.92-2.18 1.26-1.46 1.89-3.19 1.89-5.21s-.63-3.74-1.89-5.17ZM475.75 99.9v-3.78c-1.46 1.46-2.98 2.52-4.58 3.19-1.6.67-3.65 1.01-6.17 1.01-4.87 0-8.6-1.29-11.17-3.86-1.18-1.23-2.07-2.69-2.69-4.37-.62-1.68-.92-3.5-.92-5.46 0-1.74.31-3.37.92-4.91.62-1.54 1.54-2.88 2.77-4.03 1.23-1.15 2.78-2.06 4.66-2.73 1.88-.67 4.07-1.01 6.59-1.01h10.33v-2.18c0-2.41-.63-4.16-1.89-5.25-1.26-1.09-3.35-1.64-6.26-1.64-1.06 0-1.99.07-2.77.21-.79.14-1.5.35-2.14.63-.64.28-1.25.64-1.81 1.09-.56.45-1.12 1.01-1.68 1.68l-6.97-6.8c2.13-2.35 4.38-3.95 6.76-4.79 2.38-.84 5.39-1.26 9.03-1.26 6.16 0 10.81 1.29 13.94 3.86 3.14 2.58 4.7 6.44 4.7 11.59V99.9h-10.67Zm-.25-18.48h-8.65c-1.96 0-3.47.43-4.54 1.3-1.06.87-1.6 2.09-1.6 3.65s.52 2.73 1.55 3.65c1.04.92 2.62 1.39 4.75 1.39 1.51 0 2.8-.11 3.86-.34 1.06-.22 2.07-.81 3.02-1.76 1.06-1.01 1.6-2.86 1.6-5.54v-2.35ZM529.68 92.43c-.95 1.79-2.27 3.28-3.95 4.45-1.68 1.18-3.65 2.06-5.92 2.65-2.27.59-4.69.88-7.27.88-1.74 0-3.42-.07-5.04-.21-1.62-.14-3.22-.43-4.79-.88-1.57-.45-3.08-1.08-4.54-1.89-1.46-.81-2.88-1.92-4.28-3.32l7.14-7.14c1.79 1.79 3.77 2.93 5.92 3.4 2.15.48 4.07.71 5.75.71.95 0 1.89-.08 2.81-.25.92-.17 1.75-.43 2.48-.8a5.13 5.13 0 0 0 1.76-1.39c.45-.56.67-1.26.67-2.1 0-1.12-.34-2.03-1.01-2.73-.67-.7-1.88-1.13-3.61-1.3l-6.89-.67c-3.98-.39-7.1-1.52-9.37-3.4-2.27-1.88-3.4-4.83-3.4-8.86 0-2.24.46-4.23 1.39-5.96.92-1.73 2.16-3.19 3.7-4.37 1.54-1.18 3.33-2.07 5.38-2.69 2.04-.62 4.19-.92 6.43-.92 3.42 0 6.52.36 9.32 1.09 2.8.73 5.26 2.07 7.39 4.03l-6.72 6.8c-1.29-1.12-2.83-1.89-4.62-2.31-1.79-.42-3.64-.63-5.54-.63-2.18 0-3.77.42-4.75 1.26-.98.84-1.47 1.82-1.47 2.94 0 .39.05.8.17 1.22.11.42.34.8.67 1.13s.8.64 1.39.92c.59.28 1.36.45 2.31.5l6.89.67c4.37.45 7.63 1.78 9.79 3.99 2.15 2.21 3.23 5.17 3.23 8.86 0 2.41-.48 4.51-1.43 6.3ZM548.83 81.42c0 2.86.83 5.19 2.48 7.01 1.65 1.82 4.02 2.73 7.1 2.73 2.41 0 4.31-.34 5.71-1.01 1.4-.67 2.8-1.71 4.2-3.11l6.64 6.47c-1.12 1.12-2.24 2.1-3.36 2.94-1.12.84-2.34 1.55-3.65 2.14-1.32.59-2.76 1.04-4.33 1.34-1.57.31-3.33.46-5.29.46-2.58 0-5.08-.34-7.52-1.01s-4.59-1.86-6.47-3.57c-1.88-1.71-3.39-4-4.54-6.89-1.15-2.88-1.72-6.54-1.72-10.96 0-3.58.46-6.76 1.39-9.53s2.23-5.11 3.91-7.01c1.68-1.9 3.68-3.35 6.01-4.33 2.32-.98 4.91-1.47 7.77-1.47 3.02 0 5.73.53 8.11 1.6 2.38 1.06 4.38 2.52 6.01 4.37 1.62 1.85 2.86 4.05 3.7 6.59.84 2.55 1.26 5.33 1.26 8.36v4.87h-27.38Zm16.34-9.95c-.14-.7-.38-1.44-.71-2.23-.62-1.29-1.53-2.36-2.73-3.23-1.21-.87-2.73-1.3-4.58-1.3s-3.37.43-4.58 1.3a8.468 8.468 0 0 0-2.73 3.23c-.34.79-.57 1.53-.71 2.23s-.24 1.53-.29 2.48h16.63c-.06-.95-.15-1.78-.29-2.48ZM681.12 64v10.48h-74.08V64h74.08ZM710.8 35.52c-1.76 5.12-4 10.4-6.48 15.44v56.48h-9.12V66.56c-1.6 2.32-3.2 4.4-4.88 6.24-.88-2.32-3.52-7.6-5.28-10 6.72-7.28 13.04-18.72 16.72-30.08l9.04 2.8Zm18.48 11.2V32.8h9.36v13.92h22.16v9.12h-17.36c4.4 12.4 11.76 24.88 19.6 32.24-2.24 1.6-5.52 4.96-7.2 7.44-2.24-2.4-4.4-5.28-6.4-8.48v7.04h-10.8v12.88h-9.36V94.08h-10.56v-7.36c-2.24 3.44-4.64 6.48-7.12 9.04-1.6-2.24-4.72-5.6-6.88-7.28 8.16-7.28 15.6-19.92 20.08-32.64h-15.84v-9.12h20.32Zm0 18.56c-2.72 7.36-6.08 14.32-9.76 20.24h9.76V65.28Zm19.2 20.24c-3.76-6.16-7.12-13.44-9.84-21.04v21.04h9.84ZM788.64 32.4v16.56h10.4V58h-10.4v4.8c2.72 2.88 9.76 11.36 11.36 13.44L794.56 84c-1.28-2.56-3.6-6.4-5.92-10v33.52h-9.2v-32c-2.56 7.2-5.76 13.76-9.28 18.24-.88-2.64-3.04-6.56-4.56-8.96 5.28-6.4 10.08-17.12 12.64-26.8H767.6v-9.04h11.84V32.4h9.2Zm43.2 4.64v56.8c0 2.16 0 3.28.24 3.6.24.32.56.48.88.48h1.36c.4 0 .8-.16 1.04-.48.32-.4.4-1.12.56-2.88.08-1.76.24-5.6.24-10.4 1.84 1.52 4.56 3.04 6.88 3.84-.08 4.32-.4 10-.88 12.32-.48 2.4-1.28 3.92-2.64 4.96-1.28 1.04-3.12 1.44-4.96 1.44h-4.48c-1.92 0-4.24-.72-5.6-2.16-1.52-1.6-2.16-3.52-2.16-10.4V46.08h-10v16.88c0 13.6-1.84 32.88-13.44 44.48-1.52-1.76-5.28-4.96-7.44-6.16 10.64-10.56 11.6-26.24 11.6-38.32V37.04h28.8ZM866.24 33.6c-.56 1.52-1.12 3.04-1.76 4.56h19.12v6.56h-9.92c1.44 2.08 2.64 4.24 3.36 5.76l-8.16 2.96c-.8-2.32-2.8-5.76-4.8-8.72h-2.88c-2 3.6-4.32 6.88-6.64 9.36-1.92-1.28-6-3.28-8.32-4.32 4.56-4.32 8.48-11.28 10.64-17.92l9.36 1.76Zm20 14.96c1.2 1.84 2.48 4.16 3.28 6.16h29.04V68.8h-9.76v-6.88h-49.68v6.88h-9.2V54.72h29.92c-.64-1.52-1.44-3.12-2.16-4.48l8.56-1.68Zm22.32 16.72V83.2h-39.28v3.68h43.52v20.72h-9.52v-2.08h-34v2.16h-9.76v-42.4h49.04ZM869.28 76.4h29.92v-4.24h-29.92v4.24Zm34 17.52h-34v4.48h34v-4.48Zm-2.8-60.4c-.48 1.52-.96 3.12-1.6 4.64h21.28v6.56h-11.12c1.52 1.92 2.88 3.84 3.6 5.36l-7.92 3.6c-.96-2.4-3.44-6-5.92-8.96h-3.12c-1.36 2.48-2.96 4.64-4.56 6.48-1.76-1.28-5.76-3.28-7.92-4.24 3.68-3.68 6.56-9.44 8.08-15.12l9.2 1.68ZM935.68 87.68v-18.8h-8.08v-8.8h8.08V45.92h-8.8v-8.88h26.56v8.88h-8.56v14.16h7.2v8.8h-7.2v16l7.76-2.48 1.68 9.12c-8.88 3.04-18.56 6.24-26.24 8.72l-2.16-9.76 9.76-2.8Zm36.8 8.64v-7.6h-16.56v-8.64h16.56V73.2H956.4V35.84h42.08V73.2h-16.16v6.88h16.96v8.64h-16.96v7.6H1002v8.72h-51.68v-8.72h22.16Zm-7.36-45.68h8.24v-6.72h-8.24v6.72Zm0 14.4h8.24v-6.8h-8.24v6.8Zm16.32-14.4h7.84v-6.72h-7.84v6.72Zm0 14.4h7.84v-6.8h-7.84v6.8ZM1038.96 71.28v-24.4h-27.04v-9.52h64v9.52h-26.96v24.4h31.6v9.68h-31.6v26.56h-10V80.96h-31.28v-9.68h31.28Zm-13.44-21.84c2.72 5.2 5.52 11.92 6.48 16.4l-9.36 2.96c-.8-4.32-3.28-11.36-5.92-16.72l8.8-2.64Zm47.12 2.4c-2.88 6.16-6.16 12.64-8.88 16.8l-8.4-2.48c2.56-4.64 5.44-11.68 6.96-16.96l10.32 2.64ZM1091.12 57.6c2.16-.48 4.08-2.08 6.72-4.56 2.8-2.56 11.52-12.32 17.04-21.92l9.68 4.16c-5.2 7.44-11.44 14.56-17.6 20.48l32.96-1.12c-3.12-3.44-6.32-6.88-9.36-9.84l7.52-5.04c7.28 6.96 16.88 16.88 21.12 23.6l-8.08 5.92c-1.04-1.84-2.48-3.92-4.16-6.16-42.72 2.08-48.48 2.32-52.72 3.68-.4-1.84-2-6.64-3.12-9.2Zm60 14.56v35.28h-10.32v-4h-34.08v4.08h-9.84V72.16h54.24Zm-10.32 22v-12.8h-34.08v12.8h34.08Z"/><g fill-rule="evenodd"><path d="M125.03 59.88v37.25c0 2.16-1.24 4.33-3.25 5.56L71.09 131.9c-2.01 1.08-4.48 1.08-6.34 0l-50.69-29.21c-2.01-1.08-3.25-3.25-3.25-5.56V60.04c0-1.85 1.39-3.25 3.25-3.25.62 0 1.08.15 1.55.46l14.22 8.19c2.01 1.08 3.25 3.25 3.25 5.56v14.84c0 1.55.77 2.94 2.01 3.55l30.75 17.77c1.24.62 2.94.62 4.17 0l30.75-17.77c1.24-.62 2.01-2.16 2.01-3.55V70.85c0-2.16 1.24-4.33 3.25-5.56l14.22-8.19c1.55-.77 3.4-.46 4.33 1.08.31.62.46 1.24.46 1.7ZM71.25 3.94l51.31 29.52c2.01 1.08 2.78 3.71 1.55 5.87-.46.62-.93 1.08-1.55 1.55l-12.52 7.26c-2.01 1.08-4.48 1.08-6.34 0L70.32 28.82c-1.24-.62-2.94-.62-4.17 0L32.61 48.14c-2.01 1.08-4.33 1.08-6.18 0l-12.52-7.11c-2.01-1.08-2.78-3.71-1.55-5.87.46-.62.93-1.24 1.55-1.55L65.22 3.78c1.55-1.08 4.02-1.08 6.03.15Z" fill="#006dff"/><path d="m106.17 65.45 14.22-8.35c1.55-.77 3.4-.46 4.33 1.08.31.46.46.93.46 1.55v15.45l-22.1 12.83V70.7c-.15-2.16 1.08-4.17 3.09-5.25Z" fill="#040d2b"/><path d="M82.68 62.97v10.05c0 2.16-1.24 4.33-3.25 5.56l-8.65 4.95c-2.01 1.08-4.48 1.08-6.34 0l-8.65-4.95c-2.01-1.08-3.25-3.25-3.25-5.56V62.97c0-2.16 1.24-4.33 3.25-5.56l8.65-4.95c2.01-1.08 4.48-1.08 6.34 0l8.65 4.95c2.01 1.24 3.25 3.4 3.25 5.56Z" fill="#006dff"/></g></g></svg>
+        </div>
+        <nav class="top-nav">
+          <span class="top-nav-item active">ODM 云管</span>
+          <span class="top-nav-item">容灾平台</span>
+          <span class="top-nav-item">OCP 云平台</span>
+          <span class="top-nav-item">QDataAI</span>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" title="任务管理">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>'></span>
+          任务管理
+        </button>
+        <button class="icon-btn" title="告警">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3l-1.5 2.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5z"/><path d="M6 13a2 2 0 0 0 4 0"/></svg>'></span>
+          告警
+        </button>
+        <button class="icon-btn" title="操作历史">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l2.5 2"/></svg>'></span>
+          操作历史
+        </button>
+        <div class="avatar" title="admin">
+          <i class="ip-icon" data-ip="1258290" data-ip-size="14" data-ip-mode="raw"></i>
+          admin
+        </div>
+      </div>
+    </header>
+
+    <!-- ============== Sidebar (192px) — IconPark raw mode, default + selected pairs ============== -->
+    <aside class="app-sidebar">
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269514" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622965" data-ip-size="18" data-ip-mode="raw"></i>
+          概览
+        </div>
+        <div class="menu-item active">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269515" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622928" data-ip-size="18" data-ip-mode="raw"></i>
+          OB 集群
+        </div>
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269516" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622942" data-ip-size="18" data-ip-mode="raw"></i>
+          OB 租户
+        </div>
+        <div class="menu-item has-sub" id="menu-yitiji">
+          <i class="ip-icon menu-icon icon-def" data-ip="1440770" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622954" data-ip-size="18" data-ip-mode="raw"></i>
+          一体机管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">硬件设施管理</div>
+          <div class="menu-item sub-item">OSM文件系统</div>
+          <div class="menu-item sub-item">QLink存储管理</div>
+          <div class="menu-item sub-item">ONM网络加速</div>
+          <div class="menu-item sub-item">NUMA智能管理</div>
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1303364" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622949" data-ip-size="18" data-ip-mode="raw"></i>
+          全链路观测
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">链路概览</div>
+          <div class="menu-item sub-item">链路追踪</div>
+          <div class="menu-item sub-item">健康体检</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269518" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622925" data-ip-size="18" data-ip-mode="raw"></i>
+          备份还原
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269523" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622966" data-ip-size="18" data-ip-mode="raw"></i>
+          租户容灾
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1593185" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1642926" data-ip-size="18" data-ip-mode="raw"></i>
+          Agent管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">Skill 管理</div>
+          <div class="menu-item sub-item">大模型管理</div>
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1272916" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622931" data-ip-size="18" data-ip-mode="raw"></i>
+          告警中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">告警详情</div>
+          <div class="menu-item sub-item">告警配置</div>
+          <div class="menu-item sub-item">告警收发</div>
+        </div>
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269520" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622934" data-ip-size="18" data-ip-mode="raw"></i>
+          事件中心
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1303362" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622944" data-ip-size="18" data-ip-mode="raw"></i>
+          硬件中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">健康概览</div>
+          <div class="menu-item sub-item">服务器列表</div>
+          <div class="menu-item sub-item">交换机列表</div>
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1305832" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622933" data-ip-size="18" data-ip-mode="raw"></i>
+          日志中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">日志检索</div>
+          <div class="menu-item sub-item">日志追溯</div>
+          <div class="menu-item sub-item">日志搜集</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269522" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622946" data-ip-size="18" data-ip-mode="raw"></i>
+          系统管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">平台租户管理</div>
+          <div class="menu-item sub-item">用户管理</div>
+          <div class="menu-item sub-item">角色管理</div>
+          <div class="menu-item sub-item">后台管理</div>
+          <div class="menu-item sub-item">授权管理</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============== Content ============== -->
+    <main class="app-content">
+      <!-- Page Header (始终可见;切换视图时改标题) -->
+      <div class="page-header">
+        <div class="page-title-row">
+          <div class="page-title-wrap">
+            <h1 class="page-title" id="page-title">OB 集群</h1>
+            <i class="page-title-icon ip-icon" data-ip="1282640" data-ip-size="14"></i>
+          </div>
+        </div>
+        <div class="page-actions">
+          <!-- 页面级操作按约定全部下放到 filter-bar(因为这些操作实际作用于当前 Tab 数据) -->
+        </div>
+      </div>
+
+      <!-- 列表视图(默认显示) -->
+      <div class="view-list" id="view-list">
+      <div class="tab-nav">
+        <div class="tab-item active" data-tab="list">集群列表</div>
+        <div class="tab-item" data-href="../param-template/param-template.html">集群参数模板</div>
+      </div>
+
+      <!-- Tab content: 集群列表(primary list view) -->
+      <div class="tab-pane active" data-tab="list">
+      <!-- Main Card -->
+      <div class="card">
+        <!-- Hidden status filter: triggered by 状态 th-filter-icon -->
+        <div style="position: absolute; left: -9999px; top: -9999px;" aria-hidden="true">
+          <div class="custom-select multi js-filter" data-filter="status" data-value="" data-placeholder="全部状态">
+            <button type="button" class="select-trigger">
+              <span class="select-text">全部状态</span>
+              <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+            </button>
+            <div class="select-dropdown">
+              <div class="select-options">
+                <div class="select-option" data-value="healthy"><span class="checkbox"></span><span class="opt-label">Healthy</span></div>
+                <div class="select-option" data-value="unhealthy"><span class="checkbox"></span><span class="opt-label">Unhealthy</span></div>
+              </div>
+              <div class="select-dropdown-footer">
+                <button type="button" class="select-footer-btn select-footer-reset">重置</button>
+                <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
+              </div>
+            </div>
+          </div>
+          <div class="custom-select multi js-filter" data-filter="arch" data-value="" data-placeholder="全部架构">
+            <button type="button" class="select-trigger">
+              <span class="select-text">全部架构</span>
+              <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+            </button>
+            <div class="select-dropdown">
+              <div class="select-options">
+                <div class="select-option" data-value="single"><span class="checkbox"></span><span class="opt-label">单机</span></div>
+                <div class="select-option" data-value="threezone"><span class="checkbox"></span><span class="opt-label">三副本三可用区</span></div>
+                <div class="select-option" data-value="primary-standby"><span class="checkbox"></span><span class="opt-label">主备</span></div>
+              </div>
+              <div class="select-dropdown-footer">
+                <button type="button" class="select-footer-btn select-footer-reset">重置</button>
+                <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Filter bar -->
+        <div class="filter-bar">
+          <div class="filter-bar-title">集群列表</div>
+          <div class="filter-spacer"></div>
+          <div class="filter-item input-search">
+            <input type="text" class="input js-search" placeholder="搜索集群名称、ID 或 IP" />
+            <button type="button" class="input-search-icon ip-icon" data-ip="1271772" data-ip-size="14" title="查询" aria-label="查询"></button>
+          </div>
+          <button class="icon-btn icon-only js-col-manage" title="列管理">
+            <span class="ip-icon" data-ip="1483414" data-ip-size="14"></span>
+          </button>
+          <button class="btn">
+            导入集群
+          </button>
+          <button class="btn btn-primary js-create">
+            创建集群
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap-outer">
+        <div class="table-wrap">
+          <table class="data-table tree-table">
+            <colgroup>
+              <!-- 展开列固定 40px(padding-left 24 + 图标 16);操作列内容驱动 var(--action-col-width);
+                   其余 7 数据列按原比例(分母 72,OCP/OBShell Dashboard 列已移除)分配「剩余宽」
+                   calc(var(--data-cols) * n / 72),--data-cols = 表宽 - 操作列 - 展开列(40),
+                   合计恰为表宽、无余量。 -->
+              <col style="width: 40px" />
+              <col style="width: calc(var(--data-cols) * 13 / 72)" />
+              <col style="width: calc(var(--data-cols) * 7 / 72)" data-col="status" />
+              <col style="width: calc(var(--data-cols) * 9 / 72)" data-col="version" />
+              <col style="width: calc(var(--data-cols) * 9 / 72)" data-col="arch" />
+              <col style="width: calc(var(--data-cols) * 10 / 72)" data-col="appliance" />
+              <col style="width: calc(var(--data-cols) * 13 / 72)" data-col="observers" />
+              <col style="width: calc(var(--data-cols) * 11 / 72)" data-col="cgroup" />
+              <col style="width: var(--action-col-width, 128px)" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="th-expand"></th>
+                <th>OB集群</th>
+                <th data-col="status"><span class="th-filter">状态<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
+                <th data-col="version">数据库版本</th>
+                <th data-col="arch"><span class="th-filter">架构<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
+                <th data-col="appliance">所属一体机</th>
+                <th data-col="observers">OBServer节点分布</th>
+                <th data-col="cgroup">CGroup启动状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody class="js-tbody">
+              <!-- rows rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-bar">
+          <div class="pagination">
+            <div class="pagination-total">
+              共 <span class="count js-page-total">0</span> 条
+            </div>
+            <button class="page-btn icon-only js-prev" title="上一页" disabled>
+              <span class="ip-icon" data-ip="1273586" data-ip-size="12" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2L3 6l4 4"/></svg>'></span>
+            </button>
+            <div class="js-page-numbers" style="display:contents"></div>
+            <button class="page-btn icon-only js-next" title="下一页">
+              <span class="ip-icon" data-ip="1273587" data-ip-size="12" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2l4 4-4 4"/></svg>'></span>
+            </button>
+            <div class="custom-select page-size dropup js-page-size" data-value="10">
+              <button type="button" class="select-trigger">
+                <span class="select-text">10 条 / 页</span>
+                <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+              </button>
+              <div class="select-dropdown">
+                <div class="select-option selected" data-value="10">10 条 / 页</div>
+                <div class="select-option" data-value="20">20 条 / 页</div>
+                <div class="select-option" data-value="50">50 条 / 页</div>
+                <div class="select-option" data-value="100">100 条 / 页</div>
+              </div>
+            </div>
+            <div class="page-jumper">
+              <span>跳至</span>
+              <input type="text" value="1" class="js-jumper" />
+              <span>页</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-pane floating overlays (live inside each tab-pane so JS clone duplicates them) -->
+      <div class="more-menu">
+        <div class="more-menu-item" data-action="remove">移除集群</div>
+        <div class="more-menu-item" data-action="enable-cgroup">启用 CGroup</div>
+        <div class="more-menu-item danger" data-action="delete">删除集群</div>
+      </div>
+      <div class="custom-select multi col-manage" data-value="" data-placeholder="">
+        <div class="select-dropdown">
+          <div class="select-options">
+            <div class="select-option selected" data-value="status"><span class="checkbox"></span><span class="opt-label">状态</span></div>
+            <div class="select-option selected" data-value="version"><span class="checkbox"></span><span class="opt-label">数据库版本</span></div>
+            <div class="select-option selected" data-value="arch"><span class="checkbox"></span><span class="opt-label">架构</span></div>
+            <div class="select-option selected" data-value="appliance"><span class="checkbox"></span><span class="opt-label">所属一体机</span></div>
+            <div class="select-option selected" data-value="observers"><span class="checkbox"></span><span class="opt-label">OBServer节点分布</span></div>
+            <div class="select-option selected" data-value="cgroup"><span class="checkbox"></span><span class="opt-label">CGroup启动状态</span></div>
+          </div>
+          <div class="select-dropdown-footer">
+            <button type="button" class="select-footer-btn select-footer-reset">取消</button>
+            <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
+          </div>
+        </div>
+      </div>
+      </div>
+      <!-- /tab-pane -->
+
+      </div><!-- /view-list -->
+
+      <!-- 创建集群 表单视图:点「创建集群」后覆盖 app-content 主内容,左/顶导航不变 -->
+    </main>
+  </div>
+
+  <!-- Message Toast (shared global feedback) -->
+  <div class="modal-mask" id="pwd-modal-mask"></div>
+  <div class="modal" id="pwd-modal" role="dialog" aria-modal="true" aria-label="修改密码">
+    <div class="modal-header">
+      <span class="drawer-title">修改密码</span>
+      <span class="drawer-close modal-close ip-icon" data-ip="Close" data-ip-size="14" title="关闭"
+            data-ip-svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="14" height="14"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>'></span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <div class="drawer-label">修改对象</div>
+        <input type="text" class="input js-pwd-target" disabled value="sys租户" />
+      </div>
+      <div class="modal-field">
+        <div class="drawer-label">修改用户密码</div>
+        <div class="pwd-radio-group">
+          <label class="pwd-radio"><input type="radio" name="pwd-user" value="root" checked />root用户</label>
+          <label class="pwd-radio"><input type="radio" name="pwd-user" value="monitor" />监控用户</label>
+        </div>
+      </div>
+      <div class="modal-field">
+        <div class="drawer-label">原密码<span class="label-optional">(可选)</span></div>
+        <div class="pwd-input-wrap">
+          <input type="password" class="input js-pwd-old" placeholder="请输入" autocomplete="new-password" />
+          <span class="pwd-eye ip-icon js-pwd-eye" data-target="js-pwd-old" title="显示密码"></span>
+        </div>
+      </div>
+      <div class="modal-field">
+        <div class="drawer-label">新密码<span class="label-help ip-icon" data-ip="1282944" data-ip-size="14" data-tip="密码用于登录数据库,请妥善保管"></span><span class="label-optional">(可选)</span></div>
+        <div class="pwd-input-wrap">
+          <input type="password" class="input js-pwd-new" placeholder="请输入" autocomplete="new-password" />
+          <span class="pwd-eye ip-icon js-pwd-eye" data-target="js-pwd-new" title="显示密码"></span>
+        </div>
+      </div>
+      <div class="modal-field">
+        <div class="drawer-label">启动强密码</div>
+        <div class="pwd-switch-row">
+          <button type="button" class="pwd-switch on js-pwd-strong" role="switch" aria-checked="true" aria-label="启动强密码"><span class="pwd-switch-dot"></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn js-pwd-cancel">取消</button>
+      <button type="button" class="btn btn-primary js-pwd-confirm">确定</button>
+    </div>
+  </div>
+
+  <!-- 刷新按钮 tooltip(body 根层 portal:fixed 定位,z 1002 高于 sticky 页头;
+       JS mouseenter 定位显隐,spin 期间隐藏。06 §7.3 规格 × §7.2 层级规则) -->
+  <span class="page-title-tip" id="page-title-tip">刷新</span>
+
+  <!-- 表单 label 帮助图标 Tooltip(body 根层 portal,z 1200 高于抽屉/Modal,09 §3.2;
+       文案取自触发图标 data-tip,规格与动效见 .label-help-tip 注释) -->
+  <span class="label-help-tip" id="label-help-tip" role="tooltip"></span>
+
+  <div class="message-toast" id="message-toast">
+    <span class="msg-icon ip-icon" id="msg-icon"></span>
+    <span id="msg-text">操作成功</span>
+  </div>
+
+  <script>
+    /* =========================================================
+       IconPark JS renderer  ·  03-General.md §2.1
+       Scans .ip-icon elements, looks up data-ip in window.__iconpark__,
+       injects SVG. Supports:
+       - data-ip: numeric ID or name (e.g., "1643180" or "Search")
+       - data-ip-size: pixel size (defaults to 16)
+       - data-ip-mode: "raw" preserves original IconPark colors;
+                       "theme"/omitted replaces neutral color with currentColor
+       - data-ip-svg: inline SVG fallback (used when icon not in bundle, e.g., action icons)
+    ========================================================= */
+    function getIconData(name) {
+      const store = window.__iconpark__;
+      if (!store || !name) return null;
+      let entry = store[name];
+      // Resolve name → ID reference
+      if (typeof entry === 'number' || (typeof entry === 'string' && /^\d+$/.test(entry))) {
+        entry = store[String(entry)];
+      }
+      if (entry && typeof entry === 'object' && entry.content) return entry;
+      return null;
+    }
+
+    function buildIconSvg(name, size, mode) {
+      const data = getIconData(name);
+      if (!data) return '';
+      let content = data.content;
+      const viewBox = data.viewBox || '0 0 96 96';
+      // Theme mode: replace IconPark neutral color (#4e5969) with currentColor
+      if (mode !== 'raw') {
+        content = content.replace(/#4e5969/gi, 'currentColor');
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + viewBox +
+             '" width="' + size + '" height="' + size +
+             '" preserveAspectRatio="xMidYMid meet">' + content + '</svg>';
+    }
+
+    function renderIconPark(scope) {
+      const root = scope || document;
+      const nodes = root.querySelectorAll('.ip-icon:not([data-ip-rendered])');
+      nodes.forEach(el => {
+        // 1) If data-ip present, look up in IconPark bundle
+        if (el.dataset.ip) {
+          const svg = buildIconSvg(
+            el.dataset.ip,
+            parseInt(el.dataset.ipSize || '16', 10),
+            el.dataset.ipMode || 'theme'
+          );
+          if (svg) {
+            el.innerHTML = svg;
+            el.setAttribute('data-ip-rendered', 'true');
+            return;
+          }
+        }
+        // 2) Fallback to inline SVG (data-ip-svg)
+        if (el.dataset.ipSvg) {
+          el.classList.add('fallback');
+          el.innerHTML = el.dataset.ipSvg;
+          el.setAttribute('data-ip-rendered', 'true');
+          return;
+        }
+        // 3) Nothing to render — mark rendered to skip retry
+        el.setAttribute('data-ip-rendered', 'pending');
+      });
+    }
+
+    // Wait for IconPark bundle to populate window.__iconpark__
+    function ensureIconParkLoaded() {
+      if (window.__iconpark__ && Object.keys(window.__iconpark__).length) {
+        renderIconPark();
+        return Promise.resolve();
+      }
+      return new Promise(resolve => {
+        let tries = 0;
+        const t = setInterval(() => {
+          tries++;
+          if (window.__iconpark__ && Object.keys(window.__iconpark__).length) {
+            clearInterval(t);
+            renderIconPark();
+            resolve();
+          } else if (tries > 100) { // ~5s timeout
+            clearInterval(t);
+            renderIconPark(); // renders fallbacks only
+            resolve();
+          }
+        }, 50);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureIconParkLoaded();
+
+      // Sidebar sub-menu toggle (04-Navigation.md §3.6)
+      document.querySelectorAll('.menu-item.has-sub').forEach(item => {
+        item.addEventListener('click', e => {
+          e.stopPropagation();
+          item.classList.toggle('expanded');
+        });
+      });
+
+      // Page title reflects the selected sidebar nav item
+      const pageTitle = document.getElementById('page-title');
+      const initialTitle = pageTitle.textContent.trim();
+      document.querySelectorAll('.app-sidebar .menu-item').forEach(item => {
+        if (item.classList.contains('has-sub')) return;
+        item.addEventListener('click', e => {
+          e.stopPropagation();
+          document.querySelectorAll('.app-sidebar .menu-item').forEach(i => i.classList.remove('active'));
+          document.querySelectorAll('.app-sidebar .menu-item.has-sub').forEach(i => i.classList.remove('has-active'));
+          item.classList.add('active');
+          // sub-item lives in .menu-sub, whose previous sibling is the parent .menu-item.has-sub
+          const subMenu = item.closest('.menu-sub');
+          const parentSub = subMenu ? subMenu.previousElementSibling : null;
+          if (parentSub && parentSub.matches('.menu-item.has-sub')) {
+            parentSub.classList.add('has-active');
+          }
+          pageTitle.textContent = item.textContent.trim() || initialTitle;
+        });
+      });
+
+      // 全局规则:page-title 跟随当前选中的侧边菜单名(初始同步)
+      const activeMenu = document.querySelector('.app-sidebar .menu-item.active');
+      if (activeMenu && pageTitle) pageTitle.textContent = activeMenu.textContent.trim();
+
+      /* =========================================================
+         Bootstrap: initialize every list pane as an independent
+         instance, and wire up tab switching. Each pane keeps its own state.
+      ========================================================= */
+      ensureIconParkLoaded();
+
+      // 3. 2 字按钮空格:深拷贝之后再扫描,两份 pane 都覆盖
+      document.querySelectorAll('.btn, .select-footer-btn').forEach(applyChar2);
+
+      // 4. 本页唯一 pane 独立初始化,记录控制器供页面级刷新使用
+      const controllers = new Map();
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        if (pane.querySelector('.data-table')) {
+          controllers.set(pane, initClusterCard(pane));
+        }
+      });
+
+      // 5. 页面标题刷新图标 → 刷新当前激活的列表 pane;
+      //    hover tooltip(fixed 定位于图标上方居中,z 1002);
+      //    点击即 spin 旋转(0.6s 一圈,循环至刷新完成),旋转期间 tooltip 隐藏,
+      //    对齐参考页 anticon-spin 交互
+      const titleIcon = document.querySelector('.page-title-icon');
+      const titleTip = document.getElementById('page-title-tip');
+      if (titleIcon && titleTip) {
+        titleIcon.addEventListener('mouseenter', () => {
+          if (titleIcon.classList.contains('spinning')) return;
+          // 先显示再定位(display:none 时 offsetWidth/Height 为 0,量不准);
+          // 间距标准:tooltip 距触发图标 8px(06 §7.3)
+          titleTip.classList.add('show');
+          const r = titleIcon.getBoundingClientRect();
+          const left = r.left + r.width / 2 - titleTip.offsetWidth / 2;
+          titleTip.style.top = (r.top - titleTip.offsetHeight - 8) + 'px';
+          titleTip.style.left = left + 'px';
+          // 箭头水平位置随触发元素居中(钳制在气泡内,边距 8px);当前场景即「左下」
+          const arrowX = Math.max(8, Math.min(r.left + r.width / 2 - left - 4, titleTip.offsetWidth - 16));
+          titleTip.style.setProperty('--tip-arrow-left', arrowX + 'px');
+        });
+        titleIcon.addEventListener('mouseleave', () => titleTip.classList.remove('show'));
+        titleIcon.addEventListener('click', () => {
+          titleTip.classList.remove('show');
+          const active = document.querySelector('.tab-pane.active');
+          const c = controllers.get(active);
+          titleIcon.classList.add('spinning');
+          setTimeout(() => {
+            if (c) c.render();
+            showToast('success', '页面已刷新');
+            titleIcon.classList.remove('spinning');
+          }, 600);
+        });
+      }
+
+      // 6. Tab = 跨文件导航(2026-11-04 拆分:一个 tab 一个域名目录,壳层/tab 栏每页复制,自身 active)
+      document.querySelectorAll('.tab-item[data-href]').forEach(item => {
+        item.addEventListener('click', () => { window.location.href = item.dataset.href; });
+      });
+
+      // 7. 表单 label 帮助图标 Tooltip(06 §7.3 尺寸/定位 + 09 §2.3 Fast 淡入淡出 + §6.4 显示延迟):
+      //    mouseenter 延迟 100ms 显示(防扫过闪烁)、mouseleave 立即隐藏;
+      //    任意层滚动/窗口变化使 hover 定位失效 → 立即隐藏。
+      (function setupLabelHelpTips() {
+        const tip = document.getElementById('label-help-tip');
+        if (!tip) return;
+        const GAP = 8;      // 06 §7.3 气泡与触发元素间距
+        const DELAY = 100;  // 09 §6.4 显示延迟
+        let showTimer = 0;
+        const hide = () => { clearTimeout(showTimer); tip.classList.remove('show'); };
+        document.querySelectorAll('.label-help').forEach(icon => {
+          const text = icon.dataset.tip;
+          if (!text) return;
+          icon.setAttribute('aria-describedby', 'label-help-tip'); // 09 §7.1
+          icon.addEventListener('mouseenter', () => {
+            clearTimeout(showTimer);
+            tip.textContent = text;
+            showTimer = setTimeout(() => {
+              const r = icon.getBoundingClientRect();
+              const vw = document.documentElement.clientWidth;
+              // 水平:随图标居中,近视口边缘整体收拢(边距 8px)
+              let left = r.left + r.width / 2 - tip.offsetWidth / 2;
+              left = Math.max(GAP, Math.min(left, vw - tip.offsetWidth - GAP));
+              // 垂直:默认上方 8px;上方空间不足翻到下方(.below,箭头置顶)
+              const below = r.top - tip.offsetHeight - GAP < 0;
+              tip.classList.toggle('below', below);
+              tip.style.left = left + 'px';
+              tip.style.top = below ? (r.bottom + GAP) + 'px' : (r.top - tip.offsetHeight - GAP) + 'px';
+              // 箭头水平位置 = 图标中心相对气泡左缘(钳制在气泡内边距 8px 内)
+              const arrowX = Math.max(GAP, Math.min(r.left + r.width / 2 - left - 4, tip.offsetWidth - 16));
+              tip.style.setProperty('--tip-arrow-left', arrowX + 'px');
+              tip.classList.add('show');
+            }, DELAY);
+          });
+          icon.addEventListener('mouseleave', hide);
+        });
+        window.addEventListener('scroll', hide, true);
+        window.addEventListener('resize', hide);
+      })();
+    });
+
+    /* =========================================================
+       Sample data
+    ========================================================= */
+    // 精选示例数据(前 18 条,真实感分布)
+    const curatedData = [
+      { id: 'ob-prod-hz-01', name: 'ob-prod-hz-01', ip: '10.0.1.21:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 36, mem: 52, region: 'cn-east-1',  zone: '可用区 G', createdAt: '2026-06-21 09:32' },
+      { id: 'ob-prod-hz-02', name: 'ob-prod-hz-02', ip: '10.0.1.22:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 48, mem: 67, region: 'cn-east-1',  zone: '可用区 G', createdAt: '2026-06-21 10:14' },
+      { id: 'ob-prod-bj-01', name: 'ob-prod-bj-01', ip: '10.1.4.11:2881', status: 'running',   arch: 'primary-standby', version: '4.2.1 LTS', cpu: 71, mem: 78, region: 'cn-north-1', zone: '可用区 A', createdAt: '2026-06-15 14:02' },
+      { id: 'ob-prod-sz-01', name: 'ob-prod-sz-01', ip: '10.2.8.31:2881', status: 'abnormal',  arch: 'threezone',       version: '4.3.3 LTS', cpu: 92, mem: 88, region: 'cn-south-1', zone: '可用区 B', createdAt: '2026-05-30 08:11' },
+      { id: 'ob-dev-hz-03',  name: 'ob-dev-hz-03',  ip: '10.0.3.41:2881', status: 'stopped',    arch: 'single',           version: '4.3.0 Beta',cpu: 0,  mem: 0,  region: 'cn-east-1',  zone: '可用区 H', createdAt: '2026-04-22 16:45' },
+      { id: 'ob-test-bj-02', name: 'ob-test-bj-02', ip: '10.1.6.51:2881', status: 'running',   arch: 'single',           version: '4.3.3 LTS', cpu: 23, mem: 31, region: 'cn-north-1', zone: '可用区 A', createdAt: '2026-06-30 11:28' },
+      { id: 'ob-prod-hk-01', name: 'ob-prod-hk-01', ip: '10.9.2.11:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 41, mem: 49, region: 'ap-east-1',  zone: '可用区 A', createdAt: '2026-06-12 13:50' },
+      { id: 'ob-prod-hz-04', name: 'ob-prod-hz-04', ip: '10.0.5.71:2881', status: 'creating',  arch: 'threezone',       version: '4.3.3 LTS', cpu: 0,  mem: 0,  region: 'cn-east-1',  zone: '可用区 G', createdAt: '2026-07-06 09:05' },
+      { id: 'ob-prod-sz-02', name: 'ob-prod-sz-02', ip: '10.2.4.81:2881', status: 'running',   arch: 'primary-standby', version: '4.2.1 LTS', cpu: 58, mem: 63, region: 'cn-south-1', zone: '可用区 B', createdAt: '2026-05-18 17:23' },
+      { id: 'ob-prod-bj-03', name: 'ob-prod-bj-03', ip: '10.1.2.91:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 64, mem: 71, region: 'cn-north-1', zone: '可用区 C', createdAt: '2026-06-05 10:42' },
+      { id: 'ob-dev-bj-04',  name: 'ob-dev-bj-04',  ip: '10.1.8.12:2881', status: 'deleting',   arch: 'single',           version: '4.3.0 Beta',cpu: 0,  mem: 0,  region: 'cn-north-1', zone: '可用区 A', createdAt: '2026-03-11 09:30' },
+      { id: 'ob-test-sz-03', name: 'ob-test-sz-03', ip: '10.2.6.21:2881', status: 'running',   arch: 'single',           version: '4.3.3 LTS', cpu: 18, mem: 24, region: 'cn-south-1', zone: '可用区 C', createdAt: '2026-06-28 15:18' },
+      { id: 'ob-prod-hz-05', name: 'ob-prod-hz-05', ip: '10.0.7.31:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 83, mem: 79, region: 'cn-east-1',  zone: '可用区 H', createdAt: '2026-05-25 08:55' },
+      { id: 'ob-prod-hk-02', name: 'ob-prod-hk-02', ip: '10.9.3.41:2881', status: 'abnormal',  arch: 'threezone',       version: '4.2.1 LTS', cpu: 87, mem: 91, region: 'ap-east-1',  zone: '可用区 A', createdAt: '2026-04-08 12:11' },
+      { id: 'ob-dev-hz-06',  name: 'ob-dev-hz-06',  ip: '10.0.9.51:2881', status: 'running',   arch: 'single',           version: '4.3.3 LTS', cpu: 12, mem: 19, region: 'cn-east-1',  zone: '可用区 H', createdAt: '2026-07-01 14:36' },
+      { id: 'ob-prod-bj-04', name: 'ob-prod-bj-04', ip: '10.1.3.61:2881', status: 'running',   arch: 'primary-standby', version: '4.3.3 LTS', cpu: 47, mem: 55, region: 'cn-north-1', zone: '可用区 B', createdAt: '2026-06-18 11:09' },
+      { id: 'ob-prod-sz-04', name: 'ob-prod-sz-04', ip: '10.2.7.71:2881', status: 'creating',  arch: 'threezone',       version: '4.3.3 LTS', cpu: 0,  mem: 0,  region: 'cn-south-1', zone: '可用区 B', createdAt: '2026-07-06 10:21' },
+      { id: 'ob-prod-hz-07', name: 'ob-prod-hz-07', ip: '10.0.2.81:2881', status: 'stopped',    arch: 'primary-standby', version: '4.2.1 LTS', cpu: 0,  mem: 0,  region: 'cn-east-1',  zone: '可用区 G', createdAt: '2026-02-14 16:50' }
+    ];
+
+    // 确定性生成更多条目,补足到 88 条。
+    // 用 n 取模驱动各字段,避免 Math.random 让每次刷新数据都变。
+    function generateMore(start, count) {
+      const envs = ['prod', 'dev', 'test'];
+      const sites = [
+        ['hz', 'cn-east-1',  ['可用区 G', '可用区 H']],
+        ['bj', 'cn-north-1', ['可用区 A', '可用区 B', '可用区 C']],
+        ['sz', 'cn-south-1', ['可用区 B', '可用区 C']],
+        ['hk', 'ap-east-1',  ['可用区 A']]
+      ];
+      // running 占多数,其余状态少量分布
+      const statuses = ['running', 'running', 'running', 'running', 'creating', 'stopped', 'abnormal', 'deleting'];
+      const archs = ['threezone', 'primary-standby', 'single'];
+      const versions = ['4.3.3 LTS', '4.2.1 LTS', '4.3.0 Beta'];
+      const pad = v => String(v).padStart(2, '0');
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const n = start + i;
+        const env = envs[n % envs.length];
+        const [site, region, zones] = sites[n % sites.length];
+        const zone = zones[n % zones.length];
+        const status = statuses[n % statuses.length];
+        const active = status === 'running' || status === 'abnormal';
+        const cpu = active ? 15 + (n * 7) % 80 : 0;
+        const mem = active ? 20 + (n * 11) % 75 : 0;
+        const id = 'ob-' + env + '-' + site + '-' + pad(n);
+        out.push({
+          id, name: id,
+          ip: '10.' + (n % 9 + 1) + '.' + ((n * 3) % 15 + 1) + '.' + ((n * 7) % 200 + 20) + ':2881',
+          status,
+          arch: archs[n % archs.length],
+          version: versions[n % versions.length],
+          cpu, mem, region, zone,
+          createdAt: '2026-' + pad(((n * 3) % 6) + 1) + '-' + pad(((n * 5) % 28) + 1) + ' ' + pad((n * 2) % 24) + ':' + pad((n * 13) % 60)
+        });
+      }
+      return out;
+    }
+
+    const allData = curatedData.concat(generateMore(19, 70));
+
+    const STATUS_MAP = {
+      healthy:   { label: 'Healthy',   cls: 'status-success' },
+      unhealthy: { label: 'Unhealthy', cls: 'status-error' }
+    };
+    const ARCH_MAP = {
+      single: '单机',
+      threezone: '三副本三可用区',
+      'primary-standby': '主备'
+    };
+    const REGION_MAP = {
+      'cn-east-1': '华东 1（杭州）',
+      'cn-north-1': '华北 1（北京）',
+      'cn-south-1': '华南 1（深圳）',
+      'ap-east-1': '中国香港'
+    };
+
+    // CGroup 启动状态 → 无背景状态点(§9.5 组件三态扩展:success/warning/neutral)
+    const CGROUP_MAP = {
+      on:      { label: '已启动',   cls: 'status-success' },
+      partial: { label: '部分启动', cls: 'status-warning' },
+      off:     { label: '未启动',   cls: 'status-neutral' }
+    };
+
+    // 派生新列字段:所属一体机 / OBServer 节点分布 / CGroup 启动状态 / Dashboard 接入情况。
+    // 用确定性规则从已有字段推导,避免改写每一条示例数据。
+    const APPLIANCE_PREFIX = { 'cn-east-1': 'HZ', 'cn-north-1': 'BJ', 'cn-south-1': 'SZ', 'ap-east-1': 'HK' };
+    const CGROUP_BY_STATUS = { running: 'on', creating: 'partial', stopped: 'off', abnormal: 'on', deleting: 'off' };
+    allData.forEach((c, i) => {
+      const prefix = APPLIANCE_PREFIX[c.region] || 'HZ';
+      c.appliance = 'Woqu-' + prefix + '-' + String(((i * 7) % 12) + 1).padStart(2, '0');
+      c.observers = c.arch === 'threezone' ? '3 节点 · 3 可用区'
+                  : c.arch === 'primary-standby' ? '2 节点 · 2 可用区'
+                  : '1 节点 · 1 可用区';
+      c.cgroup = CGROUP_BY_STATUS[c.status] || 'on';
+      // 健康状态二态(06 §4.4):running = Healthy(正常服务),其余 = Unhealthy(不可用/异常)
+      c.health = (c.status === 'running') ? 'healthy' : 'unhealthy';
+    });
+
+    // 树形表:为每个集群确定性生成 OBServer 实例(子表数据)。
+    // 数量按架构:三副本→3 / 主备→2 / 单机→1。
+    function getInstances(c) {
+      const idx = allData.indexOf(c);
+      const n = c.arch === 'threezone' ? 3 : c.arch === 'primary-standby' ? 2 : 1;
+      const prefix = (c.ip || '').split(':')[0].split('.').slice(0, 3).join('.');
+      const base = prefix || '10.0.0';
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const last = ((idx * 3 + i * 7) % 200) + 20;
+        const ip = base + '.' + last;
+        const port = 2881 + (i % 2);
+        out.push({
+          addr: ip + ':' + port,
+          host: 'ob-srv-' + (idx % 20) + '-' + i,
+          ip: ip,
+          zone: 'Zone' + ((i % 3) + 1),
+          role: (c.arch === 'threezone' && i === n - 1) ? '仲裁实例' : '副本实例',
+          hostStatus: 'Up',
+          instStatus: ((idx + i) % 7 === 0) ? 'Unavailable' : 'Available',
+          pid: String(100000 + ((idx * 17 + i * 31) % 800000)),
+          home: '/home/admin/oceanbase/' + c.id,
+          dataDir: '/data/observer/' + c.id + '/store'
+        });
+      }
+      return out;
+    }
+
+    /* =========================================================
+       Shared helpers (module scope) — toast + 2-char spacing + global click closer
+    ========================================================= */
+    let toastTimer;
+    const ICONS = {
+      success: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.5l2 2 4-4.5"/></svg>',
+      info:    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 5v.5"/></svg>',
+      warning: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l6 11H2z"/><path d="M8 7v3M8 11.5v.5"/></svg>',
+      error:   '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg>'
+    };
+    function showToast(type, text) {
+      const t = document.getElementById('message-toast');
+      t.className = 'message-toast ' + type;
+      document.getElementById('msg-icon').innerHTML = ICONS[type] || ICONS.info;
+      document.getElementById('msg-text').textContent = text;
+      requestAnimationFrame(() => t.classList.add('show'));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // 全局按钮标准:2 字按钮加 char-2 类,中间加空格;3 字及以上不加。
+    // 仅扫描有固定背景区域的按钮(.btn / .select-footer-btn),
+    // 纯文字按钮(.btn-text,如 row-actions 编辑/更多)无背景,不参与此规则。
+    // 跳过内有图标的按钮(按 .ip-icon 子元素判断)。
+    const applyChar2 = btn => {
+      if (btn.querySelector('.ip-icon')) return;
+      const text = btn.textContent.trim();
+      // toggle 而非 add:按钮文案动态切换时,非 2 字须移除残留的 char-2(03-General.md §2.7)
+      btn.classList.toggle('char-2', [...text].length === 2);
+    };
+
+    // 全局点击:收起所有打开的浮动下拉/菜单(只绑定一次,作用于所有 tab-pane)
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.custom-select.open, .more-menu.open')
+        .forEach(el => el.classList.remove('open'));
+      // 列管理按钮 active 态随下拉关闭一起清除(仅当下拉确实已关闭)
+      document.querySelectorAll('.js-col-manage.active').forEach(btn => {
+        const p = btn.closest('.tab-pane');
+        const cs = p && p.querySelector('.col-manage');
+        if (!cs || !cs.classList.contains('open')) btn.classList.remove('active');
+      });
+    });
+
+    /* =========================================================
+       Per-instance list controller.
+       每个 .tab-pane 拥有独立的 state + 作用域内的 DOM 查询,
+       pane 即完整可用的独立列表页实例。
+    ========================================================= */
+    function initClusterCard(pane) {
+      const q  = sel => pane.querySelector(sel);
+      const qa = sel => pane.querySelectorAll(sel);
+      const table = q('.data-table');
+      const tbody = q('.js-tbody');
+      // 树形表(集群列表)用展开/收起 + 嵌套子表
+      const isTree = table.classList.contains('tree-table');
+
+      const state = {
+        filters: { keyword: '', status: '', region: '', arch: '' },
+        sort: { field: 'name', order: 'asc' },
+        selected: new Set(),
+        expanded: new Set(),   // 树形表:展开的集群 id
+        page: 1,
+        pageSize: 10
+      };
+
+      // sticky 左侧宽度按 schema 区分:树形=展开列+OB集群(240),平铺=checkbox+name(280)
+      const _outer0 = q('.table-wrap-outer');
+      if (_outer0) {
+        _outer0.style.setProperty('--sticky-left-width', isTree ? '240px' : '280px');
+        // 第 2 列 sticky 的 left 偏移 = 首列宽(树形=展开列,平铺=checkbox);updateActionColWidth 会实测覆盖
+        _outer0.style.setProperty('--first-col-width', isTree ? '48px' : '40px');
+      }
+
+      /* ---- Render helpers (scoped to this pane) ---- */
+      function getFiltered() {
+        const kw = state.filters.keyword.trim().toLowerCase();
+        // 多选筛选下拉的 dataset.value 是逗号分隔字符串,空字符串表示不筛选
+        const statusSet = state.filters.status ? state.filters.status.split(',') : null;
+        const regionSet = state.filters.region ? state.filters.region.split(',') : null;
+        const archSet = state.filters.arch ? state.filters.arch.split(',') : null;
+        return allData.filter(c => {
+          if (kw && !`${c.name} ${c.id} ${c.ip}`.toLowerCase().includes(kw)) return false;
+          if (statusSet && !statusSet.includes(c.health)) return false;
+          if (regionSet && !regionSet.includes(c.region)) return false;
+          if (archSet && !archSet.includes(c.arch)) return false;
+          return true;
+        });
+      }
+      function getSorted(rows) {
+        const f = state.sort.field;
+        const dir = state.sort.order === 'asc' ? 1 : -1;
+        return [...rows].sort((a, b) => {
+          if (f === 'name') return a.name.localeCompare(b.name) * dir;
+          if (f === 'time') return (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0) * dir;
+          return 0;
+        });
+      }
+      function getPaged(rows) {
+        const start = (state.page - 1) * state.pageSize;
+        return rows.slice(start, start + state.pageSize);
+      }
+      function usageCell(val) {
+        if (val === 0) return '<span style="color: var(--color-neutral-6)">—</span>';
+        const cls = val >= 85 ? 'danger' : val >= 65 ? 'warn' : '';
+        return '<div class="cell-usage"><span class="usage-bar ' + cls + '"><span style="width:' + val + '%"></span></span><span class="pct">' + val + '%</span></div>';
+      }
+      function cgroupCell(c) {
+        const g = CGROUP_MAP[c.cgroup] || CGROUP_MAP.off;
+        return '<span class="status-plain ' + g.cls + '"><span class="status-dot"></span>' + g.label + '</span>';
+      }
+
+      // 单元格渲染注册表:按 data-col 取对应列的 <td>。
+      // renderRows 依据本表 thead 的列顺序调用,因此两个 tab(列不同)共用同一套渲染逻辑。
+      const CELL_RENDERERS = {
+        status:    c => '<td data-col="status"><span class="status-plain ' + STATUS_MAP[c.health].cls + '"><span class="status-dot"></span>' + STATUS_MAP[c.health].label + '</span></td>',
+        version:   c => '<td data-col="version">' + c.version + '</td>',
+        arch:      c => '<td data-col="arch">' + ARCH_MAP[c.arch] + '</td>',
+        appliance: c => '<td data-col="appliance"><a class="cell-link">' + c.appliance + '</a></td>',
+        observers: c => '<td data-col="observers"><span class="cell-observers">' + c.observers + '</span></td>',
+        cgroup:    c => '<td data-col="cgroup">' + cgroupCell(c) + '</td>',
+        cpu:       c => '<td data-col="cpu">' + usageCell(c.cpu) + '</td>',
+        mem:       c => '<td data-col="mem">' + usageCell(c.mem) + '</td>',
+        region:    c => '<td data-col="region">' + REGION_MAP[c.region] + '<br><span style="color:var(--color-neutral-6);font-size:12px">' + c.zone + '</span></td>',
+        createdAt: c => '<td data-col="createdAt" style="color:var(--color-neutral-8)">' + c.createdAt + '</td>'
+      };
+
+      // Inline SVG snippets used inside table rows (kept short)
+      const EMPTY_SVG = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="12" width="48" height="36" rx="2"/><path d="M8 22h48M20 36h12M20 42h8"/></svg>';
+
+      function renderRows() { return renderTree(); }
+
+      /* ---- 树形渲染(集群列表):父行 + 展开后的 OBServer 子表 ---- */
+      function renderTree() {
+        const filtered = getSorted(getFiltered());
+        const total = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.page > totalPages) state.page = totalPages;
+        const rows = getPaged(filtered);
+        const dataThs = Array.from(table.querySelectorAll('thead th[data-col]'));
+        const colCount = table.querySelectorAll('thead th').length;
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr class="tree-detail"><td colspan="' + colCount + '"><div class="empty-state"><span class="empty-icon ip-icon">' + EMPTY_SVG + '</span><div class="empty-title">暂无匹配的集群</div><div class="empty-desc">尝试调整筛选条件或创建新集群</div></div></td></tr>';
+        } else {
+          tbody.innerHTML = rows.map(c => {
+            const expanded = state.expanded.has(c.id);
+            return parentTreeRow(c, expanded, dataThs) + (expanded ? detailTreeRow(c, colCount) : '');
+          }).join('');
+        }
+
+        const _tc = q('.js-total-count'); if (_tc) _tc.textContent = total;
+        q('.js-page-total').textContent = total;
+        renderPagination(totalPages);
+        updateSortIcons();
+        renderIconPark(tbody);
+        requestAnimationFrame(updateActionColWidth);
+        setupSubShadows();
+      }
+
+      function parentTreeRow(c, expanded, dataThs) {
+        return '<tr class="tree-parent' + (expanded ? ' expanded' : '') + '" data-id="' + c.id + '">' +
+          // 展开列(独立列,Ant Design 风格;CSS 绘制 +/−,expanded 竖线旋转收合)
+          '<td class="cell-expand"><span class="tree-caret' + (expanded ? ' expanded' : '') + '" data-row-action="toggle" role="button" tabindex="0" aria-label="展开/收起"></span></td>' +
+          // OB集群 名称列
+          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span></div></div></td>' +
+          dataThs.map(th => CELL_RENDERERS[th.dataset.col](c)).join('') +
+          '<td><div class="row-actions">' +
+            '<button class="btn-text" data-row-action="pwd">修改密码</button>' +
+            '<button class="btn-text" data-row-action="more" data-id="' + c.id + '" aria-label="更多">更多<span class="ip-icon" data-ip="1273585" data-ip-size="12"></span></button>' +
+          '</div></td>' +
+        '</tr>';
+      }
+
+      function detailTreeRow(c, colCount) {
+        const heads = ['OBSERVER实例信息','主机名','业务IP地址','所属zone','角色','主机状态','OBSERVER实例状态','OBSERVER PID','OBSERVER home','数据目录','操作'];
+        // 各列固定宽度(px,合计 1710):配合 .tree-subtable>table 的 min-width:1710px,
+        // 让子表始终保持自身固定宽度(> 容器宽)→ 始终独立横向滚动;末列(操作)170px
+        // 同时作为子表阴影伪元素 .tree-subtable::after 的 right 偏移基准。
+        const colW = [170, 140, 130, 100, 100, 100, 170, 130, 240, 260, 170];
+        const insts = getInstances(c);
+        return '<tr class="tree-detail"><td colspan="' + colCount + '">' +
+          '<div class="tree-subtable-pin"><div class="tree-subtable"><table>' +
+            '<colgroup>' + colW.map(w => '<col style="width:' + w + 'px"></col>').join('') + '</colgroup>' +
+            '<thead><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr></thead>' +
+            '<tbody>' + insts.map(instanceRow).join('') + '</tbody>' +
+          '</table></div></div>' +
+        '</td></tr>';
+      }
+
+      function instanceRow(inst) {
+        const instCls = inst.instStatus === 'Available' ? 'ok' : 'err';
+        const action = inst.instStatus === 'Available'
+          ? '<button class="btn-text" data-sub-action="stop">停止 OBSERVER</button>'
+          : '<button class="btn-text" data-sub-action="start">启动 OBSERVER</button>';
+        return '<tr>' +
+          '<td>' + inst.addr + '</td>' +
+          '<td>' + inst.host + '</td>' +
+          '<td>' + inst.ip + '</td>' +
+          '<td>' + inst.zone + '</td>' +
+          '<td>' + inst.role + '</td>' +
+          '<td><span class="sub-dot ok">Up</span></td>' +
+          '<td><span class="sub-dot ' + instCls + '">' + inst.instStatus + '</span></td>' +
+          '<td>' + inst.pid + '</td>' +
+          '<td class="cell-path">' + inst.home + '</td>' +
+          '<td class="cell-path">' + inst.dataDir + '</td>' +
+          '<td><div class="row-actions">' + action + '</div></td>' +
+        '</tr>';
+      }
+
+      function updateActionColWidth() {
+        const outer = q('.table-wrap-outer');
+        if (!outer) return;
+        const ths = table.querySelectorAll('thead th');
+        const firstTh = ths[0];
+        // 先设 --action-col-width / --data-cols(决定各列宽),再测首列宽 → --first-col-width。
+        // 顺序关键:若先测首列,此时 --data-cols 还是旧值(首帧为 CSS 默认 1331,宽表下数据列被
+        // 拉伸、首列也随之变宽),测得的首列宽偏大并残留为 stale 值 → 第 2 列 sticky 偏移错位、
+        // 出现白色空隙。放最后测,getBoundingClientRect 会强制同步 reflow,拿到新列宽布局下的首列宽。
+        const firstRow = table.querySelector('tbody tr.tree-parent') || table.querySelector('tbody tr');
+        if (firstRow) {
+          const rowActions = firstRow.querySelector('.row-actions');
+          if (rowActions && rowActions.offsetWidth) {
+            const actionW = 16 + Math.ceil(rowActions.offsetWidth) + 24 + 4;
+            outer.style.setProperty('--action-col-width', actionW + 'px');
+            const tableW = Math.round(table.getBoundingClientRect().width);
+            if (tableW) table.style.setProperty('--data-cols', (tableW - actionW - 40) + 'px');
+          }
+        }
+        // 设完 --data-cols/--action-col-width 后测首列(reflow 后的稳定值)
+        if (firstTh && firstTh.offsetWidth) {
+          outer.style.setProperty('--first-col-width', Math.ceil(firstTh.getBoundingClientRect().width) + 'px');
+        }
+        // sticky 左侧两列(展开+OB集群)总宽 = 第 2 列右边缘 → 左阴影 left 定位。
+        // 原硬编码 240 与 OB集群 实际右边缘不符(宽表下偏小),阴影叠在 OB集群 实色背景上显成"实色块";
+        // 改实测让阴影精确贴 OB集群 右边缘、只剩渐变投影。
+        const secondTh = ths[1];
+        if (secondTh && secondTh.offsetWidth) {
+          outer.style.setProperty('--sticky-left-width', Math.round(secondTh.getBoundingClientRect().right - table.getBoundingClientRect().left) + 'px');
+        }
+      }
+      // 窗口尺寸变化时:重测操作列宽 + 更新子表钉视口的宽度变量 --table-vw
+      let _resizeRaf = 0;
+      window.addEventListener('resize', () => {
+        cancelAnimationFrame(_resizeRaf);
+        _resizeRaf = requestAnimationFrame(() => { updateActionColWidth(); syncSubtablePosition(); });
+      });
+
+      // 子表钉视口改用 CSS position:sticky(.tree-subtable-pin),不再用 JS transform 抵消滚动
+      // —— transform 在 scroll 事件里更新比原生滚动晚一帧,主表横滚时子表会左右抖动。
+      // 这里只在渲染/resize 时把 .table-wrap 可视宽写入 --table-vw,供 sticky 宽度跟随。
+      function syncSubtablePosition() {
+        const wrap = q('.table-wrap');
+        if (!wrap) return;
+        const outer = q('.table-wrap-outer');
+        if (outer) outer.style.setProperty('--table-vw', wrap.clientWidth + 'px');
+      }
+
+      // 子表(.tree-subtable)独立滚动的边缘阴影:未滚到边缘时显示(有内容被遮挡)。
+      // 幂等:用 dataset 标记,只绑定一次。renderTree / 展开切换插入 detail 行后调用。
+      function setupSubShadows() {
+        tbody.querySelectorAll('.tree-subtable').forEach(sub => {
+          if (sub.dataset.subShadow) return;
+          sub.dataset.subShadow = '1';
+          const pin = sub.parentElement; // .tree-subtable-pin(非滚动外层,阴影 ::before/::after 挂在此)
+          // 实测子表首/末列宽 → 阴影定位(写在 pin 上,因阴影挂在 pin)
+          const measureCols = () => {
+            const ths = sub.querySelectorAll('thead th');
+            if (ths.length && pin) {
+              pin.style.setProperty('--sub-first-w', Math.ceil(ths[0].getBoundingClientRect().width) + 'px');
+              pin.style.setProperty('--sub-last-w', Math.ceil(ths[ths.length - 1].getBoundingClientRect().width) + 'px');
+            }
+          };
+          const sync = () => {
+            const max = sub.scrollWidth - sub.clientWidth;
+            if (!pin) return;
+            // 右阴影:未滚到右边缘时显示(操作列左侧有内容被遮挡)
+            pin.classList.toggle('has-sub-right-shadow', max > 1 && sub.scrollLeft < max - 1);
+            // 左阴影:已向右滚动时显示(首列右侧有内容被遮挡)
+            pin.classList.toggle('has-sub-left-shadow', sub.scrollLeft > 1);
+          };
+          sub.addEventListener('scroll', sync);
+          // 阻止子表上的 wheel/scroll 事件冒泡到主表(配合 CSS overscroll-behavior:contain,
+          // 杜绝子表滚动链式/冒泡到主表)
+          sub.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
+          sub.addEventListener('scroll', e => e.stopPropagation(), { passive: true });
+          // IconPark 异步注入后子表高度/宽度可能微调,延迟再同步一次
+          requestAnimationFrame(() => { measureCols(); sync(); });
+          setTimeout(() => { measureCols(); sync(); }, 300);
+        });
+        syncSubtablePosition();
+      }
+
+      function renderPagination(totalPages) {
+        const nums = q('.js-page-numbers');
+        const cur = state.page;
+        const buttons = [];
+        const range = [1];
+        for (let i = cur - 1; i <= cur + 1; i++) if (i > 1 && i < totalPages) range.push(i);
+        if (totalPages > 1) range.push(totalPages);
+        const dedup = [...new Set(range)].sort((a, b) => a - b);
+        let prev = 0;
+        dedup.forEach(p => {
+          if (p - prev > 1) buttons.push('<span class="page-ellipsis">…</span>');
+          buttons.push('<button class="page-btn' + (p === cur ? ' active' : '') + '" data-page="' + p + '">' + p + '</button>');
+          prev = p;
+        });
+        nums.innerHTML = buttons.join('');
+
+        q('.js-prev').disabled = cur === 1;
+        q('.js-next').disabled = cur === totalPages;
+        q('.js-jumper').value = cur;
+        // 跳页输入框:总页数超过 30 才出现
+        const jumper = q('.page-jumper');
+        if (jumper) jumper.classList.toggle('show', totalPages > 30);
+      }
+
+      function updateSelectedCount() {
+        const _sc = q('.js-selected-count'); if (_sc) _sc.textContent = state.selected.size;
+        const hasSel = state.selected.size > 0;
+        const _tb = q('.table-toolbar'); if (_tb) _tb.classList.toggle('show', hasSel);
+        ['.js-batch-restart', '.js-batch-stop', '.js-batch-delete'].forEach(sel => {
+          const el = q(sel);
+          if (el) el.disabled = !hasSel;
+        });
+        const filtered = getFiltered();
+        const visibleRows = getPaged(getSorted(filtered));
+        const visibleIds = visibleRows.map(r => r.id);
+        const allChecked = visibleIds.length > 0 && visibleIds.every(id => state.selected.has(id));
+        const someChecked = visibleIds.some(id => state.selected.has(id));
+        const header = q('.js-check-all');
+        header.checked = allChecked;
+        header.indeterminate = !allChecked && someChecked;
+      }
+
+      function updateSortIcons() {
+        const ascSvg = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>';
+        const descSvg = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 10V2M3 5l3-3 3 3"/></svg>';
+        ['name', 'time'].forEach(f => {
+          const el = q('.th-sort[data-sort="' + f + '"] .th-sort-icon');
+          if (!el) return;
+          const th = el.closest('.th-sort');
+          if (state.sort.field === f) {
+            th.classList.add('active');
+            el.innerHTML = state.sort.order === 'asc' ? ascSvg : descSvg;
+          } else {
+            th.classList.remove('active');
+            el.innerHTML = ascSvg;
+          }
+        });
+      }
+
+      /* ---- Custom selects (hidden multi-filters + page-size single-select) ---- */
+      qa('.custom-select').forEach(cs => {
+        const trigger = cs.querySelector('.select-trigger');
+        // 没有 trigger 的 custom-select(列管理,由外部图标按钮触发)跳过通用绑定
+        if (!trigger) return;
+        const text = cs.querySelector('.select-text');
+        const options = cs.querySelectorAll('.select-option');
+
+        trigger.addEventListener('click', e => {
+          e.stopPropagation();
+          pane.querySelectorAll('.custom-select.open').forEach(o => { if (o !== cs) o.classList.remove('open'); });
+          cs.classList.toggle('open');
+        });
+
+        if (cs.classList.contains('multi')) {
+          // Multi-select: toggle option, update trigger text, do NOT close on option click
+          const footer = cs.querySelector('.select-dropdown-footer');
+          const placeholder = cs.dataset.placeholder || '';
+          const updateMultiTrigger = () => {
+            const selected = Array.from(cs.querySelectorAll('.select-option.selected'));
+            const labels = selected.map(o => o.querySelector('.opt-label').textContent.trim());
+            if (labels.length === 0) {
+              text.textContent = placeholder;
+              cs.dataset.value = '';
+            } else if (labels.length === 1) {
+              text.textContent = labels[0];
+              cs.dataset.value = selected.map(o => o.dataset.value).join(',');
+            } else {
+              text.textContent = '已选 ' + labels.length + ' 项';
+              cs.dataset.value = selected.map(o => o.dataset.value).join(',');
+            }
+            if (footer) footer.classList.toggle('has-selection', selected.length > 0);
+          };
+          options.forEach(opt => {
+            opt.addEventListener('click', e => {
+              e.stopPropagation();
+              opt.classList.toggle('selected');
+              updateMultiTrigger();
+            });
+          });
+          const resetBtn = cs.querySelector('.select-footer-reset');
+          const confirmBtn = cs.querySelector('.select-footer-confirm');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              options.forEach(o => o.classList.remove('selected'));
+              updateMultiTrigger();
+            });
+          }
+          if (confirmBtn) {
+            confirmBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              cs.classList.remove('open');
+            });
+          }
+        } else {
+          // Single-select (original behavior)
+          options.forEach(opt => {
+            opt.addEventListener('click', () => {
+              options.forEach(o => o.classList.remove('selected'));
+              opt.classList.add('selected');
+              text.textContent = opt.textContent.trim();
+              cs.dataset.value = opt.dataset.value;
+              cs.classList.remove('open');
+            });
+          });
+        }
+      });
+
+      /* ---- 表头筛选图标 → 打开对应的隐藏多选下拉 ---- */
+      (function () {
+        const map = [
+          { match: '状态', filter: 'status' },
+          { match: '架构', filter: 'arch' },
+          { match: '地域', filter: 'region' }
+        ];
+        const ths = qa('.data-table thead th');
+        const positionDropdown = (icon, dropdown) => {
+          const r = icon.getBoundingClientRect();
+          // clientWidth excludes scrollbar; innerWidth includes it (Win). Using innerWidth causes a left shift equal to scrollbar width.
+          const visibleWidth = document.documentElement.clientWidth || window.innerWidth;
+          dropdown.style.position = 'fixed';
+          dropdown.style.top = (r.bottom + 4) + 'px';
+          dropdown.style.left = 'auto';
+          dropdown.style.right = Math.max(0, visibleWidth - r.right) + 'px';
+          dropdown.style.minWidth = '160px';
+        };
+        map.forEach(({ match, filter }) => {
+          const th = Array.from(ths).find(t => {
+            const tf = t.querySelector('.th-filter');
+            return tf && tf.textContent.trim().startsWith(match);
+          });
+          if (!th) return;
+          const icon = th.querySelector('.th-filter-icon');
+          const select = pane.querySelector('.js-filter[data-filter="' + filter + '"]');
+          if (!icon || !select) return;
+          const dropdown = select.querySelector('.select-dropdown');
+          icon.style.cursor = 'pointer';
+          icon.addEventListener('click', e => {
+            e.stopPropagation();
+            pane.querySelectorAll('.custom-select.open').forEach(o => { if (o !== select) o.classList.remove('open'); });
+            const willOpen = !select.classList.contains('open');
+            select.classList.toggle('open', willOpen);
+            if (willOpen) {
+              select._triggerIcon = icon;
+              positionDropdown(icon, dropdown);
+            }
+          });
+        });
+        const repositionOpen = () => {
+          pane.querySelectorAll('.custom-select.open').forEach(select => {
+            const icon = select._triggerIcon;
+            const dropdown = select.querySelector('.select-dropdown');
+            if (icon && dropdown) positionDropdown(icon, dropdown);
+          });
+        };
+        window.addEventListener('resize', repositionOpen);
+        // capture: true catches scroll from any nested scroll container (window, .app-content, .table-wrap, …)
+        window.addEventListener('scroll', repositionOpen, true);
+      })();
+
+      /* ---- Sticky column shadows: 按滚动方向分别控制 ----
+         - 左侧阴影 (::before): 仅在 scrollLeft > 0 时显示
+           (表示有内容隐藏在 sticky 左列下方)
+         - 右侧阴影 (::after): 仅在未滚到最右时显示
+           (表示有内容隐藏在 sticky 右列下方) */
+      (function setupActionShadow() {
+        const outer = q('.table-wrap-outer');
+        const wrap = q('.table-wrap');
+        if (!outer || !wrap) return;
+        const update = () => {
+          const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+          const hasOverflow = maxScroll > 1;
+          outer.classList.toggle('has-overflow', hasOverflow);
+          outer.classList.toggle('has-left-shadow', hasOverflow && wrap.scrollLeft > 1);
+          outer.classList.toggle('has-right-shadow', hasOverflow && wrap.scrollLeft < maxScroll - 1);
+        };
+        window.addEventListener('resize', update);
+        wrap.addEventListener('scroll', update);
+        if (window.ResizeObserver) {
+          new ResizeObserver(update).observe(wrap);
+          const tbl = wrap.querySelector('.data-table');
+          if (tbl) new ResizeObserver(update).observe(tbl);
+        }
+        update();
+      })();
+
+      /* ---- Filter actions ---- */
+      const applyFilters = () => {
+        state.filters.keyword = q('.js-search').value;
+        state.filters.status = q('.js-filter[data-filter="status"]').dataset.value;
+        // 「地域」筛选在集群列表无对应列,缺失时留空(不过滤)
+        const regionEl = q('.js-filter[data-filter="region"]');
+        state.filters.region = regionEl ? regionEl.dataset.value : '';
+        state.filters.arch = q('.js-filter[data-filter="arch"]').dataset.value;
+        state.page = 1;
+        state.selected.clear();
+        renderRows();
+      };
+      q('.js-search').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
+      q('.input-search-icon').addEventListener('click', applyFilters);
+
+      /* ---- Sort handlers ---- */
+      qa('.th-sort').forEach(el => {
+        el.addEventListener('click', () => {
+          const field = el.dataset.sort;
+          if (state.sort.field === field) {
+            state.sort.order = state.sort.order === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sort.field = field;
+            state.sort.order = 'asc';
+          }
+          renderRows();
+        });
+      });
+
+      /* ---- Selection(仅平铺表;树形表无 js-check-all) ---- */
+      const checkAll = q('.js-check-all');
+      if (checkAll) checkAll.addEventListener('change', e => {
+        const visibleRows = getPaged(getSorted(getFiltered()));
+        if (e.target.checked) {
+          visibleRows.forEach(r => state.selected.add(r.id));
+        } else {
+          visibleRows.forEach(r => state.selected.delete(r.id));
+        }
+        renderRows();
+      });
+      tbody.addEventListener('change', e => {
+        const cb = e.target.closest('.row-check');
+        if (!cb) return;
+        const id = cb.dataset.id;
+        if (cb.checked) state.selected.add(id); else state.selected.delete(id);
+        renderRows();
+      });
+
+      /* ---- Row actions + "更多" menu ---- */
+      const moreMenu = q('.more-menu');
+      let activeRowId = null;
+      let activeMoreIcon = null;
+
+      // 根据当前锚点(ip-icon 下拉箭头)重定位 more-menu
+      // 锚点元素必须仍连在 DOM 里(renderRows 会替换 tbody,旧锚点会失效)
+      function positionMoreMenu() {
+        if (!moreMenu.classList.contains('open')) return;
+        if (!activeMoreIcon || !activeMoreIcon.isConnected) {
+          moreMenu.classList.remove('open');
+          activeMoreIcon = null;
+          return;
+        }
+        // IconPark 异步渲染:首次点击时 SVG 可能还没注入,.ip-icon 是空 span,width=0。
+        // 此时退回到按钮本身 rect(按钮 padding=0、border=none,右边沿就是图标右边沿)。
+        let rect = activeMoreIcon.getBoundingClientRect();
+        if (rect.width === 0) {
+          const btn = activeMoreIcon.closest('[data-row-action="more"]');
+          if (btn) rect = btn.getBoundingClientRect();
+        }
+        moreMenu.style.top = (rect.bottom + 8) + 'px';
+        const menuWidth = moreMenu.offsetWidth;
+        moreMenu.style.left = (rect.right - menuWidth) + 'px';
+      }
+
+      tbody.addEventListener('click', e => {
+        // 树形表:展开/收起(点 OB集群 的 caret)
+        const toggle = e.target.closest('[data-row-action="toggle"]');
+        if (toggle) {
+          e.stopPropagation();
+          const tr = toggle.closest('tr.tree-parent');
+          if (!tr) return;
+          const id = tr.dataset.id;
+          const wasExpanded = state.expanded.has(id);
+          if (wasExpanded) {
+            state.expanded.delete(id);
+            tr.classList.remove('expanded');
+            const detail = tr.nextElementSibling;
+            if (detail && detail.classList.contains('tree-detail')) detail.remove();
+          } else {
+            state.expanded.add(id);
+            tr.classList.add('expanded');
+            const c = allData.find(x => x.id === id);
+            if (c) {
+              const colCount = table.querySelectorAll('thead th').length;
+              tr.insertAdjacentHTML('afterend', detailTreeRow(c, colCount));
+            }
+          }
+          // 展开按钮(CSS 绘制 +/−):expanded 类 → 竖线 rotate 90° 收合(0.3s 过渡)
+          toggle.classList.toggle('expanded', !wasExpanded);
+          // 新插入的子表需绑定独立滚动阴影
+          if (!wasExpanded) setupSubShadows();
+          return;
+        }
+        // 行操作:修改密码(打开 Modal)
+        const pwdBtn = e.target.closest('[data-row-action="pwd"]');
+        if (pwdBtn) {
+          e.stopPropagation();
+          if (pwdModalApi) pwdModalApi.open();
+          return;
+        }
+        // 子表:停止 / 启动 OBSERVER
+        const sub = e.target.closest('[data-sub-action]');
+        if (sub) {
+          e.stopPropagation();
+          showToast(sub.dataset.subAction === 'stop' ? 'warning' : 'success',
+                    (sub.dataset.subAction === 'stop' ? '停止' : '启动') + ' OBSERVER');
+          return;
+        }
+        const moreBtn = e.target.closest('[data-row-action="more"]');
+        if (moreBtn) {
+          e.stopPropagation();
+          activeRowId = moreBtn.dataset.id;
+          activeMoreIcon = moreBtn.querySelector('.ip-icon') || moreBtn;
+          moreMenu.classList.add('open');
+          positionMoreMenu();
+          return;
+        }
+        const nameLink = e.target.closest('.cell-cluster .name');
+        if (nameLink) {
+          const tr = nameLink.closest('tr');
+          showToast('info', '跳转集群详情：' + tr.dataset.id);
+          return;
+        }
+        // 所属一体机等单元格内链接
+        const cellLink = e.target.closest('.cell-link:not(.muted)');
+        if (cellLink) {
+          const tr = cellLink.closest('tr');
+          showToast('info', '打开 ' + cellLink.textContent.trim() + ' · ' + (tr ? tr.dataset.id : ''));
+        }
+      });
+
+      // 滚动 / resize 时,菜单跟随锚点保持相对定位
+      // capture: true 捕获 window / .app-content / .table-wrap 等任意层的滚动
+      window.addEventListener('scroll', positionMoreMenu, true);
+      window.addEventListener('resize', positionMoreMenu);
+
+      moreMenu.addEventListener('click', e => {
+        const item = e.target.closest('.more-menu-item');
+        if (!item) return;
+        const action = item.dataset.action;
+        const labels = {
+          remove: '移除集群', 'enable-cgroup': '启用 CGroup', delete: '删除集群'
+        };
+        if (action === 'delete') showToast('error', '已发起删除请求：' + activeRowId + '（需二次确认）');
+        else if (action === 'remove') window.location.href = 'remove-cluster.html';
+        else if (action === 'enable-cgroup') showToast('success', '已启用 CGroup：' + activeRowId);
+        else showToast('info', labels[action] + '：' + activeRowId);
+        moreMenu.classList.remove('open');
+      });
+
+      /* ---- Column management (列管理) — 多选下拉控制列显隐 ----
+             点击 icon-btn 触发,下拉用 fixed 定位贴在按钮下方右对齐。
+             选项点击立即应用列显隐(纯 UI,无服务端开销,不需确定才生效)。 */
+      (function setupColManage() {
+        const btn = q('.js-col-manage');
+        const cs = q('.col-manage');
+        if (!btn || !cs) return;
+        const dropdown = cs.querySelector('.select-dropdown');
+        const options = cs.querySelectorAll('.select-option');
+        // 标签悬停显示全文 title(配合省略号截断,便于看全被截断的列名)
+        options.forEach(o => { const l = o.querySelector('.opt-label'); if (l) l.title = l.textContent; });
+
+        const position = () => {
+          const r = btn.getBoundingClientRect();
+          dropdown.style.position = 'fixed';
+          dropdown.style.top = (r.bottom + 4) + 'px';
+          // 右对齐按钮右边
+          const visibleWidth = document.documentElement.clientWidth || window.innerWidth;
+          dropdown.style.left = 'auto';
+          dropdown.style.right = Math.max(0, visibleWidth - r.right) + 'px';
+          dropdown.style.minWidth = '360px'; /* 列管理 2 列,加宽以容纳"OBServer节点分布"等较长列名 */
+        };
+
+        const syncColumns = () => {
+          options.forEach(opt => {
+            const key = opt.dataset.value;
+            table.classList.toggle('hide-' + key, !opt.classList.contains('selected'));
+          });
+        };
+
+        let colSnapshot = null; // 打开时的选中快照,供「取消」还原
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          // 关闭其它打开的下拉
+          pane.querySelectorAll('.custom-select.open').forEach(o => { if (o !== cs) o.classList.remove('open'); });
+          const willOpen = !cs.classList.contains('open');
+          cs.classList.toggle('open', willOpen);
+          btn.classList.toggle('active', willOpen);
+          if (willOpen) {
+            colSnapshot = Array.from(options).filter(o => o.classList.contains('selected')).map(o => o.dataset.value);
+            position();
+          }
+        });
+
+        // 选项点击:切换选中 + 立即应用列显隐 + 更新 footer 重置按钮可用态
+        const footer = cs.querySelector('.select-dropdown-footer');
+        const updateFooter = () => {
+          const anySelected = cs.querySelector('.select-option.selected');
+          footer.classList.toggle('has-selection', !!anySelected);
+        };
+        options.forEach(opt => {
+          opt.addEventListener('click', e => {
+            e.stopPropagation();
+            opt.classList.toggle('selected');
+            syncColumns();
+            updateFooter();
+          });
+        });
+
+        // 取消:还原到打开时的选中状态 + 关闭
+        cs.querySelector('.select-footer-reset').addEventListener('click', e => {
+          e.stopPropagation();
+          if (colSnapshot) {
+            options.forEach(o => o.classList.toggle('selected', colSnapshot.includes(o.dataset.value)));
+            syncColumns();
+            updateFooter();
+          }
+          cs.classList.remove('open');
+          btn.classList.remove('active');
+        });
+        // 确定:关闭
+        cs.querySelector('.select-footer-confirm').addEventListener('click', e => {
+          e.stopPropagation();
+          cs.classList.remove('open');
+          btn.classList.remove('active');
+        });
+
+        // 滚动 / resize 时重定位
+        const reposition = () => { if (cs.classList.contains('open')) position(); };
+        window.addEventListener('scroll', reposition, true);
+        window.addEventListener('resize', reposition);
+
+        // 初始:全部列显示(默认全选,无 hide- 类)
+        syncColumns();
+      })();
+
+      /* ---- Pagination ---- */
+      q('.js-page-numbers').addEventListener('click', e => {
+        const btn = e.target.closest('.page-btn[data-page]');
+        if (!btn) return;
+        state.page = parseInt(btn.dataset.page, 10);
+        state.selected.clear();
+        renderRows();
+      });
+      q('.js-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; renderRows(); } });
+      q('.js-next').addEventListener('click', () => { state.page++; renderRows(); });
+      // page-size 已改为 custom-select,选项点击时同步 state 并重渲染。
+      // (open/close、selected 类、trigger 文字由通用 custom-select 处理器接管)
+      qa('.js-page-size .select-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          state.pageSize = parseInt(opt.dataset.value, 10);
+          state.page = 1;
+          renderRows();
+        });
+      });
+      q('.js-jumper').addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const totalPages = Math.max(1, Math.ceil(getFiltered().length / state.pageSize));
+        const v = parseInt(e.target.value, 10);
+        if (!isNaN(v) && v >= 1 && v <= totalPages) {
+          state.page = v; renderRows();
+        } else {
+          e.target.value = state.page;
+          showToast('warning', '请输入 1 ~ ' + totalPages + ' 之间的页码');
+        }
+      });
+
+      /* ---- Page-level actions ---- */
+      const refreshBtn = q('.js-refresh');
+      if (refreshBtn) refreshBtn.addEventListener('click', () => {
+        renderRows();
+        showToast('success', '列表已刷新');
+      });
+      // 「创建集群」→ 跳转独立向导页(向导已拆分至 create-cluster.html,见 11-Page Pattern - Wizard Page.md)
+      q('.js-create').addEventListener('click', () => { window.location.href = 'create-cluster.html'; });
+      ['.js-batch-restart', '.js-batch-stop', '.js-batch-delete'].forEach(sel => {
+        const btn = q(sel);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const labels = { '.js-batch-restart': '批量重启', '.js-batch-stop': '批量停止', '.js-batch-delete': '批量删除' };
+          const n = state.selected.size;
+          if (sel === '.js-batch-delete') showToast('error', labels[sel] + '：' + n + ' 个集群（需二次确认）');
+          else if (sel === '.js-batch-stop') showToast('warning', labels[sel] + '：' + n + ' 个集群已提交');
+          else showToast('success', labels[sel] + '：' + n + ' 个集群已提交');
+        });
+      });
+
+      // 初次渲染
+      renderRows();
+
+      return { render: renderRows };
+    }
+
+      // ---- 修改密码 Modal(07 §4.4:居中弹窗 420、✕ 右上、footer 右对齐;触发:主列表行操作「修改密码」)----
+      let pwdModalApi = null;
+      (function setupPwdModal() {
+        const modal = document.getElementById('pwd-modal');
+        const mask = document.getElementById('pwd-modal-mask');
+        if (!modal || !mask) return;
+        // 眼睛图标两态(隐藏/显示)
+        const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.7-4.5 6.5-7 10-7s7.3 2.5 10 7c-2.7 4.5-6.5 7-10 7s-7.3-2.5-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg>';
+        const EYE_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.7-4.5 6.5-7 10-7s7.3 2.5 10 7c-2.7 4.5-6.5 7-10 7s-7.3-2.5-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+        function setOpen(v) {
+          mask.classList.toggle('show', v);
+          modal.classList.toggle('show', v);
+        }
+        function openPwd() { setOpen(true); }
+        function closePwd() { setOpen(false); }
+        // 眼睛:密码显隐切换
+        modal.querySelectorAll('.js-pwd-eye').forEach(eye => {
+          eye.innerHTML = EYE_OFF;
+          eye.addEventListener('click', () => {
+            const input = modal.querySelector('.' + eye.dataset.target);
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            eye.innerHTML = show ? EYE_ON : EYE_OFF;
+            eye.title = show ? '隐藏密码' : '显示密码';
+          });
+        });
+        // 强密码开关
+        const strongSwitch = modal.querySelector('.js-pwd-strong');
+        strongSwitch.addEventListener('click', () => {
+          const on = strongSwitch.classList.toggle('on');
+          strongSwitch.setAttribute('aria-checked', String(on));
+        });
+        // 关闭路径:✕ / 取消 / 遮罩 / Esc(modal 开时不与抽屉 Esc 冲突:抽屉各自判断自身 open)
+        modal.querySelector('.modal-close').addEventListener('click', closePwd);
+        modal.querySelector('.js-pwd-cancel').addEventListener('click', closePwd);
+        mask.addEventListener('click', closePwd);
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && modal.classList.contains('show')) closePwd();
+        });
+        // 确定:演示提交(原/新密码均可选不强制)
+        modal.querySelector('.js-pwd-confirm').addEventListener('click', () => {
+          closePwd();
+          showToast('success', '密码修改成功');
+        });
+        pwdModalApi = { open: openPwd };
+      })();
+
+  </script>
+</body>
+</html>

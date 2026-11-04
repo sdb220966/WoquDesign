@@ -7,7 +7,7 @@ const path = require('path');
   const page = await browser.newPage({ viewport: { width: 1680, height: 900 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('file:///' + path.resolve('..').split(path.sep).join('/') + '/prototypes/odm/ob-cluster/create-cluster.html');
+  await page.goto('file:///' + path.resolve('..').split(path.sep).join('/') + '/prototypes/odm/ob-cluster/cluster-list/create-cluster.html');
   await page.waitForTimeout(900);
 
   const ok = (name, cond) => console.log((cond ? 'PASS ' : 'FAIL ') + name);

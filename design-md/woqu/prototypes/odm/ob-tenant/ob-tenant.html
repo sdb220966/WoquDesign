@@ -3494,8 +3494,8 @@
       if (takeoverBtn) takeoverBtn.addEventListener('click', () => {
         showToast('info', '接管集群（演示）');
       });
-      // 「创建集群」→ 跳转独立向导页(向导已拆分至 ../ob-cluster/create-cluster.html,见 11-Page Pattern - Wizard Page.md)
-      q('.js-create').addEventListener('click', () => { window.location.href = '../ob-cluster/create-cluster.html'; });
+      // 「创建集群」→ 跳转独立向导页(向导已拆分至 ../ob-cluster/cluster-list/create-cluster.html,见 11-Page Pattern - Wizard Page.md)
+      q('.js-create').addEventListener('click', () => { window.location.href = '../ob-cluster/cluster-list/create-cluster.html'; });
 
       // 初次渲染
       renderRows();

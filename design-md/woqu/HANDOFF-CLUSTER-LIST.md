@@ -11,7 +11,7 @@
 
 `cluster-list.html` = **集群模块列表页**原型,Woqu Design System 体系(AntD/OceanBase 风格 + 自定义主题 token)。
 
-- **三 tab 全部已实现**:集群列表(树形主列表,initClusterCard)/ 集群参数模板(斑马纹静态表,**initParamCard**,Figma 170-2)/ 列表效果展示(JS 克隆主列表,initClusterCard 平铺)。
+- **两 tab**:集群列表(树形主列表,initClusterCard)/ 集群参数模板(斑马纹静态表,**initParamCard**,Figma 170-2)。**「列表效果展示」tab 已移除**(2026-10 用户指令;镜像逻辑/ORIG_* 常量/demo pane 全清,initClusterCard 平铺分支保留为死代码)。
 - **params tab 新建模板抽屉已实现**(Figma 226-18821):`.js-param-create` → 打开 `#param-create-drawer`(body 层 fixed,宽 1280 右置全高,**右滑入 0.3s ease**)。确定真写数据(templates push + render),名称空校验 warning;关闭三路径(✕/遮罩/Esc),打开即重置表单。交互对齐线上参考页 OCP「新建租户参数模板」(10.10.210.169:18080/tenant?tab=parameterTemplate,帧捕获实测:右滑 0.3s/遮罩 rgb(19,32,57,.45)/✕ 在标题左侧/按钮流内/窗口化全弹性)。规范已回写 07 §4.2(Full 1280 档/右滑/关闭图标标题左侧/窗口化标准)。
 - 向导已拆出 → `create-cluster.html`;`.js-create` 直接跳转,页内无 view-create。
 - 壳层:app-header(48px)+ app-sidebar(192px,可折叠)+ app-content;T 型布局。
@@ -24,10 +24,9 @@
 app-content
 ├─ page-header(#page-title = 侧边菜单名,JS 同步;标题旁刷新图标交互标准 03 §2.4「操作类图标的交互动效」:hover P5+tooltip、点击 spin 至刷新完成)
 └─ view-list
-   ├─ tab-nav(list / params / demo)
+   ├─ tab-nav(list / params)
    ├─ tab-pane[data-tab="list"]   树形表:.card > filter-bar + table-wrap-outer/wrap + pagination-bar
    ├─ tab-pane[data-tab="params"] 斑马纹平铺表:同上结构(Figma 170-2)
-   ├─ tab-pane[data-tab="demo"]   JS 克隆 list pane 后重写列头/列宽(ORIG_* 常量)
    └─ message-toast
 ```
 
@@ -41,7 +40,7 @@ app-content
   - `updateActionColWidth` 写 4 个变量:`--action-col-width`(内容驱动)、`--param-data-cols`(表宽-操作-40,px 实测)、`--first-col-width`(checkbox 列)、`--sticky-left-width`(checkbox+名称列合计,**比例列宽必须实测**)
 - **斑马纹表**:`.data-table` 全局默认已含(even 行 N1 底 / hover L1 / 仅底线 / sticky 列背景规则),params **零新增表格 CSS**;仅 `.param-table { min-width:1440px; --param-data-cols:1222px }` 一行。
 - **colgroup 比例**(Figma 列宽 280/160/140/130/200/312,分母 1222):`calc(var(--param-data-cols) * n / 1222)`;**calc 的 % 基准解析到包含块而非表格自身,必须 JS 写 px**(HANDOFF 旧陷阱 2 仍有效)。
-- demo 克隆 / convertCfSelect / renderIconPark / showToast / applyChar2:同前(HANDOFF 旧版 §2.2),动态插入控件后需手动对新节点再调用。
+- convertCfSelect / renderIconPark / showToast / applyChar2:同前(HANDOFF 旧版 §2.2),动态插入控件后需手动对新节点再调用。「demo 克隆」已随列表效果展示 tab 移除。
 - **新建模板抽屉**(initParamCard 内 IIFE `setupCreateDrawer`):
   - DOM 在 body 层(`#param-create-mask` + `#param-create-drawer`),**不走 pane 作用域的通用 custom-select 处理器** → 单选绑定用自带 `bindSelect`(含 `dataset.bound` 防重,否则表单区静态下拉随每次打开重绑 → toggle 两次打不开)
   - 参数行 JS 生成(`rowHtml`:RoCE/说明详情/是/string/OFF,ON/OFF/删除),「添加参数」克隆默认行后 `renderIconPark` + `bindSelect`;「删除」真删行
@@ -57,7 +56,7 @@ app-content
 
 - name 行:`.cell-cluster-name-row`(flex)内 `.name flex:1` + `.cell-cluster-edit`(**1263570** 修改铅笔,14×14,P5,`margin-left:8px` **钉单元格区域右缘**,hover P4)
 - meta 行:`.cell-cluster-meta-row` + `.meta flex:1` + `.cell-cluster-copy`(**1263572** 复制,同规格)
-- 树形父行无 meta 行(只有 name-row);demo/params 平铺行双行都有
+- 树形父行无 meta 行(只有 name-row);params 平铺行双行都有
 - **陷阱**:meta-row 内 meta 文字继承 td 的 `line-height:22px` → 行高 64→68;已用 `.cell-cluster-meta-row { line-height:18px }` 压回
 - 图标目前**纯视觉无点击行为**(修改/复制/应用模板均未接交互,复制可考虑 clipboard+toast)
 
