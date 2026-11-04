@@ -2,7 +2,7 @@
 // 锁定当前正确行为:4 窗口尺寸 × 3 滚动位置,断言 sticky 列位置、表头/表体对齐、无裁剪、阴影显隐。
 const { test, expect } = require('@playwright/test');
 
-const PAGE_URL = 'file:///c:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/cluster-list.html';
+const PAGE_URL = 'file:///c:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html';
 const SIZES = [
   { name: '1920x900', w: 1920, h: 900 },
   { name: '1680x900', w: 1680, h: 900 },

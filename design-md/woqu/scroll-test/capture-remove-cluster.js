@@ -12,7 +12,7 @@ const BASE = 'file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-iss
   page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE:', m.text()); });
 
   // ---- 1. 入口:cluster-list 更多菜单 → 移除集群 跳转 ----
-  await page.goto(BASE + '/cluster-list.html');
+  await page.goto(BASE + '/prototypes/odm/ob-cluster/cluster-list.html');
   await page.waitForTimeout(1500);
   await page.locator('[data-row-action="more"]').first().click();
   await page.waitForTimeout(300);
@@ -84,19 +84,19 @@ const BASE = 'file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-iss
   const cancelBack = page.url().includes('cluster-list.html');
 
   // ---- 8. 回到移除页:返回箭头 / 面包屑 / 提交 toast ----
-  await page.goto(BASE + '/remove-cluster.html');
+  await page.goto(BASE + '/prototypes/odm/ob-cluster/remove-cluster.html');
   await page.waitForTimeout(1200);
   await page.locator('.js-page-back').click();
   await page.waitForURL(/cluster-list\.html/);
   const backIconBack = page.url().includes('cluster-list.html');
 
-  await page.goto(BASE + '/remove-cluster.html');
+  await page.goto(BASE + '/prototypes/odm/ob-cluster/remove-cluster.html');
   await page.waitForTimeout(1200);
   await page.locator('.breadcrumb .crumb-link').first().click();
   await page.waitForURL(/cluster-list\.html/);
   const crumbBack = page.url().includes('cluster-list.html');
 
-  await page.goto(BASE + '/remove-cluster.html');
+  await page.goto(BASE + '/prototypes/odm/ob-cluster/remove-cluster.html');
   await page.waitForTimeout(1200);
   await page.locator('.js-submit').click();
   await page.waitForTimeout(300);
@@ -104,7 +104,7 @@ const BASE = 'file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-iss
   const toastText = (await page.locator('#msg-text').textContent()).trim();
 
   // ---- 9. 全页截图(回到初始态) ----
-  await page.goto(BASE + '/remove-cluster.html');
+  await page.goto(BASE + '/prototypes/odm/ob-cluster/remove-cluster.html');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'remove-cluster.png', fullPage: true });
 

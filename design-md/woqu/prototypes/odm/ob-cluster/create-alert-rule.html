@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>创建告警规则 · Woqu Design</title>
+  <!-- IconPark bundle (03-GeneralProject.md §2.1) — populates window.__iconpark__. ES2019, 1006 icons -->
+  <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_35059_1006.2437dd74f725e0b52e034ff3854da56a.js"></script>
+  <style>
+    /* =========================================================
+       Woqu Design Tokens  ·  01-Foundations.md
+    ========================================================= */
+    :root {
+      /* Neutral - 10 step */
+      --color-neutral-1: #f5f8fc;
+      --color-neutral-2: #f0f3f7;
+      --color-neutral-3: #e3e7ed;
+      --color-neutral-4: #c7cdd8;
+      --color-neutral-5: #a7b0c0;
+      --color-neutral-6: #8590a4;
+      --color-neutral-7: #6b778e;
+      --color-neutral-8: #4e5b74;
+      --color-neutral-9: #27334b;
+      --color-neutral-10: #131d30;
+
+      /* Primary - 6 step, L5 = #005aff default */
+      --color-primary-1: #e5f0ff;
+      --color-primary-2: #b8d4ff;
+      --color-primary-3: #7aadff;
+      --color-primary-4: #3b82ff;
+      --color-primary-5: #005aff;
+      --color-primary-6: #003fcc;
+
+      /* Functional - L1 bg / L5 default */
+      --color-success-bg: #e6faf2;  --color-success: #0ac185;
+      --color-warning-bg: #fff4e5;  --color-warning: #ffa21a;
+      --color-medium-bg:  #fff0e8;  --color-medium:  #ff7937;
+      --color-error-bg:   #fee8e8;  --color-error:   #f53f3f;
+      --color-critical-bg:#f8e6ef;  --color-critical:#b8004e;
+
+      /* Typography */
+      --font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                     "PingFang SC", "Microsoft YaHei", "Noto Sans",
+                     "Helvetica Neue", Arial, sans-serif,
+                     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+      /* Radius */
+      --radius-xs: 2px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      /* Shadows */
+      --shadow-1-down: 0 1px 2px -2px rgba(19,29,48,.06), 0 2px 4px 0 rgba(19,29,48,.04), 0 4px 8px 3px rgba(19,29,48,.02);
+      --shadow-1-up: 0 -1px 2px -2px rgba(19,29,48,.06), 0 -2px 4px 0 rgba(19,29,48,.04), 0 -4px 8px 3px rgba(19,29,48,.02);
+      --shadow-2-down: 0 3px 6px -4px rgba(19,29,48,.09), 0 5px 12px 0 rgba(19,29,48,.07), 0 7px 20px 3px rgba(19,29,48,.05);
+      --shadow-3-down: 0 6px 16px -8px rgba(19,29,48,.12), 0 9px 28px 0 rgba(19,29,48,.09), 0 12px 48px 16px rgba(19,29,48,.06);
+
+      /* Spacing - 8px base grid */
+      --size-xxs: 4px;
+      --size-xs: 8px;
+      --size-sm: 12px;
+      --size-md: 16px;
+      --size-lg: 20px;
+      --size-xl: 24px;
+      --size-xxl: 28px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    html { overflow-x: auto; }
+    body {
+      margin: 0;
+      min-width: 1280px;
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      background: var(--color-neutral-1);
+      font-variant-numeric: tabular-nums;
+      /* 不设置 -webkit-font-smoothing(保持默认亚像素渲染,笔画饱满);
+         antialiased 会使 Windows 文字灰阶渲染、笔画变细,与线上参考页观感不符 */
+    }
+    button { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+    ul { margin: 0; padding: 0; list-style: none; }
+
+    /* =========================================================
+       IconPark placeholders  ·  03-General.md §2.1 / 03-GeneralProject.md
+    ========================================================= */
+    .ip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 0;
+    }
+    .ip-icon svg { display: block; }
+    .ip-icon.fallback svg { width: 1em; height: 1em; }
+
+    /* =========================================================
+       全局滚动条标准(06 §4.7.4 / 12 号 §3.7 同源;2026-10 定稿 12px)
+       通配所有元素:任何 overflow 滚动容器零配置统一,
+       thumb 默认 N3、hover/active N5、透明轨道、radius 6;
+       Firefox 经 scrollbar-color 取默认色(不支持 hover 变色)。
+    ========================================================= */
+    *::-webkit-scrollbar { width: 12px; height: 12px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background-color: var(--color-neutral-3); border-radius: 6px; }
+    *::-webkit-scrollbar-thumb:hover,
+    *::-webkit-scrollbar-thumb:active { background-color: var(--color-neutral-5); }
+    * { scrollbar-width: thin; scrollbar-color: var(--color-neutral-3) transparent; }
+
+    /* =========================================================
+       Layout - T-shape  ·  02-Layout Guidelines.md
+       Header 48px + Sidebar 192px + Content padding 24px
+    ========================================================= */
+    .app {
+      position: relative;
+      display: grid;
+      grid-template-columns: 192px 1fr;
+      grid-template-rows: 48px 1fr;
+      grid-template-areas:
+        "header header"
+        "sidebar content";
+      height: 100vh;
+    }
+    .app-header {
+      grid-area: header;
+      height: 48px;
+      background: #f5f8fc;
+      border-bottom: 1px solid var(--color-neutral-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 60px; }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 600; color: var(--color-neutral-10);
+    }
+    .brand .brand-logo { height: 24px; width: auto; display: block; }
+    .top-nav { display: flex; gap: 12px; height: 48px; align-items: center; }
+    .top-nav-item {
+      position: relative;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-9);
+      cursor: pointer;
+      height: 48px;
+      line-height: 48px;
+      transition: color .15s ease;
+    }
+    .top-nav-item:hover { color: var(--color-primary-5); }
+    .top-nav-item.active { color: var(--color-primary-5); font-weight: 500; }
+    .top-nav-item.active::after {
+      content: '';
+      position: absolute;
+      left: 20px; right: 20px;
+      bottom: 0;
+      height: 2px;
+      background: var(--color-primary-5);
+      border-radius: 1px;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      background: transparent;
+      border: none;
+      color: var(--color-neutral-9);
+      font-size: 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .icon-btn:hover { background: var(--color-neutral-2); color: var(--color-neutral-10); }
+    .icon-btn .ip-icon { color: var(--color-neutral-7); font-size: 14px; display: inline-flex; align-items: center; }
+    .icon-btn .ip-icon svg { width: 14px; height: 14px; display: block; }
+    .avatar {
+      height: 24px;
+      padding: 0 12px;
+      border-radius: 24px;
+      background: #ffffff;
+      border: 1px solid #c7cdd8;
+      color: var(--color-neutral-9);
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center; justify-content: center;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    /* =========================================================
+       Sidebar (192px)  ·  04-Navigation.md + 03-General.md §2.1
+       Sidebar icons use raw mode (preserve IconPark original colors);
+       default + selected are two distinct icons toggled by CSS.
+    ========================================================= */
+    .app-sidebar {
+      grid-area: sidebar;
+      background: var(--color-neutral-1);
+      padding: 16px 0 16px 16px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .menu-group { margin-bottom: 8px; }
+    .menu-group + .menu-group {
+      padding-top: 16px;
+      margin-top: 0;
+      border-top: 1px solid transparent;
+      border-image: linear-gradient(90deg, rgb(193, 203, 224) 0%, rgba(193, 203, 224, 0) 100%) 1 / 1 / 0 stretch;
+    }
+    .menu-item {
+      position: relative;
+      height: 40px;
+      line-height: 40px;
+      padding: 0 16px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      border: .5px solid transparent;
+      border-radius: var(--radius-md);
+      transition: all .15s ease;
+    }
+    .menu-item:hover {
+      background-image: linear-gradient(to right, #e3e7ed, #f3f6fc), linear-gradient(90deg, #c7cdd8, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      font-weight: 500;
+    }
+    .menu-item .menu-icon { font-size: 18px; }
+    .menu-item .menu-icon.icon-def { display: inline-flex; }
+    .menu-item .menu-icon.icon-sel { display: none; }
+    .menu-item.active .menu-icon.icon-def,
+    .menu-item.has-sub.has-active .menu-icon.icon-def { display: none; }
+    .menu-item.active .menu-icon.icon-sel,
+    .menu-item.has-sub.has-active .menu-icon.icon-sel { display: inline-flex; }
+    .menu-item.active {
+      color: var(--color-primary-5);
+      background-image: linear-gradient(to right, #E5EEFF, #F4F8FF), linear-gradient(90deg, #b3ccff, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      font-weight: 500;
+      border-radius: 8px 0 0 8px;
+      margin-right: 0;
+    }
+    /* Sub-menu (level 2)  ·  04-Navigation.md §3.6 */
+    .menu-item.has-sub { position: relative; }
+    .menu-arrow {
+      margin-left: auto;
+      color: var(--color-neutral-7);
+      font-size: 12px;
+      transition: transform .2s ease;
+      flex-shrink: 0;
+    }
+    .menu-item.has-sub.expanded .menu-arrow { transform: rotate(90deg); }
+    .menu-sub {
+      margin-top: -16px;
+      margin-bottom: 16px;
+      padding-top: 4px;
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height .2s ease;
+    }
+    .menu-item.has-sub.expanded + .menu-sub { max-height: 320px; }
+    .menu-sub .menu-item.sub-item {
+      display: block;
+      height: 40px;
+      line-height: 40px;
+      padding: 0 8px 0 28px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      margin: 0 16px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-sub .menu-item.sub-item:hover { color: var(--color-neutral-10); font-weight: 500; }
+    .menu-sub .menu-item.sub-item.active {
+      color: var(--color-primary-5);
+      background-image: linear-gradient(to right, #E5EEFF, #F4F8FF), linear-gradient(90deg, #b3ccff, #f3f6fc);
+      background-clip: padding-box, border-box;
+      background-origin: padding-box, border-box;
+      border: .5px solid transparent;
+      border-radius: var(--radius-md);
+      margin-right: 16px;
+      font-weight: 500;
+    }
+    .menu-item.has-sub.has-active {
+      color: var(--color-primary-5);
+      font-weight: 400;
+      background-image: none;
+    }
+    .menu-item.has-sub.has-active .menu-arrow { color: var(--color-primary-5); }
+
+    /* =========================================================
+       Content area  ·  24px padding(底 88 = 吸底操作栏 64 + 24 呼吸)
+    ========================================================= */
+    .app-content {
+      grid-area: content;
+      padding: 16px 24px 88px 24px;
+      overflow: auto;
+    }
+
+    /* =========================================================
+       Breadcrumb 面包屑  ·  04-Navigation.md §4(12px/18px,父级可点回列表)
+    ========================================================= */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      line-height: 18px;
+      margin-bottom: 8px;
+    }
+    .breadcrumb .crumb-link { color: var(--color-neutral-6); cursor: pointer; transition: color .15s ease; }
+    .breadcrumb .crumb-link:hover { color: var(--color-primary-5); }
+    .breadcrumb .crumb-sep { color: var(--color-neutral-5); margin: 0 8px; }
+    .breadcrumb .crumb-current { color: var(--color-neutral-8); font-weight: 500; }
+
+    /* Page Header(14 §3.1:返回箭头 + 「创建XX」标题;创建页不放刷新图标) */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 40px;
+      margin-bottom: 16px;
+    }
+    .page-title-row { display: flex; flex-direction: column; gap: 4px; }
+    .page-title {
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--color-neutral-10);
+    }
+    .page-title-wrap { display: flex; align-items: center; gap: 8px; }
+    .page-back-icon { color: var(--color-neutral-8); cursor: pointer; display: inline-flex; margin-right: 8px; transition: color .15s ease; }
+    .page-back-icon:hover { color: var(--color-primary-5); }
+    .page-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* =========================================================
+       Buttons  ·  03-General.md(large 40 / middle 32 default / small 24)
+    ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-family: inherit;
+      border: 1px solid var(--color-neutral-4);
+      background: #fff;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s ease;
+    }
+    .btn:hover { color: var(--color-primary-5); border-color: var(--color-primary-5); }
+    .btn:active { color: var(--color-primary-6); border-color: var(--color-primary-6); }
+    .btn .ip-icon { color: var(--color-neutral-9); font-size: 14px; }
+    .btn:hover .ip-icon { color: var(--color-primary-5); }
+    .btn-primary {
+      background: var(--color-primary-5);
+      border-color: var(--color-primary-5);
+      color: #fff;
+    }
+    .btn-primary .ip-icon { color: #fff; }
+    .btn-primary:hover .ip-icon { color: #fff; }
+    .btn-primary:hover {
+      background: var(--color-primary-3);
+      border-color: var(--color-primary-3);
+      color: #fff;
+    }
+    .btn-primary:active {
+      background: var(--color-primary-6);
+      border-color: var(--color-primary-6);
+      color: #fff;
+    }
+    /* 按钮禁用态全局标准(03-General.md §2.2):
+       背景 N2 / 边框 N3 / 文字 N5。Primary 禁用同全局三色。 */
+    .btn[disabled] {
+      background: var(--color-neutral-2) !important;
+      border-color: var(--color-neutral-3) !important;
+      color: var(--color-neutral-5) !important;
+      cursor: not-allowed;
+    }
+    .btn[disabled] .ip-icon { color: var(--color-neutral-4) !important; }
+    /* 2 字按钮字距(03-General.md §2.7):仅限有固定背景区域的按钮 */
+    .btn.char-2, .select-footer-btn.char-2 {
+      letter-spacing: 0.25em;
+      text-indent: 0.25em;
+    }
+
+    /* =========================================================
+       表单页骨架(14 Form Page)·  cf-card 结构同 11 §3.3
+    ========================================================= */
+    .cf-card { width: 100%; background: #fff; border-radius: 8px; box-shadow: var(--shadow-1-down); }
+    .cf-card + .cf-card { margin-top: 16px; }
+    .cf-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
+    .cf-title { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--color-neutral-10); }
+    .cf-body { padding: 24px; }
+    /* 字段栅格(14 §3.2):2/3 列 1fr,gap 24px 32px,子项 min-width:0 防撑列 */
+    .cf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; }
+    .cf-field { display: flex; flex-direction: column; min-width: 0; }
+    .cf-field.full { grid-column: 1 / -1; }
+    .cf-label {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      margin-bottom: 8px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+    /* 必填红星(14 §3.2):error 色,置于标签文字前,与文字 4px */
+    .cf-required { color: var(--color-error); margin-right: 4px; font-family: sans-serif; }
+    .cf-optional { font-size: 14px; color: var(--color-neutral-6); margin-left: 4px; }
+    /* 输入/文本域基础样式 */
+    .cf-input, .cf-textarea {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-family: inherit;
+      line-height: 22px;
+      color: var(--color-neutral-10);
+      background: #fff;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+      box-sizing: border-box;
+    }
+    .cf-textarea { height: auto; min-height: 72px; padding: 6px 12px; resize: vertical; }
+    .cf-input:focus, .cf-textarea:focus { border-color: var(--color-primary-5); box-shadow: 0 0 0 2px var(--color-primary-2); }
+    .cf-input::placeholder, .cf-textarea::placeholder { color: var(--color-neutral-5); }
+    .cf-input { width: 100%; }
+    .cf-textarea { width: 100%; }
+    /* 校验错误态(14 §3.3):边框 error 色;错误文案替换 Hint 位 */
+    .cf-input.has-error, .cf-textarea.has-error,
+    .cf-field.has-error .cf-input, .cf-field.has-error .cf-textarea {
+      border-color: var(--color-error);
+    }
+    .cf-field.has-error .cf-input:focus, .cf-field.has-error .cf-textarea:focus {
+      border-color: var(--color-error);
+      box-shadow: 0 0 0 2px var(--color-error-bg);
+    }
+    /* Hint(05 §9.1 定稿):margin-top 4px / 14px / N6 */
+    .ob-hint { margin-top: 4px; font-size: 14px; color: var(--color-neutral-6); }
+    /* 校验错误文案:同位替换 Hint(hint 4px 上距保持一致,避免跳动) */
+    .cf-error { display: none; margin-top: 4px; font-size: 14px; color: var(--color-error); }
+    .cf-field.has-error .ob-hint { display: none; }
+    .cf-field.has-error .cf-error { display: block; }
+
+    /* =========================================================
+       单选组(radio)·  create-cluster 同款:16 圆形、选中主色内点
+    ========================================================= */
+    .radio-group { display: flex; align-items: center; height: 32px; gap: 24px; flex-wrap: wrap; }
+    .radio-item { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: var(--color-neutral-10); }
+    .radio-item input[type="radio"] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--color-neutral-4); border-radius: 50%; background: #fff; cursor: pointer; position: relative; transition: all .15s ease; }
+    .radio-item input[type="radio"]:checked { border-color: var(--color-primary-5); background: #fff; }
+    .radio-item input[type="radio"]:checked::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary-5); }
+    .radio-item input[type="radio"]:hover { border-color: var(--color-primary-5); }
+    /* checkbox(05 §7.1 定稿):16×16、倒角 3px、选中主色底白勾 */
+    .radio-item input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0; border: 1px solid var(--color-neutral-4); border-radius: 3px; background: #fff; cursor: pointer; position: relative; transition: all .15s ease; flex-shrink: 0; }
+    .radio-item input[type="checkbox"]:hover { border-color: var(--color-primary-5); }
+    .radio-item input[type="checkbox"]:checked { border-color: var(--color-primary-5); background: var(--color-primary-5); }
+    .radio-item input[type="checkbox"]:checked::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+    /* =========================================================
+       Select 下拉(.custom-select 组件,05 §5.1;全局禁原生 select)
+       箭头 1273585 / 12×12 / right 10px;open 主色描边 + L2 光晕
+    ========================================================= */
+    .custom-select { position: relative; width: 180px; height: 32px; }
+    .cf-custom-select { width: 100%; }
+    .custom-select .select-trigger {
+      position: relative;
+      width: 100%;
+      height: 32px;
+      padding: 0 32px 0 12px;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--color-neutral-10);
+      background: #fff;
+      border: 1px solid var(--color-neutral-4);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+      outline: none;
+      transition: all .15s ease;
+    }
+    .custom-select .select-trigger:hover { border-color: var(--color-primary-3); }
+    .custom-select.open .select-trigger {
+      border-color: var(--color-primary-5);
+      box-shadow: 0 0 0 2px var(--color-primary-2);
+    }
+    .custom-select .select-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 22px;
+    }
+    .custom-select .select-arrow {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-neutral-6);
+      transition: transform .15s ease;
+      pointer-events: none;
+      font-size: 12px;
+      display: inline-flex;
+    }
+    .custom-select.open .select-arrow { transform: translateY(-50%) rotate(180deg); }
+    .custom-select .select-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2-down);
+      z-index: 200;
+      max-height: 320px;
+      display: none;
+      flex-direction: column;
+    }
+    .custom-select.open .select-dropdown { display: flex; }
+    .custom-select:not(.multi) .select-dropdown { overflow-y: auto; padding: 4px; }
+    .custom-select .select-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .custom-select .select-option:hover { background: var(--color-neutral-2); }
+    .custom-select .select-option.selected {
+      background: var(--color-primary-1);
+      color: var(--color-primary-5);
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       InputNumber 步进器(05 §4.2 定稿):步进区 16px 贯穿全高、
+       左/中分割线 1px N4、箭头 8×8 上下微移居中
+    ========================================================= */
+    .param-stepper { position: relative; display: flex; }
+    .param-stepper .param-input { width: 100%; padding-right: 20px; }
+    .param-stepper .stepper-btns { position: absolute; top: 0; bottom: 0; right: 1px; display: flex; flex-direction: column; width: 16px; border-left: 1px solid var(--color-neutral-4); }
+    .param-stepper .stepper-up { flex: 1; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 1px; border-bottom: 1px solid var(--color-neutral-4); }
+    .param-stepper .stepper-down { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding-top: 1px; }
+    .param-stepper .stepper-up svg { transform: translateY(-1px); }
+    .param-stepper .stepper-down svg { transform: translateY(1px); }
+    .param-stepper .stepper-btns .ip-icon { display: inline-flex; color: var(--color-neutral-6); cursor: pointer; }
+    .param-stepper .stepper-btns .ip-icon:hover { color: var(--color-primary-5); }
+    .param-stepper .stepper-btns svg { width: 8px; height: 8px; display: block; }
+    /* 单位后缀(11 §3.3 字段扩展):外框统一,input 无边框嵌套,右侧 1px N4 分隔 + 单位 */
+    .ob-unit-field { display: flex; align-items: center; border: 1px solid var(--color-neutral-4); border-radius: var(--radius-md); background: #fff; }
+    .ob-unit-field:focus-within { border-color: var(--color-primary-5); box-shadow: 0 0 0 2px var(--color-primary-2); }
+    .ob-unit-field.has-error { border-color: var(--color-error); }
+    .ob-unit-field .cf-input { border: none; outline: none; box-shadow: none; flex: 1; min-width: 0; }
+    .ob-unit-field .cf-input:focus { box-shadow: none; }
+    .ob-unit-field .param-stepper { flex: 1; min-width: 0; }
+    .ob-unit { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-left: 1px solid var(--color-neutral-4); font-size: 14px; color: var(--color-neutral-10); flex-shrink: 0; }
+
+    /* =========================================================
+       帮助图标 + Popover(07 §4.12:无标题正文浮层,内边距 8/12,
+       箭头对准触发图标;浮层挂 body 层,避开容器裁剪)
+    ========================================================= */
+    .cf-tip { display: inline-flex; justify-content: center; width: 16px; height: 16px; color: var(--color-neutral-6); cursor: help; margin-left: 4px; flex-shrink: 0; }
+    .cf-tip .ip-icon { font-size: 14px; }
+    .cf-popover { position: fixed; z-index: 1100; width: max-content; max-width: 300px; padding: 8px 12px; background: #fff; border-radius: var(--radius-md); box-shadow: var(--shadow-2-down); box-sizing: border-box; }
+    .cf-popover-content { font-size: 14px; line-height: 22px; color: var(--color-neutral-10); }
+    .cf-popover-arrow { position: absolute; bottom: -5px; width: 10px; height: 10px; background: #fff; transform: rotate(45deg); }
+
+    /* =========================================================
+       分区折叠(14 §3.2:高级设置默认折叠;grid-rows 0fr→1fr 过渡,
+       09 动效 150ms 档;收起态不参与必填校验 §3.3)
+    ========================================================= */
+    .cf-collapse-head { cursor: pointer; user-select: none; }
+    .cf-collapse-head .cf-title { flex: 1; }
+    .cf-collapse-arrow { color: var(--color-neutral-6); font-size: 12px; transition: transform .15s ease; }
+    .cf-card.collapsed .cf-collapse-arrow { transform: rotate(-90deg); }
+    .cf-collapse-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .15s ease; }
+    .cf-card.collapsed .cf-collapse-body { grid-template-rows: 0fr; }
+    .cf-collapse-inner { overflow: hidden; min-height: 0; }
+    .cf-card.collapsed .cf-collapse-head { border-bottom: none; }
+
+    /* =========================================================
+       Popconfirm 气泡确认(07 §4.6:dirty 未保存离开二次确认)
+       标题 600 + 后果说明;按钮右对齐间距 8;层级高于普通浮层
+    ========================================================= */
+    .popconfirm {
+      position: fixed;
+      z-index: 1300;
+      width: max-content;
+      max-width: 320px;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2-down);
+      padding: 12px 16px;
+      box-sizing: border-box;
+    }
+    .popconfirm-title { font-size: 14px; font-weight: 600; color: var(--color-neutral-10); }
+    .popconfirm-desc { font-size: 14px; color: var(--color-neutral-8); margin-top: 4px; }
+    .popconfirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .popconfirm-actions .btn { height: 28px; padding: 0 12px; }
+    .popconfirm-arrow { position: absolute; width: 10px; height: 10px; background: #fff; transform: rotate(45deg); }
+
+    /* =========================================================
+       提交 loading(07 §5.4:主按钮 loading 禁用,防重复提交)
+    ========================================================= */
+    .btn .btn-spinner {
+      display: none;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255, 255, 255, .35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: btnSpin .6s linear infinite;
+    }
+    .btn.loading .btn-spinner { display: inline-block; }
+    .btn.loading { pointer-events: none; }
+    @keyframes btnSpin { to { transform: rotate(360deg); } }
+
+    /* =========================================================
+       页面底部操作区(取消 / 创建)· 吸底 footer-bar(03 §2.9 定稿)
+       fixed:left = 216(侧栏 192 + 内容 padding 24,JS 横滚同步),right 0;
+       高 64 + padding 0 24;白底 + blur(8px);--shadow-1-up;无上边框;
+       背景上两角 8px(随 Card 倒角),下两角贴视口底为直角;z-index 99(09 登记档)。
+    ========================================================= */
+    .footer-actions {
+      position: fixed;
+      left: 216px;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      padding: 0 24px;
+      background: #fff;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-1-up);
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      z-index: 99;
+    }
+    /* 底部主操作升大按钮(03 §2.3):40px */
+    .footer-actions .btn { height: 40px; }
+
+    /* =========================================================
+       Message Toast  ·  07-Feedback.md (Message)
+    ========================================================= */
+    .message-toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-3-down);
+      font-size: 14px;
+      color: var(--color-neutral-10);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .2s ease;
+    }
+    .message-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .message-toast .msg-icon { display: inline-flex; font-size: 16px; }
+    .message-toast.success .msg-icon { color: var(--color-success); }
+    .message-toast.info .msg-icon { color: var(--color-primary-5); }
+    .message-toast.warning .msg-icon { color: var(--color-warning); }
+    .message-toast.error .msg-icon { color: var(--color-error); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ============== Header (48px) ============== -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand">
+          <!-- Logo: IconPark ID 1643180 — inlined as static SVG with only the 图层_1 layer preserved (03-GeneralProject.md §5.4) -->
+          <svg class="brand-logo" viewBox="0 0 1200 136" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ODM"><g data-name="图层_1"><path d="M209.06 77.22c-.06 2.24-.27 4.34-.63 6.3s-.95 3.79-1.76 5.5-1.97 3.32-3.49 4.83c-2.13 2.13-4.49 3.75-7.1 4.87-2.6 1.12-5.62 1.68-9.03 1.68s-6.44-.56-9.07-1.68c-2.63-1.12-5.01-2.74-7.14-4.87-1.51-1.51-2.67-3.12-3.49-4.83-.81-1.71-1.39-3.54-1.72-5.5-.34-1.96-.53-4.06-.59-6.3-.06-2.24-.08-4.65-.08-7.22s.03-4.98.08-7.22c.06-2.24.25-4.34.59-6.3.34-1.96.91-3.79 1.72-5.5.81-1.71 1.97-3.32 3.49-4.83 2.13-2.13 4.51-3.75 7.14-4.87s5.66-1.68 9.07-1.68 6.43.56 9.03 1.68c2.6 1.12 4.97 2.74 7.1 4.87 1.51 1.51 2.67 3.12 3.49 4.83.81 1.71 1.4 3.54 1.76 5.5.36 1.96.57 4.06.63 6.3.06 2.24.08 4.65.08 7.22s-.03 4.98-.08 7.22ZM197.34 62.9c-.08-1.88-.24-3.43-.46-4.66-.22-1.23-.53-2.23-.92-2.98-.39-.76-.87-1.44-1.43-2.06-.84-.95-1.89-1.72-3.15-2.31-1.26-.59-2.7-.88-4.33-.88s-3.08.29-4.37.88c-1.29.59-2.35 1.36-3.19 2.31-.56.62-1.02 1.3-1.39 2.06-.36.76-.66 1.75-.88 2.98-.22 1.23-.38 2.79-.46 4.66-.08 1.88-.13 4.24-.13 7.1s.04 5.22.13 7.1c.08 1.88.24 3.43.46 4.66.22 1.23.52 2.23.88 2.98.36.76.83 1.44 1.39 2.06.84.95 1.9 1.72 3.19 2.31 1.29.59 2.74.88 4.37.88s3.07-.29 4.33-.88c1.26-.59 2.31-1.36 3.15-2.31.56-.62 1.04-1.3 1.43-2.06.39-.76.7-1.75.92-2.98.22-1.23.38-2.79.46-4.66.08-1.88.13-4.24.13-7.1s-.04-5.22-.13-7.1ZM245.64 98.94c-2.32.98-5 1.47-8.02 1.47-2.18 0-4.44-.34-6.76-1.01-2.32-.67-4.42-1.86-6.3-3.57-1.88-1.71-3.43-4-4.66-6.89-1.23-2.88-1.85-6.54-1.85-10.96s.62-8.08 1.85-10.96c1.23-2.88 2.79-5.17 4.66-6.85 1.88-1.68 3.98-2.86 6.3-3.53 2.32-.67 4.58-1.01 6.76-1.01 3.02 0 5.7.48 8.02 1.43 2.32.95 4.47 2.44 6.43 4.45l-7.39 7.39c-1.12-1.23-2.21-2.11-3.28-2.65-1.06-.53-2.32-.8-3.78-.8-2.58 0-4.65.95-6.22 2.86-.84 1.06-1.46 2.35-1.85 3.86-.39 1.51-.59 3.44-.59 5.8 0 4.48.81 7.73 2.44 9.74 1.57 1.9 3.64 2.86 6.22 2.86 1.46 0 2.72-.27 3.78-.8 1.06-.53 2.16-1.41 3.28-2.65l7.39 7.31c-1.96 2.02-4.1 3.51-6.43 4.49ZM267.6 81.42c0 2.86.83 5.19 2.48 7.01 1.65 1.82 4.02 2.73 7.1 2.73 2.41 0 4.31-.34 5.71-1.01 1.4-.67 2.8-1.71 4.2-3.11l6.64 6.47c-1.12 1.12-2.24 2.1-3.36 2.94-1.12.84-2.34 1.55-3.65 2.14-1.32.59-2.76 1.04-4.33 1.34-1.57.31-3.33.46-5.29.46-2.58 0-5.08-.34-7.52-1.01s-4.59-1.86-6.47-3.57c-1.88-1.71-3.39-4-4.54-6.89-1.15-2.88-1.72-6.54-1.72-10.96 0-3.58.46-6.76 1.39-9.53s2.23-5.11 3.91-7.01c1.68-1.9 3.68-3.35 6.01-4.33 2.32-.98 4.91-1.47 7.77-1.47 3.02 0 5.73.53 8.11 1.6 2.38 1.06 4.38 2.52 6.01 4.37 1.62 1.85 2.86 4.05 3.7 6.59.84 2.55 1.26 5.33 1.26 8.36v4.87h-27.38Zm16.34-9.95c-.14-.7-.38-1.44-.71-2.23-.62-1.29-1.53-2.36-2.73-3.23-1.21-.87-2.73-1.3-4.58-1.3s-3.37.43-4.58 1.3a8.468 8.468 0 0 0-2.73 3.23c-.34.79-.57 1.53-.71 2.23s-.24 1.53-.29 2.48h16.63c-.06-.95-.15-1.78-.29-2.48ZM327.5 99.9v-3.78c-1.46 1.46-2.98 2.52-4.58 3.19-1.6.67-3.65 1.01-6.17 1.01-4.87 0-8.6-1.29-11.17-3.86-1.18-1.23-2.07-2.69-2.69-4.37-.62-1.68-.92-3.5-.92-5.46 0-1.74.31-3.37.92-4.91.62-1.54 1.54-2.88 2.77-4.03 1.23-1.15 2.78-2.06 4.66-2.73 1.88-.67 4.07-1.01 6.59-1.01h10.33v-2.18c0-2.41-.63-4.16-1.89-5.25-1.26-1.09-3.35-1.64-6.26-1.64-1.06 0-1.99.07-2.77.21-.79.14-1.5.35-2.14.63-.64.28-1.25.64-1.81 1.09-.56.45-1.12 1.01-1.68 1.68l-6.97-6.8c2.13-2.35 4.38-3.95 6.76-4.79 2.38-.84 5.39-1.26 9.03-1.26 6.16 0 10.81 1.29 13.94 3.86 3.14 2.58 4.7 6.44 4.7 11.59V99.9h-10.67Zm-.26-18.48h-8.65c-1.96 0-3.47.43-4.54 1.3-1.06.87-1.6 2.09-1.6 3.65s.52 2.73 1.55 3.65c1.04.92 2.62 1.39 4.75 1.39 1.51 0 2.8-.11 3.86-.34 1.06-.22 2.07-.81 3.02-1.76 1.06-1.01 1.6-2.86 1.6-5.54v-2.35ZM375.38 99.9V73.44c0-1.51-.21-2.77-.63-3.78-.42-1.01-.98-1.82-1.68-2.44-.7-.62-1.48-1.06-2.35-1.34-.87-.28-1.72-.42-2.56-.42s-1.69.14-2.56.42c-.87.28-1.65.73-2.35 1.34-.7.62-1.27 1.43-1.72 2.44-.45 1.01-.67 2.27-.67 3.78V99.9h-10.92V56.14h10.67v4.03c1.46-1.51 3.14-2.65 5.04-3.4 1.9-.76 3.86-1.13 5.88-1.13 2.18 0 4.14.34 5.88 1.01 1.73.67 3.22 1.62 4.45 2.86 1.79 1.79 2.98 3.71 3.57 5.75.59 2.04.88 4.27.88 6.68v27.97h-10.92ZM440.9 90.07c-.9 2.13-2.16 3.92-3.78 5.38-1.62 1.46-3.56 2.56-5.8 3.32-2.24.76-4.7 1.13-7.39 1.13H398.9V40.09h24.02c5.88 0 10.43 1.51 13.65 4.54 3.22 3.02 4.83 7.11 4.83 12.26 0 1.68-.24 3.19-.71 4.54-.48 1.34-1.09 2.53-1.85 3.57s-1.57 1.92-2.44 2.65c-.87.73-1.67 1.26-2.39 1.6.9.45 1.83 1.02 2.81 1.72s1.86 1.58 2.65 2.65c.78 1.06 1.44 2.34 1.97 3.82s.8 3.23.8 5.25c0 2.8-.45 5.26-1.34 7.39ZM427.75 52.4c-1.32-1.26-3.23-1.89-5.75-1.89h-11.42v13.78H422c2.52 0 4.44-.63 5.75-1.89 1.31-1.26 1.97-2.93 1.97-5s-.66-3.74-1.97-5Zm.92 24.53c-1.26-1.43-3.23-2.14-5.92-2.14h-12.18v14.7h12.18c2.69 0 4.66-.73 5.92-2.18 1.26-1.46 1.89-3.19 1.89-5.21s-.63-3.74-1.89-5.17ZM475.75 99.9v-3.78c-1.46 1.46-2.98 2.52-4.58 3.19-1.6.67-3.65 1.01-6.17 1.01-4.87 0-8.6-1.29-11.17-3.86-1.18-1.23-2.07-2.69-2.69-4.37-.62-1.68-.92-3.5-.92-5.46 0-1.74.31-3.37.92-4.91.62-1.54 1.54-2.88 2.77-4.03 1.23-1.15 2.78-2.06 4.66-2.73 1.88-.67 4.07-1.01 6.59-1.01h10.33v-2.18c0-2.41-.63-4.16-1.89-5.25-1.26-1.09-3.35-1.64-6.26-1.64-1.06 0-1.99.07-2.77.21-.79.14-1.5.35-2.14.63-.64.28-1.25.64-1.81 1.09-.56.45-1.12 1.01-1.68 1.68l-6.97-6.8c2.13-2.35 4.38-3.95 6.76-4.79 2.38-.84 5.39-1.26 9.03-1.26 6.16 0 10.81 1.29 13.94 3.86 3.14 2.58 4.7 6.44 4.7 11.59V99.9h-10.67Zm-.25-18.48h-8.65c-1.96 0-3.47.43-4.54 1.3-1.06.87-1.6 2.09-1.6 3.65s.52 2.73 1.55 3.65c1.04.92 2.62 1.39 4.75 1.39 1.51 0 2.8-.11 3.86-.34 1.06-.22 2.07-.81 3.02-1.76 1.06-1.01 1.6-2.86 1.6-5.54v-2.35ZM529.68 92.43c-.95 1.79-2.27 3.28-3.95 4.45-1.68 1.18-3.65 2.06-5.92 2.65-2.27.59-4.69.88-7.27.88-1.74 0-3.42-.07-5.04-.21-1.62-.14-3.22-.43-4.79-.88-1.57-.45-3.08-1.08-4.54-1.89-1.46-.81-2.88-1.92-4.28-3.32l7.14-7.14c1.79 1.79 3.77 2.93 5.92 3.4 2.15.48 4.07.71 5.75.71.95 0 1.89-.08 2.81-.25.92-.17 1.75-.43 2.48-.8a5.13 5.13 0 0 0 1.76-1.39c.45-.56.67-1.26.67-2.1 0-1.12-.34-2.03-1.01-2.73-.67-.7-1.88-1.13-3.61-1.3l-6.89-.67c-3.98-.39-7.1-1.52-9.37-3.4-2.27-1.88-3.4-4.83-3.4-8.86 0-2.24.46-4.23 1.39-5.96.92-1.73 2.16-3.19 3.7-4.37 1.54-1.18 3.33-2.07 5.38-2.69 2.04-.62 4.19-.92 6.43-.92 3.42 0 6.52.36 9.32 1.09 2.8.73 5.26 2.07 7.39 4.03l-6.72 6.8c-1.29-1.12-2.83-1.89-4.62-2.31-1.79-.42-3.64-.63-5.54-.63-2.18 0-3.77.42-4.75 1.26-.98.84-1.47 1.82-1.47 2.94 0 .39.05.8.17 1.22.11.42.34.8.67 1.13s.8.64 1.39.92c.59.28 1.36.45 2.31.5l6.89.67c4.37.45 7.63 1.78 9.79 3.99 2.15 2.21 3.23 5.17 3.23 8.86 0 2.41-.48 4.51-1.43 6.3ZM548.83 81.42c0 2.86.83 5.19 2.48 7.01 1.65 1.82 4.02 2.73 7.1 2.73 2.41 0 4.31-.34 5.71-1.01 1.4-.67 2.8-1.71 4.2-3.11l6.64 6.47c-1.12 1.12-2.24 2.1-3.36 2.94-1.12.84-2.34 1.55-3.65 2.14-1.32.59-2.76 1.04-4.33 1.34-1.57.31-3.33.46-5.29.46-2.58 0-5.08-.34-7.52-1.01s-4.59-1.86-6.47-3.57c-1.88-1.71-3.39-4-4.54-6.89-1.15-2.88-1.72-6.54-1.72-10.96 0-3.58.46-6.76 1.39-9.53s2.23-5.11 3.91-7.01c1.68-1.9 3.68-3.35 6.01-4.33 2.32-.98 4.91-1.47 7.77-1.47 3.02 0 5.73.53 8.11 1.6 2.38 1.06 4.38 2.52 6.01 4.37 1.62 1.85 2.86 4.05 3.7 6.59.84 2.55 1.26 5.33 1.26 8.36v4.87h-27.38Zm16.34-9.95c-.14-.7-.38-1.44-.71-2.23-.62-1.29-1.53-2.36-2.73-3.23-1.21-.87-2.73-1.3-4.58-1.3s-3.37.43-4.58 1.3a8.468 8.468 0 0 0-2.73 3.23c-.34.79-.57 1.53-.71 2.23s-.24 1.53-.29 2.48h16.63c-.06-.95-.15-1.78-.29-2.48ZM681.12 64v10.48h-74.08V64h74.08ZM710.8 35.52c-1.76 5.12-4 10.4-6.48 15.44v56.48h-9.12V66.56c-1.6 2.32-3.2 4.4-4.88 6.24-.88-2.32-3.52-7.6-5.28-10 6.72-7.28 13.04-18.72 16.72-30.08l9.04 2.8Zm18.48 11.2V32.8h9.36v13.92h22.16v9.12h-17.36c4.4 12.4 11.76 24.88 19.6 32.24-2.24 1.6-5.52 4.96-7.2 7.44-2.24-2.4-4.4-5.28-6.4-8.48v7.04h-10.8v12.88h-9.36V94.08h-10.56v-7.36c-2.24 3.44-4.64 6.48-7.12 9.04-1.6-2.24-4.72-5.6-6.88-7.28 8.16-7.28 15.6-19.92 20.08-32.64h-15.84v-9.12h20.32Zm0 18.56c-2.72 7.36-6.08 14.32-9.76 20.24h9.76V65.28Zm19.2 20.24c-3.76-6.16-7.12-13.44-9.84-21.04v21.04h9.84ZM788.64 32.4v16.56h10.4V58h-10.4v4.8c2.72 2.88 9.76 11.36 11.36 13.44L794.56 84c-1.28-2.56-3.6-6.4-5.92-10v33.52h-9.2v-32c-2.56 7.2-5.76 13.76-9.28 18.24-.88-2.64-3.04-6.56-4.56-8.96 5.28-6.4 10.08-17.12 12.64-26.8H767.6v-9.04h11.84V32.4h9.2Zm43.2 4.64v56.8c0 2.16 0 3.28.24 3.6.24.32.56.48.88.48h1.36c.4 0 .8-.16 1.04-.48.32-.4.4-1.12.56-2.88.08-1.76.24-5.6.24-10.4 1.84 1.52 4.56 3.04 6.88 3.84-.08 4.32-.4 10-.88 12.32-.48 2.4-1.28 3.92-2.64 4.96-1.28 1.04-3.12 1.44-4.96 1.44h-4.48c-1.92 0-4.24-.72-5.6-2.16-1.52-1.6-2.16-3.52-2.16-10.4V46.08h-10v16.88c0 13.6-1.84 32.88-13.44 44.48-1.52-1.76-5.28-4.96-7.44-6.16 10.64-10.56 11.6-26.24 11.6-38.32V37.04h28.8ZM866.24 33.6c-.56 1.52-1.12 3.04-1.76 4.56h19.12v6.56h-9.92c1.44 2.08 2.64 4.24 3.36 5.76l-8.16 2.96c-.8-2.32-2.8-5.76-4.8-8.72h-2.88c-2 3.6-4.32 6.88-6.64 9.36-1.92-1.28-6-3.28-8.32-4.32 4.56-4.32 8.48-11.28 10.64-17.92l9.36 1.76Zm20 14.96c1.2 1.84 2.48 4.16 3.28 6.16h29.04V68.8h-9.76v-6.88h-49.68v6.88h-9.2V54.72h29.92c-.64-1.52-1.44-3.12-2.16-4.48l8.56-1.68Zm22.32 16.72V83.2h-39.28v3.68h43.52v20.72h-9.52v-2.08h-34v2.16h-9.76v-42.4h49.04ZM869.28 76.4h29.92v-4.24h-29.92v4.24Zm34 17.52h-34v4.48h34v-4.48Zm-2.8-60.4c-.48 1.52-.96 3.12-1.6 4.64h21.28v6.56h-11.12c1.52 1.92 2.88 3.84 3.6 5.36l-7.92 3.6c-.96-2.4-3.44-6-5.92-8.96h-3.12c-1.36 2.48-2.96 4.64-4.56 6.48-1.76-1.28-5.76-3.28-7.92-4.24 3.68-3.68 6.56-9.44 8.08-15.12l9.2 1.68ZM935.68 87.68v-18.8h-8.08v-8.8h8.08V45.92h-8.8v-8.88h26.56v8.88h-8.56v14.16h7.2v8.8h-7.2v16l7.76-2.48 1.68 9.12c-8.88 3.04-18.56 6.24-26.24 8.72l-2.16-9.76 9.76-2.8Zm36.8 8.64v-7.6h-16.56v-8.64h16.56V73.2H956.4V35.84h42.08V73.2h-16.16v6.88h16.96v8.64h-16.96v7.6H1002v8.72h-51.68v-8.72h22.16Zm-7.36-45.68h8.24v-6.72h-8.24v6.72Zm0 14.4h8.24v-6.8h-8.24v6.8Zm16.32-14.4h7.84v-6.72h-7.84v6.72Zm0 14.4h7.84v-6.8h-7.84v6.8ZM1038.96 71.28v-24.4h-27.04v-9.52h64v9.52h-26.96v24.4h31.6v9.68h-31.6v26.56h-10V80.96h-31.28v-9.68h31.28Zm-13.44-21.84c2.72 5.2 5.52 11.92 6.48 16.4l-9.36 2.96c-.8-4.32-3.28-11.36-5.92-16.72l8.8-2.64Zm47.12 2.4c-2.88 6.16-6.16 12.64-8.88 16.8l-8.4-2.48c2.56-4.64 5.44-11.68 6.96-16.96l10.32 2.64ZM1091.12 57.6c2.16-.48 4.08-2.08 6.72-4.56 2.8-2.56 11.52-12.32 17.04-21.92l9.68 4.16c-5.2 7.44-11.44 14.56-17.6 20.48l32.96-1.12c-3.12-3.44-6.32-6.88-9.36-9.84l7.52-5.04c7.28 6.96 16.88 16.88 21.12 23.6l-8.08 5.92c-1.04-1.84-2.48-3.92-4.16-6.16-42.72 2.08-48.48 2.32-52.72 3.68-.4-1.84-2-6.64-3.12-9.2Zm60 14.56v35.28h-10.32v-4h-34.08v4.08h-9.84V72.16h54.24Zm-10.32 22v-12.8h-34.08v12.8h34.08Z"/><g fill-rule="evenodd"><path d="M125.03 59.88v37.25c0 2.16-1.24 4.33-3.25 5.56L71.09 131.9c-2.01 1.08-4.48 1.08-6.34 0l-50.69-29.21c-2.01-1.08-3.25-3.25-3.25-5.56V60.04c0-1.85 1.39-3.25 3.25-3.25.62 0 1.08.15 1.55.46l14.22 8.19c2.01 1.08 3.25 3.25 3.25 5.56v14.84c0 1.55.77 2.94 2.01 3.55l30.75 17.77c1.24.62 2.94.62 4.17 0l30.75-17.77c1.24-.62 2.01-2.16 2.01-3.55V70.85c0-2.16 1.24-4.33 3.25-5.56l14.22-8.19c1.55-.77 3.4-.46 4.33 1.08.31.62.46 1.24.46 1.7ZM71.25 3.94l51.31 29.52c2.01 1.08 2.78 3.71 1.55 5.87-.46.62-.93 1.08-1.55 1.55l-12.52 7.26c-2.01 1.08-4.48 1.08-6.34 0L70.32 28.82c-1.24-.62-2.94-.62-4.17 0L32.61 48.14c-2.01-1.08-4.33-1.08-6.18 0l-12.52-7.11c-2.01-1.08-2.78-3.71-1.55-5.87.46-.62.93-1.24 1.55-1.55L65.22 3.78c1.55-1.08 4.02-1.08 6.03.15Z" fill="#006dff"/><path d="m106.17 65.45 14.22-8.35c1.55-.77 3.4-.46 4.33 1.08.31.46.46.93.46 1.55v15.45l-22.1 12.83V70.7c-.15-2.16 1.08-4.17 3.09-5.25Z" fill="#040d2b"/><path d="M82.68 62.97v10.05c0 2.16-1.24 4.33-3.25 5.56l-8.65 4.95c-2.01 1.08-3.25 3.25-3.25 5.56V62.97c0-2.16 1.24-4.33 3.25-5.56l8.65-4.95c2.01-1.08 4.48-1.08 6.34 0l8.65 4.95c2.01 1.24 3.25 3.4 3.25 5.56Z" fill="#006dff"/></g></g></svg>
+        </div>
+        <nav class="top-nav">
+          <span class="top-nav-item active">ODM 云管</span>
+          <span class="top-nav-item">容灾平台</span>
+          <span class="top-nav-item">OCP 云平台</span>
+          <span class="top-nav-item">QDataAI</span>
+        </nav>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" title="任务管理">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>'></span>
+          任务管理
+        </button>
+        <button class="icon-btn" title="告警">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3l-1.5 2.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5z"/><path d="M6 13a2 2 0 0 0 4 0"/></svg>'></span>
+          告警
+        </button>
+        <button class="icon-btn" title="操作历史">
+          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l2.5 2"/></svg>'></span>
+          操作历史
+        </button>
+        <div class="avatar" title="admin">
+          <i class="ip-icon" data-ip="1258290" data-ip-size="14" data-ip-mode="raw"></i>
+          admin
+        </div>
+      </div>
+    </header>
+
+    <!-- ============== Sidebar (192px) — 告警中心 > 告警配置 高亮 ============== -->
+    <aside class="app-sidebar">
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269514" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622965" data-ip-size="18" data-ip-mode="raw"></i>
+          概览
+        </div>
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269515" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622928" data-ip-size="18" data-ip-mode="raw"></i>
+          OB 集群
+        </div>
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269516" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622942" data-ip-size="18" data-ip-mode="raw"></i>
+          OB 租户
+        </div>
+        <div class="menu-item has-sub" id="menu-yitiji">
+          <i class="ip-icon menu-icon icon-def" data-ip="1440770" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622954" data-ip-size="18" data-ip-mode="raw"></i>
+          一体机管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">硬件设施管理</div>
+          <div class="menu-item sub-item">OSM文件系统</div>
+          <div class="menu-item sub-item">QLink存储管理</div>
+          <div class="menu-item sub-item">ONM网络加速</div>
+          <div class="menu-item sub-item">NUMA智能管理</div>
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1303364" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622949" data-ip-size="18" data-ip-mode="raw"></i>
+          全链路观测
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">链路概览</div>
+          <div class="menu-item sub-item">链路追踪</div>
+          <div class="menu-item sub-item">健康体检</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269518" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622925" data-ip-size="18" data-ip-mode="raw"></i>
+          备份还原
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269523" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622966" data-ip-size="18" data-ip-mode="raw"></i>
+          租户容灾
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1593185" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1642926" data-ip-size="18" data-ip-mode="raw"></i>
+          Agent管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">Skill 管理</div>
+          <div class="menu-item sub-item">大模型管理</div>
+        </div>
+        <div class="menu-item has-sub expanded has-active">
+          <i class="ip-icon menu-icon icon-def" data-ip="1272916" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622931" data-ip-size="18" data-ip-mode="raw"></i>
+          告警中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">告警详情</div>
+          <div class="menu-item sub-item active">告警配置</div>
+          <div class="menu-item sub-item">告警收发</div>
+        </div>
+        <div class="menu-item">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269520" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622934" data-ip-size="18" data-ip-mode="raw"></i>
+          事件中心
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1303362" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622944" data-ip-size="18" data-ip-mode="raw"></i>
+          硬件中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">健康概览</div>
+          <div class="menu-item sub-item">服务器列表</div>
+          <div class="menu-item sub-item">交换机列表</div>
+        </div>
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1305832" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622933" data-ip-size="18" data-ip-mode="raw"></i>
+          日志中心
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">日志检索</div>
+          <div class="menu-item sub-item">日志追溯</div>
+          <div class="menu-item sub-item">日志搜集</div>
+        </div>
+      </div>
+      <div class="menu-group">
+        <div class="menu-item has-sub">
+          <i class="ip-icon menu-icon icon-def" data-ip="1269522" data-ip-size="18" data-ip-mode="raw"></i>
+          <i class="ip-icon menu-icon icon-sel" data-ip="1622946" data-ip-size="18" data-ip-mode="raw"></i>
+          系统管理
+          <i class="menu-arrow ip-icon" data-ip="1282286" data-ip-size="12"></i>
+        </div>
+        <div class="menu-sub">
+          <div class="menu-item sub-item">平台租户管理</div>
+          <div class="menu-item sub-item">用户管理</div>
+          <div class="menu-item sub-item">角色管理</div>
+          <div class="menu-item sub-item">后台管理</div>
+          <div class="menu-item sub-item">授权管理</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============== Content ============== -->
+    <main class="app-content">
+      <!-- 面包屑(04 §4):告警中心(菜单) / 告警配置(列表) / 创建告警规则(当前) -->
+      <nav class="breadcrumb" aria-label="面包屑">
+        <span class="crumb-link js-back-list">告警中心</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-link js-back-list">告警配置</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">创建告警规则</span>
+      </nav>
+
+      <!-- Page Header:返回箭头 + 标题(14 §3.1;创建页不放页级操作与刷新图标) -->
+      <div class="page-header">
+        <div class="page-title-row">
+          <div class="page-title-wrap">
+            <i class="page-back-icon ip-icon js-page-back" data-ip="1524739" data-ip-size="16" title="返回"></i>
+            <h1 class="page-title" id="page-title">创建告警规则</h1>
+          </div>
+        </div>
+        <div class="page-actions"></div>
+      </div>
+
+      <!-- 卡1:基本信息(14 §3.2 多卡分组;cf-grid 2 列 gap 24/32) -->
+      <div class="cf-card">
+        <div class="cf-header"><span class="cf-title">基本信息</span></div>
+        <div class="cf-body">
+          <div class="cf-grid">
+            <div class="cf-field" id="field-name">
+              <label class="cf-label"><span class="cf-required">*</span>规则名称<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="支持中英文、数字与下划线,长度 2~64 字符,同类型内不可重复"></i></label>
+              <input class="cf-input js-rule-name" type="text" placeholder="请输入" />
+              <div class="ob-hint">支持中英文、数字与下划线,长度 2~64 字符</div>
+              <div class="cf-error">请输入规则名称</div>
+            </div>
+            <div class="cf-field" id="field-metric">
+              <label class="cf-label"><span class="cf-required">*</span>监控项<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="需要监控的指标项,覆盖集群、租户与主机三个层级"></i></label>
+              <select class="cf-select">
+                <option selected>CPU 使用率</option>
+                <option>内存使用率</option>
+                <option>磁盘使用率</option>
+                <option>磁盘 IO 利用率</option>
+                <option>租户连接数</option>
+                <option>OBServer 进程存活</option>
+              </select>
+              <div class="cf-error">请选择监控项</div>
+            </div>
+            <div class="cf-field" id="field-compare">
+              <label class="cf-label"><span class="cf-required">*</span>比较方式</label>
+              <select class="cf-select">
+                <option selected>大于</option>
+                <option>大于等于</option>
+                <option>小于</option>
+                <option>小于等于</option>
+                <option>等于</option>
+              </select>
+              <div class="cf-error">请选择比较方式</div>
+            </div>
+            <div class="cf-field" id="field-threshold">
+              <label class="cf-label"><span class="cf-required">*</span>阈值<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="指标触发告警的临界值,取值范围 64M ~ 2048M"></i></label>
+              <div class="ob-unit-field">
+                <div class="param-stepper">
+                  <input class="cf-input param-input js-threshold" type="text" value="512M" />
+                  <span class="stepper-btns">
+                    <i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i>
+                    <i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i>
+                  </span>
+                </div>
+                <span class="ob-unit">M</span>
+              </div>
+              <div class="ob-hint">取值范围:64M ~ 2048M</div>
+              <div class="cf-error">请输入阈值(数字,可带 M 后缀)</div>
+            </div>
+            <div class="cf-field full" id="field-level">
+              <label class="cf-label"><span class="cf-required">*</span>级别<i class="ip-icon cf-tip" data-ip="1282944" data-ip-size="14" data-tooltip="告警严重程度,从低到高:提醒、警告、严重"></i></label>
+              <div class="radio-group js-level-group">
+                <label class="radio-item"><input type="radio" name="alert-level" value="提醒" checked />提醒</label>
+                <label class="radio-item"><input type="radio" name="alert-level" value="警告" />警告</label>
+                <label class="radio-item"><input type="radio" name="alert-level" value="严重" />严重</label>
+              </div>
+              <div class="cf-error">请选择告警级别</div>
+            </div>
+            <div class="cf-field" id="field-scope">
+              <label class="cf-label"><span class="cf-required">*</span>监控对象</label>
+              <select class="cf-select">
+                <option selected>全部集群</option>
+                <option>test_create(10.10.90.154)</option>
+                <option>qdata-prod(10.10.90.21)</option>
+              </select>
+              <div class="cf-error">请选择监控对象</div>
+            </div>
+            <div class="cf-field full" id="field-remark">
+              <label class="cf-label">备注<span class="cf-optional">（可选）</span></label>
+              <textarea class="cf-textarea js-remark" rows="3" placeholder="请输入"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡2:高级设置(14 §3.2 默认折叠;收起态不参与必填校验 §3.3) -->
+      <div class="cf-card collapsed" id="card-advanced">
+        <div class="cf-header cf-collapse-head js-advanced-toggle" role="button" aria-expanded="false" aria-controls="advanced-body">
+          <span class="cf-title">高级设置</span>
+          <i class="ip-icon cf-collapse-arrow" data-ip="1273585" data-ip-size="12"></i>
+        </div>
+        <div class="cf-collapse-body" id="advanced-body">
+          <div class="cf-collapse-inner">
+            <div class="cf-body">
+              <div class="cf-grid">
+                <div class="cf-field" id="field-duration">
+                  <label class="cf-label">持续时间</label>
+                  <div class="ob-unit-field">
+                    <div class="param-stepper">
+                      <input class="cf-input param-input js-duration" type="text" value="5" />
+                      <span class="stepper-btns">
+                        <i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i>
+                        <i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i>
+                      </span>
+                    </div>
+                    <span class="ob-unit">分钟</span>
+                  </div>
+                  <div class="ob-hint">指标连续满足条件达到该时长才触发告警</div>
+                  <div class="cf-error">持续时间需为数字</div>
+                </div>
+                <div class="cf-field" id="field-silence">
+                  <label class="cf-label">静默期</label>
+                  <div class="ob-unit-field">
+                    <div class="param-stepper">
+                      <input class="cf-input param-input js-silence" type="text" value="30" />
+                      <span class="stepper-btns">
+                        <i class="ip-icon stepper-up" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5.5L4 2.5l3 3"/></svg>'></i>
+                        <i class="ip-icon stepper-down" data-ip-svg='<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 2.5l3 3 3-3"/></svg>'></i>
+                      </span>
+                    </div>
+                    <span class="ob-unit">分钟</span>
+                  </div>
+                  <div class="ob-hint">告警触发后的静默时间,期间不重复通知</div>
+                  <div class="cf-error">静默期需为数字</div>
+                </div>
+                <div class="cf-field full">
+                  <label class="radio-item"><input type="checkbox" class="js-recover-notify" checked />规则恢复时发送通知</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部操作区:取消 / 创建(14 §3.4,03 §2.9) -->
+      <div class="footer-actions">
+        <button type="button" class="btn js-cancel">取消</button>
+        <button type="button" class="btn btn-primary js-submit"><span class="btn-spinner"></span><span class="js-submit-text">创建</span></button>
+      </div>
+    </main>
+  </div>
+
+  <div class="message-toast" id="message-toast">
+    <span class="msg-icon ip-icon" id="msg-icon"></span>
+    <span id="msg-text">操作成功</span>
+  </div>
+
+  <script>
+    /* =========================================================
+       IconPark JS renderer  ·  03-General.md §2.1
+    ========================================================= */
+    function getIconData(name) {
+      const store = window.__iconpark__;
+      if (!store || !name) return null;
+      let entry = store[name];
+      if (typeof entry === 'number' || (typeof entry === 'string' && /^\d+$/.test(entry))) {
+        entry = store[String(entry)];
+      }
+      if (entry && typeof entry === 'object' && entry.content) return entry;
+      return null;
+    }
+
+    function buildIconSvg(name, size, mode) {
+      const data = getIconData(name);
+      if (!data) return '';
+      let content = data.content;
+      const viewBox = data.viewBox || '0 0 96 96';
+      if (mode !== 'raw') {
+        content = content.replace(/#4e5969/gi, 'currentColor');
+      }
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + viewBox +
+             '" width="' + size + '" height="' + size +
+             '" preserveAspectRatio="xMidYMid meet">' + content + '</svg>';
+    }
+
+    function renderIconPark(scope) {
+      const root = scope || document;
+      const nodes = root.querySelectorAll('.ip-icon:not([data-ip-rendered])');
+      nodes.forEach(el => {
+        if (el.dataset.ip) {
+          const svg = buildIconSvg(
+            el.dataset.ip,
+            parseInt(el.dataset.ipSize || '16', 10),
+            el.dataset.ipMode || 'theme'
+          );
+          if (svg) {
+            el.innerHTML = svg;
+            el.setAttribute('data-ip-rendered', 'true');
+            return;
+          }
+        }
+        if (el.dataset.ipSvg) {
+          el.classList.add('fallback');
+          el.innerHTML = el.dataset.ipSvg;
+          el.setAttribute('data-ip-rendered', 'true');
+          return;
+        }
+        el.setAttribute('data-ip-rendered', 'pending');
+      });
+    }
+
+    function ensureIconParkLoaded() {
+      if (window.__iconpark__ && Object.keys(window.__iconpark__).length) {
+        renderIconPark();
+        return Promise.resolve();
+      }
+      return new Promise(resolve => {
+        let tries = 0;
+        const t = setInterval(() => {
+          tries++;
+          if (window.__iconpark__ && Object.keys(window.__iconpark__).length) {
+            clearInterval(t);
+            renderIconPark();
+            resolve();
+          } else if (tries > 100) { // ~5s timeout
+            clearInterval(t);
+            renderIconPark(); // renders fallbacks only
+            resolve();
+          }
+        }, 50);
+      });
+    }
+
+    /* =========================================================
+       Shared helpers — toast + 2-char spacing
+    ========================================================= */
+    let toastTimer;
+    const ICONS = {
+      success: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.5l2 2 4-4.5"/></svg>',
+      info:    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 5v.5"/></svg>',
+      warning: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l6 11H2z"/><path d="M8 7v3M8 11.5v.5"/></svg>',
+      error:   '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg>'
+    };
+    function showToast(type, text) {
+      const t = document.getElementById('message-toast');
+      t.className = 'message-toast ' + type;
+      document.getElementById('msg-icon').innerHTML = ICONS[type] || ICONS.info;
+      document.getElementById('msg-text').textContent = text;
+      requestAnimationFrame(() => t.classList.add('show'));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // 2 字按钮字距(03-General.md §2.7):仅限有固定背景区域的按钮
+    const applyChar2 = btn => {
+      if (btn.querySelector('.ip-icon')) return;
+      const text = btn.textContent.trim();
+      btn.classList.toggle('char-2', [...text].length === 2);
+    };
+
+    /* =========================================================
+       Popconfirm(07 §4.6):dirty 未保存离开二次确认。
+       气泡挂 body 根层(fixed 视口定位,z 1300 高于普通浮层 1100/1200);
+       标题 600 + 后果说明;按钮右对齐间距 8;点击外部/Esc 关闭。
+    ========================================================= */
+    const popState = { el: null, trigger: null };
+    function closePopconfirm() {
+      if (popState.el) { popState.el.remove(); popState.el = null; popState.trigger = null; }
+    }
+    function openPopconfirm(trigger, onConfirm) {
+      closePopconfirm();
+      const pop = document.createElement('div');
+      pop.className = 'popconfirm';
+      pop.innerHTML =
+        '<div class="popconfirm-title">确认离开当前页面?</div>' +
+        '<div class="popconfirm-desc">已填写的内容将不会保存</div>' +
+        '<div class="popconfirm-actions">' +
+          '<button type="button" class="btn js-pop-cancel">取消</button>' +
+          '<button type="button" class="btn btn-primary js-pop-ok">离开</button>' +
+        '</div>' +
+        '<i class="popconfirm-arrow"></i>';
+      document.body.appendChild(pop);
+      pop.querySelectorAll('.btn').forEach(applyChar2);
+      // 先挂载再量尺寸(display:none 时 offset 为 0)
+      const r = trigger.getBoundingClientRect();
+      let left = r.left + r.width / 2 - pop.offsetWidth / 2;
+      left = Math.max(8, Math.min(left, window.innerWidth - pop.offsetWidth - 8));
+      pop.style.left = left + 'px';
+      pop.style.top = (r.top - pop.offsetHeight - 8) + 'px';
+      const arrow = pop.querySelector('.popconfirm-arrow');
+      arrow.style.left = Math.max(10, Math.min(r.left + r.width / 2 - left - 5, pop.offsetWidth - 15)) + 'px';
+      arrow.style.bottom = '-5px';
+      pop.querySelector('.js-pop-cancel').addEventListener('click', closePopconfirm);
+      pop.querySelector('.js-pop-ok').addEventListener('click', () => { closePopconfirm(); onConfirm(); });
+      popState.el = pop;
+      popState.trigger = trigger;
+    }
+    document.addEventListener('mousedown', e => {
+      if (!popState.el) return;
+      if (popState.el.contains(e.target) || (popState.trigger && popState.trigger.contains(e.target))) return;
+      closePopconfirm();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopconfirm(); });
+
+    /* dirty 标记 + 错误清理:定义在顶层(convertCfSelect 闭包内也要引用) */
+    let dirty = false;
+    const setDirty = () => { dirty = true; };
+    const clearFieldError = field => {
+      if (!field) return;
+      field.classList.remove('has-error');
+      field.querySelectorAll('.has-error').forEach(el => el.classList.remove('has-error'));
+    };
+
+    /* =========================================================
+       native select → .custom-select 组件(05 §5.1;全局禁原生 select)
+       动态插入控件后需对新增 select 重跑本函数。
+    ========================================================= */
+    const convertCfSelect = sel => {
+      const options = Array.from(sel.options);
+      const selIdx = sel.selectedIndex;
+      const cs = document.createElement('div');
+      cs.className = 'custom-select cf-custom-select';
+      cs.innerHTML =
+        '<button class="select-trigger" type="button">' +
+          '<span class="select-text">' + (options[selIdx] ? options[selIdx].textContent : '') + '</span>' +
+          '<span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>' +
+        '</button>' +
+        '<div class="select-dropdown">' +
+          options.map((o, i) => '<div class="select-option' + (i === selIdx ? ' selected' : '') + '" data-value="' + o.value + '">' + o.textContent + '</div>').join('') +
+        '</div>';
+      sel.parentNode.replaceChild(cs, sel);
+      const trigger = cs.querySelector('.select-trigger');
+      trigger.addEventListener('click', e => {
+        e.stopPropagation();
+        const willOpen = !cs.classList.contains('open');
+        document.querySelectorAll('.cf-custom-select.open').forEach(o => { if (o !== cs) o.classList.remove('open'); });
+        cs.classList.toggle('open', willOpen);
+      });
+      cs.querySelectorAll('.select-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          cs.querySelector('.select-text').textContent = opt.textContent;
+          cs.setAttribute('data-value', opt.dataset.value);
+          cs.querySelectorAll('.select-option').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          cs.classList.remove('open');
+          setDirty();                       // 选择即视为已填写
+          clearFieldError(cs.closest('.cf-field')); // 选择后清除该字段错误
+        });
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureIconParkLoaded();
+
+      document.querySelectorAll('.btn').forEach(applyChar2);
+      document.querySelectorAll('select.cf-select').forEach(convertCfSelect);
+
+      // Sidebar sub-menu toggle (04-Navigation.md §3.6)
+      document.querySelectorAll('.menu-item.has-sub').forEach(item => {
+        item.addEventListener('click', e => {
+          e.stopPropagation();
+          item.classList.toggle('expanded');
+        });
+      });
+
+      // Page title reflects the selected sidebar nav item(02 §2.4 全局规则)
+      const pageTitle = document.getElementById('page-title');
+      const initialTitle = pageTitle.textContent.trim();
+      document.querySelectorAll('.app-sidebar .menu-item').forEach(item => {
+        if (item.classList.contains('has-sub')) return;
+        item.addEventListener('click', e => {
+          e.stopPropagation();
+          document.querySelectorAll('.app-sidebar .menu-item').forEach(i => i.classList.remove('active'));
+          document.querySelectorAll('.app-sidebar .menu-item.has-sub').forEach(i => i.classList.remove('has-active'));
+          item.classList.add('active');
+          const subMenu = item.closest('.menu-sub');
+          const parentSub = subMenu ? subMenu.previousElementSibling : null;
+          if (parentSub && parentSub.matches('.menu-item.has-sub')) {
+            parentSub.classList.add('has-active');
+          }
+          pageTitle.textContent = item.textContent.trim() || initialTitle;
+        });
+      });
+
+      // 创建页:标题固定「创建告警规则」(覆盖上面的侧边菜单初始同步)+ 返回箭头常显
+      const activeMenu = document.querySelector('.app-sidebar .menu-item.active');
+      if (activeMenu && pageTitle) pageTitle.textContent = activeMenu.textContent.trim();
+      pageTitle.textContent = '创建告警规则';
+
+      /* =========================================================
+         dirty 跟踪 + 未保存离开二次确认(14 §3.3 / 07 §4.6):
+         已填写时点返回/面包屑/取消 → Popconfirm;未填写直接返回
+      ========================================================= */
+      document.querySelectorAll('.cf-input, .cf-textarea').forEach(el => {
+        el.addEventListener('input', setDirty);
+      });
+      document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => {
+        el.addEventListener('change', setDirty);
+      });
+
+      const backToList = () => { window.location.href = 'cluster-list.html'; };
+      const leaveWithConfirm = () => {
+        if (dirty) openPopconfirm(document.querySelector('.js-page-back'), backToList);
+        else backToList();
+      };
+      document.querySelectorAll('.js-page-back, .js-back-list, .js-cancel').forEach(el => {
+        el.addEventListener('click', leaveWithConfirm);
+      });
+
+      /* =========================================================
+         高级设置折叠(14 §3.2):默认收起;收起态不参与必填校验
+      ========================================================= */
+      const advancedCard = document.getElementById('card-advanced');
+      const advancedToggle = advancedCard.querySelector('.js-advanced-toggle');
+      const setAdvancedExpanded = expanded => {
+        advancedCard.classList.toggle('collapsed', !expanded);
+        advancedToggle.setAttribute('aria-expanded', String(expanded));
+      };
+      advancedToggle.addEventListener('click', () => {
+        setAdvancedExpanded(advancedCard.classList.contains('collapsed'));
+      });
+
+      /* =========================================================
+         校验(14 §3.3):失焦即校验 + 提交前整表校验;
+         错误文案 error 色替换 Hint 位;失败滚动+聚焦第一个错误;
+         折叠区字段校验失败自动展开
+      ========================================================= */
+      const isEmpty = v => !String(v).trim();
+      const isNumber = v => /^[+-]?\d+(\.\d+)?$/.test(String(v).trim());
+      // 阈值:数字 + 可选 M 后缀
+      const isThreshold = v => /^[+-]?\d+(\.\d+)?M?$/i.test(String(v).trim());
+
+      const validators = [
+        { field: 'field-name',      test: () => !isEmpty(document.querySelector('.js-rule-name').value) },
+        { field: 'field-metric',    test: () => !!document.querySelector('#field-metric .cf-custom-select') },
+        { field: 'field-compare',   test: () => !!document.querySelector('#field-compare .cf-custom-select') },
+        { field: 'field-threshold', test: () => isThreshold(document.querySelector('.js-threshold').value) },
+        { field: 'field-level',     test: () => !!document.querySelector('input[name="alert-level"]:checked') },
+        { field: 'field-scope',     test: () => !!document.querySelector('#field-scope .cf-custom-select') },
+        // 折叠区字段为可选:仅在展开且已填写时校验数字合法性(14 §3.2 收起态不参与校验)
+        { field: 'field-duration', test: () => { const v = document.querySelector('.js-duration').value; return isEmpty(v) || isNumber(v); } },
+        { field: 'field-silence',  test: () => { const v = document.querySelector('.js-silence').value; return isEmpty(v) || isNumber(v); } }
+      ];
+
+      const validateAll = () => {
+        let firstBad = null;
+        validators.forEach(v => {
+          const field = document.getElementById(v.field);
+          const ok = v.test();
+          field.classList.toggle('has-error', !ok);
+          if (!ok) {
+            const ctrl = field.querySelector('.cf-input, .cf-textarea');
+            if (ctrl) ctrl.classList.add('has-error');
+            const unitField = field.querySelector('.ob-unit-field');
+            if (unitField) unitField.classList.add('has-error');
+            // 折叠区内字段出错 → 自动展开(14 §3.3)
+            const card = field.closest('.cf-card');
+            if (card && card.classList.contains('collapsed')) setAdvancedExpanded(true);
+            if (!firstBad) firstBad = field;
+          }
+        });
+        return firstBad;
+      };
+
+      // 失焦即校验(文本类);custom-select 的选择事件里已清除错误
+      document.querySelectorAll('.cf-input, .cf-textarea').forEach(el => {
+        el.addEventListener('blur', () => {
+          const field = el.closest('.cf-field');
+          if (!field) return;
+          const v = validators.find(x => x.field === field.id);
+          if (!v) return;
+          const ok = v.test();
+          field.classList.toggle('has-error', !ok);
+          el.classList.toggle('has-error', !ok);
+          const unitField = field.querySelector('.ob-unit-field');
+          if (unitField) unitField.classList.toggle('has-error', !ok);
+        });
+      });
+      document.querySelectorAll('input[name="alert-level"]').forEach(r =>
+        r.addEventListener('change', () => clearFieldError(document.getElementById('field-level'))));
+
+      /* =========================================================
+         提交(14 §3.4):整表校验 → loading 禁用 → 成功 Message → 返回列表
+      ========================================================= */
+      const submitBtn = document.querySelector('.js-submit');
+      submitBtn.addEventListener('click', () => {
+        if (submitBtn.classList.contains('loading')) return;
+        const firstBad = validateAll();
+        if (firstBad) {
+          // 滚动并聚焦第一个错误字段(控件在折叠区内时,展开由 setFieldError 完成)
+          firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const ctrl = firstBad.querySelector('.cf-input, .cf-textarea');
+          if (ctrl) setTimeout(() => ctrl.focus(), 200);
+          showToast('error', '请完善表单必填项');
+          return;
+        }
+        // 提交中:主按钮 loading 并禁用,防重复提交(07 §5.4)
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+        submitBtn.querySelector('.js-submit-text').textContent = '创建中…';
+        setTimeout(() => {
+          showToast('success', '告警规则创建成功');
+          setTimeout(backToList, 800);
+        }, 800);
+      });
+
+      /* =========================================================
+         步进器(05 §4.2):解析数字部分 ±1,保留单位后缀(ms/s/M)
+      ========================================================= */
+      document.addEventListener('click', e => {
+        const up = e.target.closest('.stepper-up');
+        const down = e.target.closest('.stepper-down');
+        if (!up && !down) return;
+        const input = (up || down).closest('.param-stepper').querySelector('.param-input');
+        const m = input.value.match(/^([+-]?\d+(?:\.\d+)?)(.*)$/);
+        if (!m) return;
+        input.value = (parseFloat(m[1]) + (up ? 1 : -1)) + m[2];
+        setDirty();
+      });
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.cf-custom-select.open').forEach(cs => cs.classList.remove('open'));
+      });
+
+      /* =========================================================
+         cf-tip → Popover(07 §4.12):无标题正文浮层;内容缺省
+         「label 文字 + 详细介绍」;浮层挂 body 层,箭头对准触发图标
+      ========================================================= */
+      const cfPop = { el: null, source: null };
+      const closeCfPopover = () => { if (cfPop.el) { cfPop.el.remove(); cfPop.el = null; cfPop.source = null; } };
+      document.addEventListener('mouseover', e => {
+        const tip = e.target.closest('.cf-tip');
+        if (!tip || tip === cfPop.source) return;
+        closeCfPopover();
+        const label = tip.closest('.cf-label');
+        let title = '';
+        if (label) {
+          const clone = label.cloneNode(true);
+          clone.querySelectorAll('svg, style, .cf-tip, .cf-required, .cf-optional').forEach(x => x.remove());
+          title = clone.textContent.replace(/\s+/g, ' ').trim();
+        }
+        const content = tip.dataset.tooltip || (title ? title + '详细介绍' : '详细介绍');
+        const pop = document.createElement('div');
+        pop.className = 'cf-popover';
+        pop.innerHTML = '<div class="cf-popover-content">' + content + '</div><i class="cf-popover-arrow"></i>';
+        document.body.appendChild(pop);
+        const r = tip.getBoundingClientRect();
+        let left = r.left + r.width / 2 - pop.offsetWidth / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - pop.offsetWidth - 8));
+        pop.style.left = left + 'px';
+        pop.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+        const arrow = pop.querySelector('.cf-popover-arrow');
+        arrow.style.left = Math.max(10, Math.min(r.left + r.width / 2 - left - 5, pop.offsetWidth - 15)) + 'px';
+        cfPop.el = pop;
+        cfPop.source = tip;
+      });
+      document.addEventListener('mouseout', e => {
+        const tip = e.target.closest('.cf-tip');
+        if (tip && e.relatedTarget && tip.contains(e.relatedTarget)) return;
+        if (tip) closeCfPopover();
+      });
+
+      /* =========================================================
+         吸底操作栏对齐同步(03 §2.9):① left = 216 − scrollX
+         (fixed 不随 body 横滚,04 §7.8.4);② padding-right =
+         24 + app-content 纵向滚动条占宽;窗口尺寸变化时重算
+      ========================================================= */
+      const footerBar = document.querySelector('.footer-actions');
+      const contentEl = document.querySelector('.app-content');
+      const syncFooterInset = () => {
+        footerBar.style.left = (216 - window.scrollX) + 'px';
+        const barW = contentEl.offsetWidth - contentEl.clientWidth;
+        footerBar.style.paddingRight = (24 + barW) + 'px';
+      };
+      syncFooterInset();
+      window.addEventListener('scroll', syncFooterInset, { passive: true });
+      window.addEventListener('resize', syncFooterInset);
+    });
+  </script>
+</body>
+</html>

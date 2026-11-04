@@ -8,7 +8,8 @@ This project contains the **Woqu Design System** specification documents and gen
 
 ```
 woqu/
-├── Design-system/           # Design system spec files + generated pages
+├── CLAUDE.md                # This file
+├── Design-system/           # Spec layer (00–14, shared across products; NO HTML pages here)
 │   ├── 00-DESIGN.md         # Design principles (Natural, Certain, Meaningful, Growing)
 │   ├── 01-Foundations.md    # Color system, typography, spacing, radius, shadows
 │   ├── 02-Layout Guidelines.md  # T-shaped layout, 24-col grid, responsive breakpoints
@@ -23,16 +24,29 @@ woqu/
 │   ├── 10-Page Pattern - List Page.md   # Page template: list page (composition layer)
 │   ├── 11-Page Pattern - Wizard Page.md # Page template: wizard/step form page (composition layer)
 │   ├── 12-Page Pattern - Drawer Page.md # Page template: drawer page (composition layer)
-│   ├── README.md            # Collaboration entry + file index
-│   ├── cluster-list.html    # Generated: cluster module list page
-│   ├── create-cluster.html  # Generated: create-cluster wizard page (standalone, split from cluster-list)
-│   └── dashboard.html       # Generated: dashboard page
-├── scroll-test/             # Playwright regression suite for cluster-list (22 tests)
-├── HANDOFF.md               # Session handoff doc: design-decision history
-├── overview-db-1920.html    # Static prototype: database overview (1920px)
-├── list-layout-1920.html    # Static prototype: list page with sidebar (1920px)
-└── Design-system.rar        # Archive of design system files
+│   ├── 13-Page Pattern - Confirm Page.md # Page template: confirm page (composition layer)
+│   ├── 14-Page Pattern - Form Page.md   # Page template: single-page create form (composition layer)
+│   └── README.md            # Collaboration entry + file index (+ prototype page index §3)
+├── prototypes/              # Generated HTML prototypes: product → module two-level
+│   └── odm/                 # Product: ODM
+│       ├── ob-cluster/      # Module: OB cluster
+│       │   ├── cluster-list.html       # Cluster module list page (10-List Page)
+│       │   ├── create-cluster.html     # Create-cluster wizard (11-Wizard Page)
+│       │   ├── remove-cluster.html     # Remove-cluster confirm page (13-Confirm Page)
+│       │   └── create-alert-rule.html  # Create-alert-rule form page (14-Form Page)
+│       └── ob-tenant/       # Module: OB tenant
+│           └── ob-tenant.html          # Tenant list page (10-List Page)
+├── scroll-test/             # Playwright regression suite (cross-module, root level)
+└── HANDOFF*.md              # Session handoff docs: design-decision history (historical paths kept as-is)
 ```
+
+## Directory Organization Convention
+
+- **New page** → `prototypes/<product-code>/<module-code>/<page>.html` (kebab-case); do NOT put HTML pages in `Design-system/`
+- **New module** → create `prototypes/<product-code>/<module-code>/`; **new product** → create `prototypes/<product-code>/`
+- **Cross-page links**: same-module pages use relative filenames; cross-module links use `../<module>/<page>.html`
+- **Regression scripts** live in root `scroll-test/` (cross-module, not per-module)
+- When adding a page, register it in `Design-system/README.md` § 3 (prototype page index) and link it to its Page Pattern doc
 
 ## Spec Layering (Two Layers)
 
@@ -66,7 +80,7 @@ woqu/
 - **CSS variables** for all design tokens in `:root` (e.g., `--color-neutral-1`, `--color-primary-5`)
 - **Semantic token naming**: use Woqu Design token names where possible
 - **8px grid compliance**: all spacing, padding, sizing in multiples of 8px
-- **Table specs** from `06-Data Display ComponentsA.md`: header 46px, compact row 38px, standard row 46px, cell padding 16px horizontal / 8px vertical
+- **Table specs** from `06-Data Display Components.md`: header 46px, compact row 38px, standard row 46px, cell padding 16px horizontal / 8px vertical
 - **Button specs** from `03-General.md`: large 40px, medium 32px (default), small 24px
 - **Icon specs** from `03-General.md`: default 16px, outlined for auxiliary actions, filled for primary actions
 - Use `<colgroup>` for fixed-width table columns (e.g., checkbox column at 40px)
@@ -75,7 +89,7 @@ woqu/
 ## Spec File Reading Order
 
 When implementing a new page, read specs in this order:
-1. The matching **Page Pattern** doc first — `10-Page Pattern - List Page.md` for list pages, `11-Page Pattern - Wizard Page.md` for step form pages (anatomy + checklist)
+1. The matching **Page Pattern** doc first — `10-List Page` for list pages, `11-Wizard Page` for step form pages, `12-Drawer Page` for drawer forms, `13-Confirm Page` for destructive confirmations, `14-Form Page` for single-page create forms (anatomy + checklist)
 2. `01-Foundations.md` — color tokens, typography, spacing
 3. `02-Layout Guidelines.md` — page structure, grid, responsive rules
 4. `03-General.md` — buttons, icons
@@ -89,7 +103,7 @@ When a change to a prototype page (e.g. `cluster-list.html`) **establishes or mo
 | Rule kind | Write-back target |
 |---|---|
 | Component-level (a component's size / state / behavior) | The owning `00`–`09` component spec (correct § section) |
-| Composition-level (region layout, assembly, page-type-specific rule) | `10-Page Pattern - List Page.md` or `11-Page Pattern - Wizard Page.md` |
+| Composition-level (region layout, assembly, page-type-specific rule) | The matching page-type doc: `10-List Page` / `11-Wizard Page` / `12-Drawer Page` / `13-Confirm Page` / `14-Form Page` |
 | New page type emerges (dashboard, detail page, …) | Create `12-`, `13-`, … Page Pattern doc (same five-part structure: anatomy / assembly / page rules / anti-patterns / checklist) |
 | User-stated preference or correction | Also save to auto-memory |
 
@@ -101,6 +115,6 @@ Rules:
 
 ## Language
 
-- Design spec files are written in **English**
+- Design spec files are written in **Chinese**（与 01–09 组件层及 10/11/14 页面模板一致；专业术语、Token 名、图标 ID 等可保留英文）
 - Generated HTML pages use **Chinese** for UI text (this is a Chinese enterprise product)
 - Code comments and variable names are in **English**

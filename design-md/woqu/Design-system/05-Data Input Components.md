@@ -163,7 +163,7 @@
 
 - 步进区域高度必须与输入框**完全一致**（贯穿上下边框）——若用垂直居中定位且高度只有内容高，分割线上下会露出缝隙。
 - 像素列宽/步进区域不要反向参与容器尺寸计算，避免「容器缩、内容不缩」的死锁。
-- 参考实现：`create-cluster.html` 的 `.param-stepper` / `.stepper-btns`（含步进逻辑：解析数字部分 ±1 并保留单位后缀，如 5000ms → 5001ms）。
+- 参考实现：`design-md/woqu/prototypes/odm/ob-cluster/create-cluster.html` 的 `.param-stepper` / `.stepper-btns`（含步进逻辑：解析数字部分 ±1 并保留单位后缀，如 5000ms → 5001ms）。
 
 使用规则：
 
@@ -251,7 +251,7 @@
 - 选项框打开期间，**窗口 resize 与任何滚动容器的滚动都必须重定位**，保持与触发框左对齐、同宽、贴其下方——否则触发框随布局移动/缩放后，选项框保持打开时刻的快照，出现错位或宽度脱节。
 - JS 定位的浮层（fixed / 移挂浮层）：监听 `window resize` + 相关滚动容器 `scroll`，重跑同一个定位函数（**定位函数是 top/left/width/max-height 的单一来源**，打开与跟随共用，禁止两处各写一份）。
 - 纯 CSS 定位的浮层（absolute 于锚点，如 `top: calc(100% + 4px)`）：随锚点自动跟随，无需监听。
-- 选项框置于滚动容器**之内**时注意：容器 `overflow-x: auto` 会隐式把纵向也变为裁剪（`visible` 计算为 `auto`）——展开的选项框会撑出寄生滚动条并被裁剪。此时应将选项框移挂到滚动层内、定位坐标系一致的外层容器（实现样例：`cluster-list.html` 抽屉表格内嵌下拉的「移挂 drawer-body 层」方案，12 号 §3.4）。
+- 选项框置于滚动容器**之内**时注意：容器 `overflow-x: auto` 会隐式把纵向也变为裁剪（`visible` 计算为 `auto`）——展开的选项框会撑出寄生滚动条并被裁剪。此时应将选项框移挂到滚动层内、定位坐标系一致的外层容器（实现样例：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html` 抽屉表格内嵌下拉的「移挂 drawer-body 层」方案，12 号 §3.4）。
 
 数据库产品场景：
 
@@ -751,7 +751,7 @@ Form 用于组织输入控件、校验规则和提交行为。
 
 - 典型内容：推荐值、最大值、取值说明等**常态辅助文案**（如「推荐值：CPUs/observer个数(N)」「最大值：(85%/*OS总内存-8)/N-8」）。
 - 与校验错误区分：Hint 是常态展示的辅助信息（N6 灰），校验错误使用 error 色并紧跟字段。
-- 参考实现：`create-cluster.html` 的 `.ob-hint`（OB Server规格设置等字段）。
+- 参考实现：`design-md/woqu/prototypes/odm/ob-cluster/create-cluster.html` 的 `.ob-hint`（OB Server规格设置等字段）。
 
 ### 9.2 Filter 筛选器
 

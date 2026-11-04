@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>集群列表 · Woqu Design</title>
+  <title>OB 租户 · Woqu Design</title>
   <!-- IconPark bundle (03-GeneralProject.md §2.1) — populates window.__iconpark__. ES2019, 1006 icons -->
   <script src="https://lf1-cdn-tos.bytegoofy.com/obj/iconpark/icons_35059_1006.2437dd74f725e0b52e034ff3854da56a.js"></script>
   <style>
@@ -798,28 +798,6 @@
       color: var(--color-primary-5);
       font-weight: 500;
     }
-    /* 列管理:选中态只靠 checkbox 表达,选项行不需要背景色 */
-    .custom-select.multi.col-manage .select-option.selected {
-      background: transparent;
-      color: var(--color-neutral-10);
-      font-weight: 400;
-    }
-    /* 列管理:选项排成 2 列,列间距 16px */
-    .custom-select.multi.col-manage .select-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: 16px;
-      align-items: center;
-    }
-    /* 列管理:列名单行显示,超长(如「OBServer节点分布」)省略号截断;
-       min-width:0 让 flex 子项可收缩,悬停 title 看全文。 */
-    .custom-select.multi.col-manage .opt-label {
-      flex: 1 1 auto;
-      min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
     .custom-select.multi .select-option .checkbox {
       display: inline-block;
       width: 16px; height: 16px;
@@ -887,7 +865,7 @@
     }
 
     /* =========================================================
-       Table toolbar
+       Table toolbar(本页树形表无工具条;样式保留供 params 表批量场景扩展)
     ========================================================= */
     .table-toolbar {
       padding: 12px 24px;
@@ -896,18 +874,6 @@
       justify-content: space-between;
       background: #fff;
     }
-    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; }
-    /* 树形表工具条只有右侧,需右对齐 */
-    .toolbar-right { margin-left: auto; }
-    /* 列表效果展示 的批量工具条:默认隐藏,勾选任意行后才出现 */
-    .table-toolbar.batch-toolbar { display: none; }
-    .table-toolbar.batch-toolbar.show { display: flex; }
-    .icon-btn-group { display: flex; align-items: center; gap: 4px; }
-    .toolbar-meta {
-      font-size: 14px;
-      color: var(--color-neutral-8);
-    }
-    .toolbar-meta .count { color: var(--color-neutral-10); }
 
     /* =========================================================
        Table  ·  06-Data Display.md
@@ -969,9 +935,9 @@
       border-spacing: 0;
       font-size: 14px;
       table-layout: fixed;
-      /* 操作列固定为内容驱动宽 var(--action-col-width);数据列按原比例(分母 90)分配
-         --data-cols(= 表宽 - 操作列)。--data-cols 由 JS updateActionColWidth 写入精确值;
-         此处给默认 1371px(=1500-129,窗口化常见值),避免首帧 JS 未跑时 calc 失效致空 th 列塌缩。 */
+      /* 操作列固定为内容驱动宽 var(--action-col-width);数据列按比例(分母 64)分配
+         --data-cols(= 表宽 - 操作列 - 展开列)。--data-cols 由 JS updateActionColWidth 写入精确值;
+         此处给默认值(≈1500-40-129),避免首帧 JS 未跑时 calc 失效致空 th 列塌缩。 */
       --data-cols: 1331px;
     }
     .data-table thead th {
@@ -1101,19 +1067,6 @@
     .data-table > tbody > tr.selected > td:first-child,
     .data-table > tbody > tr.selected > td:nth-child(2) { background: var(--color-primary-1); }
 
-    /* 列管理:通过 table 上的 .hide-<key> 类隐藏对应列(col + th + td 三处同步) */
-    .data-table.hide-status [data-col="status"],
-    .data-table.hide-version [data-col="version"],
-    .data-table.hide-arch [data-col="arch"],
-    .data-table.hide-appliance [data-col="appliance"],
-    .data-table.hide-observers [data-col="observers"],
-    .data-table.hide-cgroup [data-col="cgroup"],
-    /* 列表效果展示 tab 仍用原始列 */
-    .data-table.hide-cpu [data-col="cpu"],
-    .data-table.hide-mem [data-col="mem"],
-    .data-table.hide-region [data-col="region"],
-    .data-table.hide-createdAt [data-col="createdAt"] { display: none; }
-
     .cell-cluster { display: flex; flex-direction: column; gap: 0px; }
     /* name 行:名称文字撑满单元格区域,修改图标(1263570,14×14 主色)钉在区域最右缘,
        与 name 区域间距 8px(margin-left)——重命名入口 */
@@ -1146,18 +1099,6 @@
       font-size: 12px;
       color: var(--color-neutral-6);
     }
-
-    /* 所属一体机 / Dashboard 等单元格内的文字链接 */
-    .cell-link {
-      color: var(--color-primary-5);
-      cursor: pointer;
-    }
-    .cell-link:hover { color: var(--color-primary-4); text-decoration: underline; }
-    /* 未接入的 Dashboard 链接:灰色、不可点 */
-    .cell-link.muted { color: var(--color-neutral-6); cursor: not-allowed; }
-    .cell-link.muted:hover { color: var(--color-neutral-6); text-decoration: none; }
-    /* OBServer 节点分布 */
-    .cell-observers { color: var(--color-neutral-8); }
 
     .cell-usage { display: flex; align-items: center; gap: 8px; }
     .usage-bar {
@@ -1325,7 +1266,7 @@
     }
 
     /* =========================================================
-       Param template table(集群参数模板 tab)· Figma 170-2
+       Param template table(租户参数模板 tab)· Figma 170-2
        表格复用 .data-table 全局规则(斑马纹 even 行 N1 / hover 主色 L1 /
        仅底线 / sticky 列 / 操作列内容驱动)——零新增表格样式;
        筛选走列头 th-filter(隐藏多选下拉,同主列表模式,无页面特化 CSS)。
@@ -1335,9 +1276,9 @@
        .btn[disabled] 标准(03-General.md §2.2),此处不再需要局部覆盖。 */
 
     /* =========================================================
-       Tree table(集群列表 树形展开)· 仅 .tree-table
+       Tree table(租户列表 树形展开)· 仅 .tree-table
        父行 OB集群 列带展开箭头;展开后在父行下方插入跨列 detail 行,
-       内嵌 OBServer 实例子表(独立列头)。
+       内嵌租户子表(独立列头,无操作列)。
     ========================================================= */
     .cell-tree { display: flex; align-items: center; }
     /* 独立展开列(Ant Design 风格):单元格内水平+垂直居中。
@@ -1412,11 +1353,11 @@
       box-shadow: var(--shadow-1-down);
     }
     /* 子表横向滚动条样式由全局滚动条标准接管(通配规则) */
-    /* 子表:table-layout:fixed + 固定 px colgroup + min-width,使其始终保持自身固定宽度
-       (1710 > 容器宽)→ 始终有自己的横向滚动条,独立于主表。列宽由 detailTreeRow 的 colgroup 决定。 */
+    /* 子表:table-layout:fixed + 固定 px colgroup + min-width,使其在窄窗口(内容区 < 1360)时
+       保持自身固定宽度并出现独立横向滚动条(独立于主表)。列宽由 detailTreeRow 的 colgroup 决定。 */
     .tree-subtable > table {
       width: 100%;
-      min-width: 1710px;
+      min-width: 1360px;
       table-layout: fixed;
       border-collapse: separate;
       border-spacing: 0;
@@ -1465,6 +1406,7 @@
     }
     .sub-dot.ok { color: var(--color-success); }
     .sub-dot.err { color: var(--color-error); }
+    .sub-dot.info { color: var(--color-primary-5); }
     .sub-dot.muted { color: var(--color-neutral-6); }
     .tree-subtable .row-actions { gap: 12px; }
 
@@ -1989,33 +1931,6 @@
       color: var(--color-neutral-6);
     }
 
-    /* Density popover */
-    .density-pop {
-      position: absolute;
-      min-width: 140px;
-      background: #fff;
-      border: 1px solid var(--color-neutral-3);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-2-down);
-      padding: 4px;
-      z-index: 300;
-      display: none;
-    }
-    .density-pop.open { display: block; }
-    .density-pop-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 32px;
-      padding: 0 12px;
-      font-size: 14px;
-      color: var(--color-neutral-10);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-    }
-    .density-pop-item:hover { background: var(--color-neutral-2); }
-    .density-pop-item.selected { color: var(--color-primary-5); background: var(--color-primary-1); }
-    .density-pop-item .ip-icon { font-size: 14px; color: var(--color-primary-5); }
     /* 视图显隐:列表页仅保留 list 视图(创建向导已拆分至 create-cluster.html) */
     .view-list[hidden] { display: none; }
   </style>
@@ -2064,12 +1979,12 @@
           <i class="ip-icon menu-icon icon-sel" data-ip="1622965" data-ip-size="18" data-ip-mode="raw"></i>
           概览
         </div>
-        <div class="menu-item active">
+        <div class="menu-item">
           <i class="ip-icon menu-icon icon-def" data-ip="1269515" data-ip-size="18" data-ip-mode="raw"></i>
           <i class="ip-icon menu-icon icon-sel" data-ip="1622928" data-ip-size="18" data-ip-mode="raw"></i>
           OB 集群
         </div>
-        <div class="menu-item">
+        <div class="menu-item active">
           <i class="ip-icon menu-icon icon-def" data-ip="1269516" data-ip-size="18" data-ip-mode="raw"></i>
           <i class="ip-icon menu-icon icon-sel" data-ip="1622942" data-ip-size="18" data-ip-mode="raw"></i>
           OB 租户
@@ -2186,7 +2101,7 @@
       <div class="page-header">
         <div class="page-title-row">
           <div class="page-title-wrap">
-            <h1 class="page-title" id="page-title">OB 集群</h1>
+            <h1 class="page-title" id="page-title">OB 租户</h1>
             <i class="page-title-icon ip-icon" data-ip="1282640" data-ip-size="14"></i>
           </div>
         </div>
@@ -2199,12 +2114,11 @@
       <div class="view-list" id="view-list">
       <!-- Tab navigation -->
       <div class="tab-nav">
-        <div class="tab-item active" data-tab="list">集群列表</div>
-        <div class="tab-item" data-tab="params">集群参数模板</div>
-        <div class="tab-item" data-tab="demo">列表效果展示</div>
+        <div class="tab-item active" data-tab="list">租户列表</div>
+        <div class="tab-item" data-tab="params">租户参数模板</div>
       </div>
 
-      <!-- Tab content: 集群列表(primary list view) -->
+      <!-- Tab content: 租户列表(primary list view,树形:集群父行 + 租户子表) -->
       <div class="tab-pane active" data-tab="list">
       <!-- Main Card -->
       <div class="card">
@@ -2226,37 +2140,17 @@
               </div>
             </div>
           </div>
-          <div class="custom-select multi js-filter" data-filter="arch" data-value="" data-placeholder="全部架构">
-            <button type="button" class="select-trigger">
-              <span class="select-text">全部架构</span>
-              <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
-            </button>
-            <div class="select-dropdown">
-              <div class="select-options">
-                <div class="select-option" data-value="single"><span class="checkbox"></span><span class="opt-label">单机</span></div>
-                <div class="select-option" data-value="threezone"><span class="checkbox"></span><span class="opt-label">三副本三可用区</span></div>
-                <div class="select-option" data-value="primary-standby"><span class="checkbox"></span><span class="opt-label">主备</span></div>
-              </div>
-              <div class="select-dropdown-footer">
-                <button type="button" class="select-footer-btn select-footer-reset">重置</button>
-                <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
-              </div>
-            </div>
-          </div>
         </div>
         <!-- Filter bar -->
         <div class="filter-bar">
-          <div class="filter-bar-title">集群列表</div>
+          <div class="filter-bar-title">租户列表</div>
           <div class="filter-spacer"></div>
           <div class="filter-item input-search">
             <input type="text" class="input js-search" placeholder="搜索集群名称、ID 或 IP" />
             <button type="button" class="input-search-icon ip-icon" data-ip="1271772" data-ip-size="14" title="查询" aria-label="查询"></button>
           </div>
-          <button class="icon-btn icon-only js-col-manage" title="列管理">
-            <span class="ip-icon" data-ip="1483414" data-ip-size="14"></span>
-          </button>
-          <button class="btn">
-            导入集群
+          <button class="btn js-takeover">
+            接管集群
           </button>
           <button class="btn btn-primary js-create">
             创建集群
@@ -2269,17 +2163,14 @@
           <table class="data-table tree-table">
             <colgroup>
               <!-- 展开列固定 40px(padding-left 24 + 图标 16);操作列内容驱动 var(--action-col-width);
-                   其余 7 数据列按原比例(分母 72,OCP/OBShell Dashboard 列已移除)分配「剩余宽」
-                   calc(var(--data-cols) * n / 72),--data-cols = 表宽 - 操作列 - 展开列(40),
-                   合计恰为表宽、无余量。 -->
+                   5 数据列按比例(分母 64)分配「剩余宽」calc(var(--data-cols) * n / 64),
+                   --data-cols = 表宽 - 操作列 - 展开列(40),JS 实测写入,合计恰为表宽、无余量。 -->
               <col style="width: 40px" />
-              <col style="width: calc(var(--data-cols) * 13 / 72)" />
-              <col style="width: calc(var(--data-cols) * 7 / 72)" data-col="status" />
-              <col style="width: calc(var(--data-cols) * 9 / 72)" data-col="version" />
-              <col style="width: calc(var(--data-cols) * 9 / 72)" data-col="arch" />
-              <col style="width: calc(var(--data-cols) * 10 / 72)" data-col="appliance" />
-              <col style="width: calc(var(--data-cols) * 13 / 72)" data-col="observers" />
-              <col style="width: calc(var(--data-cols) * 11 / 72)" data-col="cgroup" />
+              <col style="width: calc(var(--data-cols) * 20 / 64)" />
+              <col style="width: calc(var(--data-cols) * 10 / 64)" data-col="status" />
+              <col style="width: calc(var(--data-cols) * 10 / 64)" data-col="arch" />
+              <col style="width: calc(var(--data-cols) * 12 / 64)" data-col="version" />
+              <col style="width: calc(var(--data-cols) * 12 / 64)" data-col="appliance" />
               <col style="width: var(--action-col-width, 128px)" />
             </colgroup>
             <thead>
@@ -2287,11 +2178,9 @@
                 <th class="th-expand"></th>
                 <th>OB集群</th>
                 <th data-col="status"><span class="th-filter">状态<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
-                <th data-col="version">数据库版本</th>
-                <th data-col="arch"><span class="th-filter">架构<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
-                <th data-col="appliance">所属一体机</th>
-                <th data-col="observers">OBServer节点分布</th>
-                <th data-col="cgroup">CGroup启动状态</th>
+                <th data-col="arch"><span class="th-sort" data-sort="arch">架构<span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span></span></th>
+                <th data-col="version"><span class="th-sort" data-sort="version">数据库版本<span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span></span></th>
+                <th data-col="appliance"><span class="th-sort" data-sort="appliance">所属一体机<span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span></span></th>
                 <th>操作</th>
               </tr>
             </thead>
@@ -2336,45 +2225,18 @@
         </div>
       </div>
 
-      <!-- Per-pane floating overlays (live inside each tab-pane so JS clone duplicates them) -->
+      <!-- Per-pane floating overlays: 行操作「更多」下拉(fixed 定位,JS 视口锚定) -->
       <div class="more-menu">
-        <div class="more-menu-item" data-action="remove">移除集群</div>
-        <div class="more-menu-item" data-action="enable-cgroup">启用 CGroup</div>
-        <div class="more-menu-item danger" data-action="delete">删除集群</div>
-      </div>
-      <div class="custom-select multi col-manage" data-value="" data-placeholder="">
-        <div class="select-dropdown">
-          <div class="select-options">
-            <div class="select-option selected" data-value="status"><span class="checkbox"></span><span class="opt-label">状态</span></div>
-            <div class="select-option selected" data-value="version"><span class="checkbox"></span><span class="opt-label">数据库版本</span></div>
-            <div class="select-option selected" data-value="arch"><span class="checkbox"></span><span class="opt-label">架构</span></div>
-            <div class="select-option selected" data-value="appliance"><span class="checkbox"></span><span class="opt-label">所属一体机</span></div>
-            <div class="select-option selected" data-value="observers"><span class="checkbox"></span><span class="opt-label">OBServer节点分布</span></div>
-            <div class="select-option selected" data-value="cgroup"><span class="checkbox"></span><span class="opt-label">CGroup启动状态</span></div>
-          </div>
-          <div class="select-dropdown-footer">
-            <button type="button" class="select-footer-btn select-footer-reset">取消</button>
-            <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
-          </div>
-        </div>
-      </div>
-      <div class="density-pop">
-        <div class="density-pop-item" data-density="default">默认</div>
-        <div class="density-pop-item selected" data-density="default">
-          <span>中等</span>
-          <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7l3 3 5-6"/></svg>'></span>
-        </div>
-        <div class="density-pop-item" data-density="compact">紧凑</div>
+        <div class="more-menu-item" data-action="add-tenant">添加租户</div>
+        <div class="more-menu-item" data-action="restore-tenant">从备份恢复租户</div>
+        <div class="more-menu-item" data-action="pwd">修改密码</div>
       </div>
       </div>
       <!-- /tab-pane -->
 
-      <!-- Tab content: 列表效果展示 — mirrors 集群列表 via JS clone -->
-      <div class="tab-pane" data-tab="demo"></div>
-
-      <!-- Tab content: 集群参数模板 — Figma 170-2(斑马纹平铺表,静态数据 + 轻交互)
+      <!-- Tab content: 租户参数模板 — Figma 170-2(斑马纹平铺表,静态数据 + 轻交互)
            结构同列表页 .card(filter-bar / table-wrap-outer / pagination-bar),
-           表格复用 .data-table 全局样式;交互由 initParamCard 提供(独立于 initClusterCard)。 -->
+           表格复用 .data-table 全局样式;交互由 initParamCard 提供(独立于 initTenantCard)。 -->
       <div class="tab-pane" data-tab="params">
         <div class="card">
           <!-- Hidden version filter: triggered by 数据库引擎版本 th-filter-icon -->
@@ -2397,7 +2259,7 @@
           </div>
           <!-- Filter bar -->
           <div class="filter-bar">
-            <div class="filter-bar-title">集群参数模板</div>
+            <div class="filter-bar-title">租户参数模板</div>
             <div class="filter-spacer"></div>
             <div class="filter-item input-search">
               <input type="text" class="input js-param-search" placeholder="请输入模板名称" />
@@ -2809,57 +2671,27 @@
       if (activeMenu && pageTitle) pageTitle.textContent = activeMenu.textContent.trim();
 
       /* =========================================================
-         Bootstrap: mirror the primary list into the demo pane,
-         then initialize every list pane as an independent instance,
-         and wire up tab switching. Each pane keeps its own state.
+         Bootstrap: initialize every list pane as an independent
+         instance, and wire up tab switching. Each pane keeps its own state.
       ========================================================= */
-      // 1. 「列表效果展示」基于「集群列表」深拷贝,但列改回原始字段。
-      //    两个 tab 列不同:集群列表=新业务列;列表效果展示=标准列表原始列。
-      const primaryPane = document.querySelector('.tab-pane[data-tab="list"]');
-      const demoPane = document.querySelector('.tab-pane[data-tab="demo"]');
-      if (primaryPane && demoPane) {
-        demoPane.innerHTML = primaryPane.innerHTML;
-        // demo 用平铺渲染:去掉树形表标记
-        const demoTable = demoPane.querySelector('.data-table');
-        if (demoTable) demoTable.classList.remove('tree-table');
-        // 覆写列差异:colgroup / thead / 列管理选项
-        const dg = demoPane.querySelector('colgroup');
-        const dr = demoPane.querySelector('thead tr');
-        const dcm = demoPane.querySelector('.col-manage .select-options');
-        if (dg) dg.innerHTML = ORIG_COLGROUP;
-        if (dr) dr.innerHTML = ORIG_THEAD;
-        if (dcm) dcm.innerHTML = ORIG_COLMANAGE;
-        // 补回「地域」筛选下拉(集群列表已无该列,列表效果展示仍保留)
-        const archF = demoPane.querySelector('.js-filter[data-filter="arch"]');
-        if (archF) archF.insertAdjacentHTML('afterend', ORIG_REGION_FILTER);
-        // 列管理按钮已在 filter-bar(随集群列表深拷贝而来,位置正确:input-search 与导入集群之间)
-        // 补回批量工具条:集群列表树形表已去掉整条 toolbar,列表效果展示需自带;
-        // 含 .batch-toolbar 类 → 默认隐藏,勾选任意行后才出现
-        const dFilterBar = demoPane.querySelector('.filter-bar');
-        if (dFilterBar) dFilterBar.insertAdjacentHTML('afterend', ORIG_TOOLBAR);
-        // filter-bar-title 与 tab 名称一致
-        const demoTitle = demoPane.querySelector('.filter-bar-title');
-        if (demoTitle) demoTitle.textContent = '列表效果展示';
-      }
-
-      // 2. 渲染两份 pane 里的 IconPark 占位图标(深拷贝后整体渲染一次)
+      // 1. 渲染 pane 里的 IconPark 占位图标
       ensureIconParkLoaded();
 
-      // 3. 2 字按钮空格:深拷贝之后再扫描,两份 pane 都覆盖
+      // 2. 2 字按钮空格
       document.querySelectorAll('.btn, .select-footer-btn').forEach(applyChar2);
 
-      // 4. 每个「含 .data-table 的」pane 独立初始化,记录控制器供页面级刷新使用
-      //    集群参数模板 tab:静态数据 + 轻交互,走独立的 initParamCard(不进集群渲染管线)
+      // 3. 每个「含 .data-table 的」pane 独立初始化,记录控制器供页面级刷新使用
+      //    租户参数模板 tab:静态数据 + 轻交互,走独立的 initParamCard(不进租户列表渲染管线)
       const controllers = new Map();
       document.querySelectorAll('.tab-pane').forEach(pane => {
         if (pane.dataset.tab === 'params') {
           if (pane.querySelector('.data-table')) controllers.set(pane, initParamCard(pane));
         } else if (pane.querySelector('.data-table')) {
-          controllers.set(pane, initClusterCard(pane));
+          controllers.set(pane, initTenantCard(pane));
         }
       });
 
-      // 5. 页面标题刷新图标 → 刷新当前激活的列表 pane;
+      // 4. 页面标题刷新图标 → 刷新当前激活的列表 pane;
       //    hover tooltip(fixed 定位于图标上方居中,z 1002);
       //    点击即 spin 旋转(0.6s 一圈,循环至刷新完成),旋转期间 tooltip 隐藏,
       //    对齐参考页 anticon-spin 交互
@@ -2893,7 +2725,7 @@
         });
       }
 
-      // 6. Tab 切换:点击 tab-item 显示对应的 tab-pane
+      // 5. Tab 切换:点击 tab-item 显示对应的 tab-pane
       document.querySelectorAll('.tab-item[data-tab]').forEach(item => {
         item.addEventListener('click', () => {
           document.querySelectorAll('.tab-item').forEach(i => i.classList.remove('active'));
@@ -2907,7 +2739,7 @@
         });
       });
 
-      // 7. 表单 label 帮助图标 Tooltip(06 §7.3 尺寸/定位 + 09 §2.3 Fast 淡入淡出 + §6.4 显示延迟):
+      // 6. 表单 label 帮助图标 Tooltip(06 §7.3 尺寸/定位 + 09 §2.3 Fast 淡入淡出 + §6.4 显示延迟):
       //    mouseenter 延迟 100ms 显示(防扫过闪烁)、mouseleave 立即隐藏;
       //    任意层滚动/窗口变化使 hover 定位失效 → 立即隐藏。
       (function setupLabelHelpTips() {
@@ -2951,53 +2783,43 @@
     /* =========================================================
        Sample data
     ========================================================= */
-    // 精选示例数据(前 18 条,真实感分布)
+    // 精选示例数据(前 12 条,真实感分布;字段:集群名/IP/运行状态/架构/数据库版本/地域/创建时间)
     const curatedData = [
-      { id: 'ob-prod-hz-01', name: 'ob-prod-hz-01', ip: '10.0.1.21:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 36, mem: 52, region: 'cn-east-1',  zone: '可用区 G', createdAt: '2026-06-21 09:32' },
-      { id: 'ob-prod-hz-02', name: 'ob-prod-hz-02', ip: '10.0.1.22:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 48, mem: 67, region: 'cn-east-1',  zone: '可用区 G', createdAt: '2026-06-21 10:14' },
-      { id: 'ob-prod-bj-01', name: 'ob-prod-bj-01', ip: '10.1.4.11:2881', status: 'running',   arch: 'primary-standby', version: '4.2.1 LTS', cpu: 71, mem: 78, region: 'cn-north-1', zone: '可用区 A', createdAt: '2026-06-15 14:02' },
-      { id: 'ob-prod-sz-01', name: 'ob-prod-sz-01', ip: '10.2.8.31:2881', status: 'abnormal',  arch: 'threezone',       version: '4.3.3 LTS', cpu: 92, mem: 88, region: 'cn-south-1', zone: '可用区 B', createdAt: '2026-05-30 08:11' },
-      { id: 'ob-dev-hz-03',  name: 'ob-dev-hz-03',  ip: '10.0.3.41:2881', status: 'stopped',    arch: 'single',           version: '4.3.0 Beta',cpu: 0,  mem: 0,  region: 'cn-east-1',  zone: '可用区 H', createdAt: '2026-04-22 16:45' },
-      { id: 'ob-test-bj-02', name: 'ob-test-bj-02', ip: '10.1.6.51:2881', status: 'running',   arch: 'single',           version: '4.3.3 LTS', cpu: 23, mem: 31, region: 'cn-north-1', zone: '可用区 A', createdAt: '2026-06-30 11:28' },
-      { id: 'ob-prod-hk-01', name: 'ob-prod-hk-01', ip: '10.9.2.11:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 41, mem: 49, region: 'ap-east-1',  zone: '可用区 A', createdAt: '2026-06-12 13:50' },
-      { id: 'ob-prod-hz-04', name: 'ob-prod-hz-04', ip: '10.0.5.71:2881', status: 'creating',  arch: 'threezone',       version: '4.3.3 LTS', cpu: 0,  mem: 0,  region: 'cn-east-1',  zone: '可用区 G', createdAt: '2026-07-06 09:05' },
-      { id: 'ob-prod-sz-02', name: 'ob-prod-sz-02', ip: '10.2.4.81:2881', status: 'running',   arch: 'primary-standby', version: '4.2.1 LTS', cpu: 58, mem: 63, region: 'cn-south-1', zone: '可用区 B', createdAt: '2026-05-18 17:23' },
-      { id: 'ob-prod-bj-03', name: 'ob-prod-bj-03', ip: '10.1.2.91:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 64, mem: 71, region: 'cn-north-1', zone: '可用区 C', createdAt: '2026-06-05 10:42' },
-      { id: 'ob-dev-bj-04',  name: 'ob-dev-bj-04',  ip: '10.1.8.12:2881', status: 'deleting',   arch: 'single',           version: '4.3.0 Beta',cpu: 0,  mem: 0,  region: 'cn-north-1', zone: '可用区 A', createdAt: '2026-03-11 09:30' },
-      { id: 'ob-test-sz-03', name: 'ob-test-sz-03', ip: '10.2.6.21:2881', status: 'running',   arch: 'single',           version: '4.3.3 LTS', cpu: 18, mem: 24, region: 'cn-south-1', zone: '可用区 C', createdAt: '2026-06-28 15:18' },
-      { id: 'ob-prod-hz-05', name: 'ob-prod-hz-05', ip: '10.0.7.31:2881', status: 'running',   arch: 'threezone',       version: '4.3.3 LTS', cpu: 83, mem: 79, region: 'cn-east-1',  zone: '可用区 H', createdAt: '2026-05-25 08:55' },
-      { id: 'ob-prod-hk-02', name: 'ob-prod-hk-02', ip: '10.9.3.41:2881', status: 'abnormal',  arch: 'threezone',       version: '4.2.1 LTS', cpu: 87, mem: 91, region: 'ap-east-1',  zone: '可用区 A', createdAt: '2026-04-08 12:11' },
-      { id: 'ob-dev-hz-06',  name: 'ob-dev-hz-06',  ip: '10.0.9.51:2881', status: 'running',   arch: 'single',           version: '4.3.3 LTS', cpu: 12, mem: 19, region: 'cn-east-1',  zone: '可用区 H', createdAt: '2026-07-01 14:36' },
-      { id: 'ob-prod-bj-04', name: 'ob-prod-bj-04', ip: '10.1.3.61:2881', status: 'running',   arch: 'primary-standby', version: '4.3.3 LTS', cpu: 47, mem: 55, region: 'cn-north-1', zone: '可用区 B', createdAt: '2026-06-18 11:09' },
-      { id: 'ob-prod-sz-04', name: 'ob-prod-sz-04', ip: '10.2.7.71:2881', status: 'creating',  arch: 'threezone',       version: '4.3.3 LTS', cpu: 0,  mem: 0,  region: 'cn-south-1', zone: '可用区 B', createdAt: '2026-07-06 10:21' },
-      { id: 'ob-prod-hz-07', name: 'ob-prod-hz-07', ip: '10.0.2.81:2881', status: 'stopped',    arch: 'primary-standby', version: '4.2.1 LTS', cpu: 0,  mem: 0,  region: 'cn-east-1',  zone: '可用区 G', createdAt: '2026-02-14 16:50' }
+      { id: 'ob-prod-hz-01', name: 'ob-prod-hz-01', ip: '10.0.1.21:2881', status: 'running',   arch: 'three',           version: '4.3.3 LTS', region: 'cn-east-1',  createdAt: '2026-06-21 09:32' },
+      { id: 'ob-prod-hz-02', name: 'ob-prod-hz-02', ip: '10.0.1.22:2881', status: 'running',   arch: 'three',           version: '4.3.3 LTS', region: 'cn-east-1',  createdAt: '2026-06-21 10:14' },
+      { id: 'ob-prod-bj-01', name: 'ob-prod-bj-01', ip: '10.1.4.11:2881', status: 'running',   arch: 'primary-standby', version: '4.2.1 LTS', region: 'cn-north-1', createdAt: '2026-06-15 14:02' },
+      { id: 'ob-prod-sz-01', name: 'ob-prod-sz-01', ip: '10.2.8.31:2881', status: 'abnormal',  arch: 'three',           version: '4.3.3 LTS', region: 'cn-south-1', createdAt: '2026-05-30 08:11' },
+      { id: 'ob-dev-hz-03',  name: 'ob-dev-hz-03',  ip: '10.0.3.41:2881', status: 'stopped',   arch: 'single',          version: '4.3.0 Beta', region: 'cn-east-1',  createdAt: '2026-04-22 16:45' },
+      { id: 'ob-test-bj-02', name: 'ob-test-bj-02', ip: '10.1.6.51:2881', status: 'running',   arch: 'single',          version: '4.3.3 LTS', region: 'cn-north-1', createdAt: '2026-06-30 11:28' },
+      { id: 'ob-prod-hk-01', name: 'ob-prod-hk-01', ip: '10.9.2.11:2881', status: 'running',   arch: 'three',           version: '4.3.3 LTS', region: 'ap-east-1',  createdAt: '2026-06-12 13:50' },
+      { id: 'ob-prod-hz-04', name: 'ob-prod-hz-04', ip: '10.0.5.71:2881', status: 'creating',  arch: 'three',           version: '4.3.3 LTS', region: 'cn-east-1',  createdAt: '2026-07-06 09:05' },
+      { id: 'ob-prod-sz-02', name: 'ob-prod-sz-02', ip: '10.2.4.81:2881', status: 'running',   arch: 'primary-standby', version: '4.2.1 LTS', region: 'cn-south-1', createdAt: '2026-05-18 17:23' },
+      { id: 'ob-prod-bj-03', name: 'ob-prod-bj-03', ip: '10.1.2.91:2881', status: 'running',   arch: 'three',           version: '4.3.3 LTS', region: 'cn-north-1', createdAt: '2026-06-05 10:42' },
+      { id: 'ob-test-sz-03', name: 'ob-test-sz-03', ip: '10.2.6.21:2881', status: 'running',   arch: 'single',          version: '4.3.3 LTS', region: 'cn-south-1', createdAt: '2026-06-28 15:18' },
+      { id: 'ob-dev-bj-04',  name: 'ob-dev-bj-04',  ip: '10.1.8.12:2881', status: 'deleting',  arch: 'single',          version: '4.3.0 Beta', region: 'cn-north-1', createdAt: '2026-03-11 09:30' }
     ];
 
-    // 确定性生成更多条目,补足到 88 条。
+    // 确定性生成更多条目,补足到 31 条(12 + 19)。
     // 用 n 取模驱动各字段,避免 Math.random 让每次刷新数据都变。
     function generateMore(start, count) {
       const envs = ['prod', 'dev', 'test'];
       const sites = [
-        ['hz', 'cn-east-1',  ['可用区 G', '可用区 H']],
-        ['bj', 'cn-north-1', ['可用区 A', '可用区 B', '可用区 C']],
-        ['sz', 'cn-south-1', ['可用区 B', '可用区 C']],
-        ['hk', 'ap-east-1',  ['可用区 A']]
+        ['hz', 'cn-east-1'],
+        ['bj', 'cn-north-1'],
+        ['sz', 'cn-south-1'],
+        ['hk', 'ap-east-1']
       ];
       // running 占多数,其余状态少量分布
       const statuses = ['running', 'running', 'running', 'running', 'creating', 'stopped', 'abnormal', 'deleting'];
-      const archs = ['threezone', 'primary-standby', 'single'];
+      const archs = ['three', 'primary-standby', 'single'];
       const versions = ['4.3.3 LTS', '4.2.1 LTS', '4.3.0 Beta'];
       const pad = v => String(v).padStart(2, '0');
       const out = [];
       for (let i = 0; i < count; i++) {
         const n = start + i;
         const env = envs[n % envs.length];
-        const [site, region, zones] = sites[n % sites.length];
-        const zone = zones[n % zones.length];
+        const [site, region] = sites[n % sites.length];
         const status = statuses[n % statuses.length];
-        const active = status === 'running' || status === 'abnormal';
-        const cpu = active ? 15 + (n * 7) % 80 : 0;
-        const mem = active ? 20 + (n * 11) % 75 : 0;
         const id = 'ob-' + env + '-' + site + '-' + pad(n);
         out.push({
           id, name: id,
@@ -3005,14 +2827,14 @@
           status,
           arch: archs[n % archs.length],
           version: versions[n % versions.length],
-          cpu, mem, region, zone,
+          region,
           createdAt: '2026-' + pad(((n * 3) % 6) + 1) + '-' + pad(((n * 5) % 28) + 1) + ' ' + pad((n * 2) % 24) + ':' + pad((n * 13) % 60)
         });
       }
       return out;
     }
 
-    const allData = curatedData.concat(generateMore(19, 70));
+    const allData = curatedData.concat(generateMore(19, 19));
 
     const STATUS_MAP = {
       healthy:   { label: 'Healthy',   cls: 'status-success' },
@@ -3020,115 +2842,50 @@
     };
     const ARCH_MAP = {
       single: '单机',
-      threezone: '三副本三可用区',
+      three: '三副本',
       'primary-standby': '主备'
     };
-    const REGION_MAP = {
-      'cn-east-1': '华东 1（杭州）',
-      'cn-north-1': '华北 1（北京）',
-      'cn-south-1': '华南 1（深圳）',
-      'ap-east-1': '中国香港'
+
+    // 租户子表:状态点三态(运行中/创建中/异常)→ sub-dot 颜色类
+    const TENANT_STATUS = {
+      running:  { label: '运行中', cls: 'ok' },
+      creating: { label: '创建中', cls: 'info' },
+      error:    { label: '异常',   cls: 'err' }
     };
 
-    // CGroup 启动状态 → 无背景状态点(§9.5 组件三态扩展:success/warning/neutral)
-    const CGROUP_MAP = {
-      on:      { label: '已启动',   cls: 'status-success' },
-      partial: { label: '部分启动', cls: 'status-warning' },
-      off:     { label: '未启动',   cls: 'status-neutral' }
-    };
-
-    // 派生新列字段:所属一体机 / OBServer 节点分布 / CGroup 启动状态 / Dashboard 接入情况。
-    // 用确定性规则从已有字段推导,避免改写每一条示例数据。
+    // 派生列字段:所属一体机。用确定性规则从已有字段推导,避免改写每一条示例数据。
     const APPLIANCE_PREFIX = { 'cn-east-1': 'HZ', 'cn-north-1': 'BJ', 'cn-south-1': 'SZ', 'ap-east-1': 'HK' };
-    const CGROUP_BY_STATUS = { running: 'on', creating: 'partial', stopped: 'off', abnormal: 'on', deleting: 'off' };
     allData.forEach((c, i) => {
       const prefix = APPLIANCE_PREFIX[c.region] || 'HZ';
       c.appliance = 'Woqu-' + prefix + '-' + String(((i * 7) % 12) + 1).padStart(2, '0');
-      c.observers = c.arch === 'threezone' ? '3 节点 · 3 可用区'
-                  : c.arch === 'primary-standby' ? '2 节点 · 2 可用区'
-                  : '1 节点 · 1 可用区';
-      c.cgroup = CGROUP_BY_STATUS[c.status] || 'on';
-      // 健康状态二态(06 §4.4):running = Healthy(正常服务),其余 = Unhealthy(不可用/异常)
+      // 健康状态二态(06 §4.4):running = Healthy(正常服务),其余 = Unhealthy(不可用/异常,红点波纹)
       c.health = (c.status === 'running') ? 'healthy' : 'unhealthy';
     });
 
-    // 树形表:为每个集群确定性生成 OBServer 实例(子表数据)。
-    // 数量按架构:三副本→3 / 主备→2 / 单机→1。
-    function getInstances(c) {
+    // 树形表:为每个集群确定性生成租户列表(子表数据)。
+    // 数量按架构:三副本→3 / 主备→2 / 单机→1;名称/ID/模式/时间全部取模驱动,保证确定性。
+    function getTenants(c) {
       const idx = allData.indexOf(c);
-      const n = c.arch === 'threezone' ? 3 : c.arch === 'primary-standby' ? 2 : 1;
-      const prefix = (c.ip || '').split(':')[0].split('.').slice(0, 3).join('.');
-      const base = prefix || '10.0.0';
+      const n = c.arch === 'three' ? 3 : c.arch === 'primary-standby' ? 2 : 1;
+      const pad2 = v => String(v).padStart(2, '0');
+      const pad3 = v => String(v).padStart(3, '0');
       const out = [];
       for (let i = 0; i < n; i++) {
-        const last = ((idx * 3 + i * 7) % 200) + 20;
-        const ip = base + '.' + last;
-        const port = 2881 + (i % 2);
+        const g = idx * 3 + i + 1;          // 全局递增序号(确定性、跨集群唯一)
+        const mode = (g % 2 === 0) ? 'MySQL' : 'Oracle';
+        // 状态分布:多数运行中,少量创建中/异常(展示三态)
+        const status = ((idx + i * 3) % 7 === 0) ? 'error' : ((idx + i * 3) % 5 === 2) ? 'creating' : 'running';
         out.push({
-          addr: ip + ':' + port,
-          host: 'ob-srv-' + (idx % 20) + '-' + i,
-          ip: ip,
-          zone: 'Zone' + ((i % 3) + 1),
-          role: (c.arch === 'threezone' && i === n - 1) ? '仲裁实例' : '副本实例',
-          hostStatus: 'Up',
-          instStatus: ((idx + i) % 7 === 0) ? 'Unavailable' : 'Available',
-          pid: String(100000 + ((idx * 17 + i * 31) % 800000)),
-          home: '/home/admin/oceanbase/' + c.id,
-          dataDir: '/data/observer/' + c.id + '/store'
+          name: (mode === 'MySQL' ? 'mysql_' : 'oracle_') + 'tenant_' + pad3(g),
+          tid: String(2000000 + g * 37),
+          role: i === 0 ? '主租户' : '备租户',
+          status,
+          mode,
+          createdAt: '2026-' + pad2(((g * 3) % 6) + 1) + '-' + pad2(((g * 5) % 28) + 1) + ' ' + pad2((g * 2) % 24) + ':' + pad2((g * 13) % 60)
         });
       }
       return out;
     }
-
-    // 「列表效果展示」tab 保留的原始列 schema(集群列表已换成新业务列)。
-    // demo pane 由集群列表 pane 深拷贝而来,再用下面三段把列覆写回原始字段。
-    const ORIG_COLGROUP = `<col style="width: 40px" /><col style="width: 240px" /><col style="width: 110px" data-col="status" /><col style="width: 140px" data-col="arch" /><col style="width: 130px" data-col="version" /><col style="width: 140px" data-col="cpu" /><col style="width: 140px" data-col="mem" /><col style="width: 170px" data-col="region" /><col style="width: 170px" data-col="createdAt" /><col style="width: var(--action-col-width)" />`;
-    const ORIG_THEAD = `<th><input type="checkbox" class="checkbox js-check-all" aria-label="全选" /></th>
-      <th><span class="th-sort active" data-sort="name">集群名称 / ID<span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span></span></th>
-      <th data-col="status"><span class="th-filter">状态<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
-      <th data-col="arch"><span class="th-filter">架构<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
-      <th data-col="version">版本</th>
-      <th data-col="cpu">CPU 使用率</th>
-      <th data-col="mem">内存使用率</th>
-      <th data-col="region"><span class="th-filter">地域 / 可用区<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
-      <th data-col="createdAt"><span class="th-sort" data-sort="time">创建时间<span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span></span></th>
-      <th>操作</th>`;
-    const ORIG_COLMANAGE = `<div class="select-option selected" data-value="status"><span class="checkbox"></span><span class="opt-label">状态</span></div>
-      <div class="select-option selected" data-value="arch"><span class="checkbox"></span><span class="opt-label">架构</span></div>
-      <div class="select-option selected" data-value="version"><span class="checkbox"></span><span class="opt-label">版本</span></div>
-      <div class="select-option selected" data-value="cpu"><span class="checkbox"></span><span class="opt-label">CPU 使用率</span></div>
-      <div class="select-option selected" data-value="mem"><span class="checkbox"></span><span class="opt-label">内存使用率</span></div>
-      <div class="select-option selected" data-value="region"><span class="checkbox"></span><span class="opt-label">地域 / 可用区</span></div>
-      <div class="select-option selected" data-value="createdAt"><span class="checkbox"></span><span class="opt-label">创建时间</span></div>`;
-    // 列表效果展示 的批量工具条(集群列表树形表已去掉)
-    // 列表效果展示 的批量工具条(集群列表树形表已去掉整条 toolbar)。
-    // 含 .batch-toolbar → 默认隐藏,勾选任意行后才出现
-    const ORIG_TOOLBAR = `<div class="table-toolbar batch-toolbar">
-          <div class="toolbar-left">
-            <span class="toolbar-meta">已选 <span class="count js-selected-count">0</span> 项</span>
-            <button class="btn btn-small js-batch-restart" disabled>批量重启</button>
-            <button class="btn btn-small js-batch-stop" disabled>批量停止</button>
-            <button class="btn btn-small js-batch-delete" disabled>批量删除</button>
-          </div>
-        </div>`;
-    const ORIG_REGION_FILTER = `<div class="custom-select multi js-filter" data-filter="region" data-value="" data-placeholder="全部地域">
-          <button type="button" class="select-trigger">
-            <span class="select-text">全部地域</span>
-            <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
-          </button>
-          <div class="select-dropdown">
-            <div class="select-options">
-              <div class="select-option" data-value="cn-east-1"><span class="checkbox"></span><span class="opt-label">华东 1（杭州）</span></div>
-              <div class="select-option" data-value="cn-north-1"><span class="checkbox"></span><span class="opt-label">华北 1（北京）</span></div>
-              <div class="select-option" data-value="cn-south-1"><span class="checkbox"></span><span class="opt-label">华南 1（深圳）</span></div>
-              <div class="select-option" data-value="ap-east-1"><span class="checkbox"></span><span class="opt-label">中国香港</span></div>
-            </div>
-            <div class="select-dropdown-footer">
-              <button type="button" class="select-footer-btn select-footer-reset">重置</button>
-              <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
-            </div>
-          </div>
-        </div>`;
 
     /* =========================================================
        Shared helpers (module scope) — toast + 2-char spacing + global click closer
@@ -3163,45 +2920,33 @@
 
     // 全局点击:收起所有打开的浮动下拉/菜单(只绑定一次,作用于所有 tab-pane)
     document.addEventListener('click', () => {
-      document.querySelectorAll('.custom-select.open, .more-menu.open, .density-pop.open')
+      document.querySelectorAll('.custom-select.open, .more-menu.open')
         .forEach(el => el.classList.remove('open'));
-      // 列管理按钮 active 态随下拉关闭一起清除(仅当下拉确实已关闭)
-      document.querySelectorAll('.js-col-manage.active').forEach(btn => {
-        const p = btn.closest('.tab-pane');
-        const cs = p && p.querySelector('.col-manage');
-        if (!cs || !cs.classList.contains('open')) btn.classList.remove('active');
-      });
     });
 
     /* =========================================================
-       Per-instance list controller.
-       每个 .tab-pane 拥有独立的 state + 作用域内的 DOM 查询,
-       因此「集群列表」与「列表效果展示」两个 tab 完全独立可用。
+       Per-instance list controller(租户列表:树形 = 集群父行 + 租户子表).
+       每个 .tab-pane 拥有独立的 state + 作用域内的 DOM 查询。
     ========================================================= */
-    function initClusterCard(pane) {
+    function initTenantCard(pane) {
       const q  = sel => pane.querySelector(sel);
       const qa = sel => pane.querySelectorAll(sel);
       const table = q('.data-table');
       const tbody = q('.js-tbody');
-      // 树形表(集群列表)用展开/收起 + 嵌套子表;平铺表(列表效果展示)沿用列驱动渲染
-      const isTree = table.classList.contains('tree-table');
 
       const state = {
-        filters: { keyword: '', status: '', region: '', arch: '' },
-        sort: { field: 'name', order: 'asc' },
-        density: 'default',
-        selected: new Set(),
+        filters: { keyword: '', status: '' },
+        sort: { field: null, order: 'asc' },   // 默认排序:无
         expanded: new Set(),   // 树形表:展开的集群 id
         page: 1,
         pageSize: 10
       };
 
-      // sticky 左侧宽度按 schema 区分:树形=展开列+OB集群(240),平铺=checkbox+name(280)
+      // sticky 左侧宽度:展开列(40)+OB集群,初始估值,updateActionColWidth 实测覆盖
       const _outer0 = q('.table-wrap-outer');
       if (_outer0) {
-        _outer0.style.setProperty('--sticky-left-width', isTree ? '240px' : '280px');
-        // 第 2 列 sticky 的 left 偏移 = 首列宽(树形=展开列,平铺=checkbox);updateActionColWidth 会实测覆盖
-        _outer0.style.setProperty('--first-col-width', isTree ? '48px' : '40px');
+        _outer0.style.setProperty('--sticky-left-width', '240px');
+        _outer0.style.setProperty('--first-col-width', '48px');
       }
 
       /* ---- Render helpers (scoped to this pane) ---- */
@@ -3209,37 +2954,26 @@
         const kw = state.filters.keyword.trim().toLowerCase();
         // 多选筛选下拉的 dataset.value 是逗号分隔字符串,空字符串表示不筛选
         const statusSet = state.filters.status ? state.filters.status.split(',') : null;
-        const regionSet = state.filters.region ? state.filters.region.split(',') : null;
-        const archSet = state.filters.arch ? state.filters.arch.split(',') : null;
         return allData.filter(c => {
           if (kw && !`${c.name} ${c.id} ${c.ip}`.toLowerCase().includes(kw)) return false;
           if (statusSet && !statusSet.includes(c.health)) return false;
-          if (regionSet && !regionSet.includes(c.region)) return false;
-          if (archSet && !archSet.includes(c.arch)) return false;
           return true;
         });
       }
       function getSorted(rows) {
         const f = state.sort.field;
+        if (!f) return rows; // 默认排序:无
         const dir = state.sort.order === 'asc' ? 1 : -1;
+        // status 列按健康二态值排;arch 列按展示文本排;其余列按字段值排
+        const val = c => f === 'status' ? c.health : f === 'arch' ? ARCH_MAP[c.arch] : c[f];
         return [...rows].sort((a, b) => {
-          if (f === 'name') return a.name.localeCompare(b.name) * dir;
-          if (f === 'time') return (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0) * dir;
-          return 0;
+          const va = val(a), vb = val(b);
+          return (va < vb ? -1 : va > vb ? 1 : 0) * dir;
         });
       }
       function getPaged(rows) {
         const start = (state.page - 1) * state.pageSize;
         return rows.slice(start, start + state.pageSize);
-      }
-      function usageCell(val) {
-        if (val === 0) return '<span style="color: var(--color-neutral-6)">—</span>';
-        const cls = val >= 85 ? 'danger' : val >= 65 ? 'warn' : '';
-        return '<div class="cell-usage"><span class="usage-bar ' + cls + '"><span style="width:' + val + '%"></span></span><span class="pct">' + val + '%</span></div>';
-      }
-      function cgroupCell(c) {
-        const g = CGROUP_MAP[c.cgroup] || CGROUP_MAP.off;
-        return '<span class="status-plain ' + g.cls + '"><span class="status-dot"></span>' + g.label + '</span>';
       }
 
       // 单元格渲染注册表:按 data-col 取对应列的 <td>。
@@ -3248,21 +2982,15 @@
         status:    c => '<td data-col="status"><span class="status-plain ' + STATUS_MAP[c.health].cls + '"><span class="status-dot"></span>' + STATUS_MAP[c.health].label + '</span></td>',
         version:   c => '<td data-col="version">' + c.version + '</td>',
         arch:      c => '<td data-col="arch">' + ARCH_MAP[c.arch] + '</td>',
-        appliance: c => '<td data-col="appliance"><a class="cell-link">' + c.appliance + '</a></td>',
-        observers: c => '<td data-col="observers"><span class="cell-observers">' + c.observers + '</span></td>',
-        cgroup:    c => '<td data-col="cgroup">' + cgroupCell(c) + '</td>',
-        cpu:       c => '<td data-col="cpu">' + usageCell(c.cpu) + '</td>',
-        mem:       c => '<td data-col="mem">' + usageCell(c.mem) + '</td>',
-        region:    c => '<td data-col="region">' + REGION_MAP[c.region] + '<br><span style="color:var(--color-neutral-6);font-size:12px">' + c.zone + '</span></td>',
-        createdAt: c => '<td data-col="createdAt" style="color:var(--color-neutral-8)">' + c.createdAt + '</td>'
+        appliance: c => '<td data-col="appliance">' + c.appliance + '</td>'
       };
 
       // Inline SVG snippets used inside table rows (kept short)
       const EMPTY_SVG = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="12" width="48" height="36" rx="2"/><path d="M8 22h48M20 36h12M20 42h8"/></svg>';
 
-      function renderRows() { return isTree ? renderTree() : renderFlat(); }
+      function renderRows() { return renderTree(); }
 
-      /* ---- 树形渲染(集群列表):父行 + 展开后的 OBServer 子表 ---- */
+      /* ---- 树形渲染(租户列表):集群父行 + 展开后的租户子表 ---- */
       function renderTree() {
         const filtered = getSorted(getFiltered());
         const total = filtered.length;
@@ -3298,88 +3026,39 @@
           '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span></div></div></td>' +
           dataThs.map(th => CELL_RENDERERS[th.dataset.col](c)).join('') +
           '<td><div class="row-actions">' +
-            '<button class="btn-text" data-row-action="pwd">修改密码</button>' +
+            '<button class="btn-text" data-row-action="sync" data-id="' + c.id + '">同步租户</button>' +
             '<button class="btn-text" data-row-action="more" data-id="' + c.id + '" aria-label="更多">更多<span class="ip-icon" data-ip="1273585" data-ip-size="12"></span></button>' +
           '</div></td>' +
         '</tr>';
       }
 
       function detailTreeRow(c, colCount) {
-        const heads = ['OBSERVER实例信息','主机名','业务IP地址','所属zone','角色','主机状态','OBSERVER实例状态','OBSERVER PID','OBSERVER home','数据目录','操作'];
-        // 各列固定宽度(px,合计 1710):配合 .tree-subtable>table 的 min-width:1710px,
-        // 让子表始终保持自身固定宽度(> 容器宽)→ 始终独立横向滚动;末列(操作)170px
-        // 同时作为子表阴影伪元素 .tree-subtable::after 的 right 偏移基准。
-        const colW = [170, 140, 130, 100, 100, 100, 170, 130, 240, 260, 170];
-        const insts = getInstances(c);
+        const heads = ['租户名称', '租户ID', '租户角色', '状态', '租户模式', '创建时间'];
+        // 各列固定宽度(px,合计 1360):配合 .tree-subtable>table 的 min-width:1360px,
+        // 窄窗口(内容区 < 1360)时子表保持固定宽并独立横向滚动;末列(创建时间)220px
+        // 同时作为子表阴影伪元素 .tree-subtable-pin::after 的 right 偏移基准。
+        // 子表无行操作(描述:子表行操作:暂无)→ 不设操作列。
+        const colW = [320, 220, 200, 200, 200, 220];
+        const tenants = getTenants(c);
         return '<tr class="tree-detail"><td colspan="' + colCount + '">' +
           '<div class="tree-subtable-pin"><div class="tree-subtable"><table>' +
             '<colgroup>' + colW.map(w => '<col style="width:' + w + 'px"></col>').join('') + '</colgroup>' +
             '<thead><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr></thead>' +
-            '<tbody>' + insts.map(instanceRow).join('') + '</tbody>' +
+            '<tbody>' + tenants.map(tenantRow).join('') + '</tbody>' +
           '</table></div></div>' +
         '</td></tr>';
       }
 
-      function instanceRow(inst) {
-        const instCls = inst.instStatus === 'Available' ? 'ok' : 'err';
-        const action = inst.instStatus === 'Available'
-          ? '<button class="btn-text" data-sub-action="stop">停止 OBSERVER</button>'
-          : '<button class="btn-text" data-sub-action="start">启动 OBSERVER</button>';
+      function tenantRow(t) {
+        const s = TENANT_STATUS[t.status] || TENANT_STATUS.running;
         return '<tr>' +
-          '<td>' + inst.addr + '</td>' +
-          '<td>' + inst.host + '</td>' +
-          '<td>' + inst.ip + '</td>' +
-          '<td>' + inst.zone + '</td>' +
-          '<td>' + inst.role + '</td>' +
-          '<td><span class="sub-dot ok">Up</span></td>' +
-          '<td><span class="sub-dot ' + instCls + '">' + inst.instStatus + '</span></td>' +
-          '<td>' + inst.pid + '</td>' +
-          '<td class="cell-path">' + inst.home + '</td>' +
-          '<td class="cell-path">' + inst.dataDir + '</td>' +
-          '<td><div class="row-actions">' + action + '</div></td>' +
+          '<td>' + t.name + '</td>' +
+          '<td>' + t.tid + '</td>' +
+          '<td>' + t.role + '</td>' +
+          '<td><span class="sub-dot ' + s.cls + '">' + s.label + '</span></td>' +
+          '<td>' + t.mode + '</td>' +
+          '<td style="color:var(--color-neutral-8)">' + t.createdAt + '</td>' +
         '</tr>';
-      }
-
-      /* ---- 平铺渲染(列表效果展示)---- */
-      function renderFlat() {
-        const filtered = getSorted(getFiltered());
-        const total = filtered.length;
-        const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
-        if (state.page > totalPages) state.page = totalPages;
-        const rows = getPaged(filtered);
-        // 列驱动:按本表 thead 中带 data-col 的列顺序渲染单元格(两个 tab 列不同,共用此逻辑)
-        const dataThs = Array.from(table.querySelectorAll('thead th[data-col]'));
-        const colCount = table.querySelectorAll('thead th').length;
-
-        if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="' + colCount + '"><div class="empty-state"><span class="empty-icon ip-icon">' + EMPTY_SVG + '</span><div class="empty-title">暂无匹配的集群</div><div class="empty-desc">尝试调整筛选条件或创建新集群</div></div></td></tr>';
-        } else {
-          tbody.innerHTML = rows.map(c => {
-            const checked = state.selected.has(c.id) ? 'checked' : '';
-            const sel = state.selected.has(c.id) ? 'selected' : '';
-            return '<tr class="' + sel + '" data-id="' + c.id + '">' +
-              '<td><input type="checkbox" class="checkbox row-check" data-id="' + c.id + '" ' + checked + ' /></td>' +
-              '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + c.name + '</span></div><div class="cell-cluster-meta-row"><span class="meta">' + c.id + ' · ' + c.ip + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制"></span></div></div></td>' +
-              dataThs.map(th => CELL_RENDERERS[th.dataset.col](c)).join('') +
-              '<td><div class="row-actions">' +
-                '<button class="btn-text" data-row-action="pwd">修改密码</button>' +
-                '<button class="btn-text" data-row-action="more" data-id="' + c.id + '" aria-label="更多">更多<span class="ip-icon" data-ip="1273585" data-ip-size="12"></span></button>' +
-              '</div></td>' +
-            '</tr>';
-          }).join('');
-        }
-
-        const _tc = q('.js-total-count'); if (_tc) _tc.textContent = total;
-        q('.js-page-total').textContent = total;
-
-        renderPagination(totalPages);
-        updateSelectedCount();
-        updateSortIcons();
-        // 渲染 row-actions 里的 IconPark 占位符(如"更多"按钮的下拉 icon)
-        renderIconPark(tbody);
-        // 操作列宽度自适应内容:padding-left(16) + row-actions + padding-right(24)
-        // 等 IconPark icon 渲染完再测,确保宽度准确
-        requestAnimationFrame(updateActionColWidth);
       }
 
       function updateActionColWidth() {
@@ -3489,29 +3168,11 @@
         if (jumper) jumper.classList.toggle('show', totalPages > 30);
       }
 
-      function updateSelectedCount() {
-        const _sc = q('.js-selected-count'); if (_sc) _sc.textContent = state.selected.size;
-        const hasSel = state.selected.size > 0;
-        // 批量工具条:无选中时隐藏,有选中才出现(仅 列表效果展示 的 .batch-toolbar)
-        const _tb = q('.table-toolbar'); if (_tb) _tb.classList.toggle('show', hasSel);
-        ['.js-batch-restart', '.js-batch-stop', '.js-batch-delete'].forEach(sel => {
-          const el = q(sel);
-          if (el) el.disabled = !hasSel;
-        });
-        const filtered = getFiltered();
-        const visibleRows = getPaged(getSorted(filtered));
-        const visibleIds = visibleRows.map(r => r.id);
-        const allChecked = visibleIds.length > 0 && visibleIds.every(id => state.selected.has(id));
-        const someChecked = visibleIds.some(id => state.selected.has(id));
-        const header = q('.js-check-all');
-        header.checked = allChecked;
-        header.indeterminate = !allChecked && someChecked;
-      }
-
       function updateSortIcons() {
         const ascSvg = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>';
         const descSvg = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 10V2M3 5l3-3 3 3"/></svg>';
-        ['name', 'time'].forEach(f => {
+        // 可排序列:架构/数据库版本/所属一体机(OB集群=只读列,状态列=列头筛选,均无 th-sort)
+        ['arch', 'version', 'appliance'].forEach(f => {
           const el = q('.th-sort[data-sort="' + f + '"] .th-sort-icon');
           if (!el) return;
           const th = el.closest('.th-sort');
@@ -3597,9 +3258,7 @@
       /* ---- 表头筛选图标 → 打开对应的隐藏多选下拉 ---- */
       (function () {
         const map = [
-          { match: '状态', filter: 'status' },
-          { match: '架构', filter: 'arch' },
-          { match: '地域', filter: 'region' }
+          { match: '状态', filter: 'status' }
         ];
         const ths = qa('.data-table thead th');
         const positionDropdown = (icon, dropdown) => {
@@ -3676,12 +3335,7 @@
       const applyFilters = () => {
         state.filters.keyword = q('.js-search').value;
         state.filters.status = q('.js-filter[data-filter="status"]').dataset.value;
-        // 「地域」筛选仅存在于列表效果展示 tab;集群列表无该列,缺失时留空(不过滤)
-        const regionEl = q('.js-filter[data-filter="region"]');
-        state.filters.region = regionEl ? regionEl.dataset.value : '';
-        state.filters.arch = q('.js-filter[data-filter="arch"]').dataset.value;
         state.page = 1;
-        state.selected.clear();
         renderRows();
       };
       q('.js-search').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
@@ -3699,25 +3353,6 @@
           }
           renderRows();
         });
-      });
-
-      /* ---- Selection(仅平铺表;树形表无 js-check-all) ---- */
-      const checkAll = q('.js-check-all');
-      if (checkAll) checkAll.addEventListener('change', e => {
-        const visibleRows = getPaged(getSorted(getFiltered()));
-        if (e.target.checked) {
-          visibleRows.forEach(r => state.selected.add(r.id));
-        } else {
-          visibleRows.forEach(r => state.selected.delete(r.id));
-        }
-        renderRows();
-      });
-      tbody.addEventListener('change', e => {
-        const cb = e.target.closest('.row-check');
-        if (!cb) return;
-        const id = cb.dataset.id;
-        if (cb.checked) state.selected.add(id); else state.selected.delete(id);
-        renderRows();
       });
 
       /* ---- Row actions + "更多" menu ---- */
@@ -3775,19 +3410,11 @@
           if (!wasExpanded) setupSubShadows();
           return;
         }
-        // 行操作:修改密码(打开 Modal)
-        const pwdBtn = e.target.closest('[data-row-action="pwd"]');
-        if (pwdBtn) {
+        // 行操作:同步租户(发起该集群的租户同步,演示 toast)
+        const syncBtn = e.target.closest('[data-row-action="sync"]');
+        if (syncBtn) {
           e.stopPropagation();
-          if (window.pwdModalApi) window.pwdModalApi.open();
-          return;
-        }
-        // 子表:停止 / 启动 OBSERVER
-        const sub = e.target.closest('[data-sub-action]');
-        if (sub) {
-          e.stopPropagation();
-          showToast(sub.dataset.subAction === 'stop' ? 'warning' : 'success',
-                    (sub.dataset.subAction === 'stop' ? '停止' : '启动') + ' OBSERVER');
+          showToast('success', '已发起租户同步：' + syncBtn.dataset.id);
           return;
         }
         const moreBtn = e.target.closest('[data-row-action="more"]');
@@ -3805,12 +3432,6 @@
           showToast('info', '跳转集群详情：' + tr.dataset.id);
           return;
         }
-        // 所属一体机等单元格内链接
-        const cellLink = e.target.closest('.cell-link:not(.muted)');
-        if (cellLink) {
-          const tr = cellLink.closest('tr');
-          showToast('info', '打开 ' + cellLink.textContent.trim() + ' · ' + (tr ? tr.dataset.id : ''));
-        }
       });
 
       // 滚动 / resize 时,菜单跟随锚点保持相对定位
@@ -3822,135 +3443,21 @@
         const item = e.target.closest('.more-menu-item');
         if (!item) return;
         const action = item.dataset.action;
-        const labels = {
-          remove: '移除集群', 'enable-cgroup': '启用 CGroup', delete: '删除集群'
-        };
-        if (action === 'delete') showToast('error', '已发起删除请求：' + activeRowId + '（需二次确认）');
-        else if (action === 'remove') window.location.href = 'remove-cluster.html';
-        else if (action === 'enable-cgroup') showToast('success', '已启用 CGroup：' + activeRowId);
-        else showToast('info', labels[action] + '：' + activeRowId);
         moreMenu.classList.remove('open');
+        // 修改密码:打开 Modal(行内无独立按钮,Modal 入口收在更多菜单)
+        if (action === 'pwd') {
+          if (window.pwdModalApi) window.pwdModalApi.open();
+          return;
+        }
+        const labels = { 'add-tenant': '添加租户', 'restore-tenant': '从备份恢复租户' };
+        showToast('info', (labels[action] || action) + '：' + activeRowId + '（演示）');
       });
-
-      /* ---- Density popover(列表效果展示 已移除密度按钮,这里可能为 null) ---- */
-      const densityPop = q('.density-pop');
-      const densityBtn = q('.js-density');
-      if (densityBtn) densityBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        const rect = e.currentTarget.getBoundingClientRect();
-        densityPop.style.top = (rect.bottom + 4) + 'px';
-        densityPop.style.left = (rect.right - 140) + 'px';
-        densityPop.classList.toggle('open');
-      });
-      densityPop.addEventListener('click', e => {
-        const item = e.target.closest('.density-pop-item');
-        if (!item) return;
-        densityPop.querySelectorAll('.density-pop-item').forEach(i => {
-          i.classList.remove('selected');
-          // strip checkmark
-          const span = i.querySelector('span:first-child');
-          if (span) i.innerHTML = span.outerHTML;
-        });
-        item.classList.add('selected');
-        const label = item.firstChild.textContent.trim();
-        item.innerHTML = '<span>' + label + '</span><span class="ip-icon" data-ip-svg=\'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7l3 3 5-6"/></svg>\'></span>';
-        renderIconPark(item);
-        table.classList.toggle('compact', item.dataset.density === 'compact');
-        densityPop.classList.remove('open');
-      });
-
-      /* ---- Column management (列管理) — 多选下拉控制列显隐 ----
-             点击 icon-btn 触发,下拉用 fixed 定位贴在按钮下方右对齐。
-             选项点击立即应用列显隐(纯 UI,无服务端开销,不需确定才生效)。 */
-      (function setupColManage() {
-        const btn = q('.js-col-manage');
-        const cs = q('.col-manage');
-        if (!btn || !cs) return;
-        const dropdown = cs.querySelector('.select-dropdown');
-        const options = cs.querySelectorAll('.select-option');
-        // 标签悬停显示全文 title(配合省略号截断,便于看全被截断的列名)
-        options.forEach(o => { const l = o.querySelector('.opt-label'); if (l) l.title = l.textContent; });
-
-        const position = () => {
-          const r = btn.getBoundingClientRect();
-          dropdown.style.position = 'fixed';
-          dropdown.style.top = (r.bottom + 4) + 'px';
-          // 右对齐按钮右边
-          const visibleWidth = document.documentElement.clientWidth || window.innerWidth;
-          dropdown.style.left = 'auto';
-          dropdown.style.right = Math.max(0, visibleWidth - r.right) + 'px';
-          dropdown.style.minWidth = '360px'; /* 列管理 2 列,加宽以容纳"OBServer节点分布"等较长列名 */
-        };
-
-        const syncColumns = () => {
-          options.forEach(opt => {
-            const key = opt.dataset.value;
-            table.classList.toggle('hide-' + key, !opt.classList.contains('selected'));
-          });
-        };
-
-        let colSnapshot = null; // 打开时的选中快照,供「取消」还原
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          // 关闭其它打开的下拉
-          pane.querySelectorAll('.custom-select.open').forEach(o => { if (o !== cs) o.classList.remove('open'); });
-          const willOpen = !cs.classList.contains('open');
-          cs.classList.toggle('open', willOpen);
-          btn.classList.toggle('active', willOpen);
-          if (willOpen) {
-            colSnapshot = Array.from(options).filter(o => o.classList.contains('selected')).map(o => o.dataset.value);
-            position();
-          }
-        });
-
-        // 选项点击:切换选中 + 立即应用列显隐 + 更新 footer 重置按钮可用态
-        const footer = cs.querySelector('.select-dropdown-footer');
-        const updateFooter = () => {
-          const anySelected = cs.querySelector('.select-option.selected');
-          footer.classList.toggle('has-selection', !!anySelected);
-        };
-        options.forEach(opt => {
-          opt.addEventListener('click', e => {
-            e.stopPropagation();
-            opt.classList.toggle('selected');
-            syncColumns();
-            updateFooter();
-          });
-        });
-
-        // 取消:还原到打开时的选中状态 + 关闭
-        cs.querySelector('.select-footer-reset').addEventListener('click', e => {
-          e.stopPropagation();
-          if (colSnapshot) {
-            options.forEach(o => o.classList.toggle('selected', colSnapshot.includes(o.dataset.value)));
-            syncColumns();
-            updateFooter();
-          }
-          cs.classList.remove('open');
-          btn.classList.remove('active');
-        });
-        // 确定:关闭
-        cs.querySelector('.select-footer-confirm').addEventListener('click', e => {
-          e.stopPropagation();
-          cs.classList.remove('open');
-          btn.classList.remove('active');
-        });
-
-        // 滚动 / resize 时重定位
-        const reposition = () => { if (cs.classList.contains('open')) position(); };
-        window.addEventListener('scroll', reposition, true);
-        window.addEventListener('resize', reposition);
-
-        // 初始:全部列显示(默认全选,无 hide- 类)
-        syncColumns();
-      })();
 
       /* ---- Pagination ---- */
       q('.js-page-numbers').addEventListener('click', e => {
         const btn = e.target.closest('.page-btn[data-page]');
         if (!btn) return;
         state.page = parseInt(btn.dataset.page, 10);
-        state.selected.clear();
         renderRows();
       });
       q('.js-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; renderRows(); } });
@@ -3982,19 +3489,13 @@
         renderRows();
         showToast('success', '列表已刷新');
       });
-      // 「创建集群」→ 跳转独立向导页(向导已拆分至 create-cluster.html,见 11-Page Pattern - Wizard Page.md)
-      q('.js-create').addEventListener('click', () => { window.location.href = 'create-cluster.html'; });
-      ['.js-batch-restart', '.js-batch-stop', '.js-batch-delete'].forEach(sel => {
-        const btn = q(sel);
-        if (!btn) return;
-        btn.addEventListener('click', () => {
-          const labels = { '.js-batch-restart': '批量重启', '.js-batch-stop': '批量停止', '.js-batch-delete': '批量删除' };
-          const n = state.selected.size;
-          if (sel === '.js-batch-delete') showToast('error', labels[sel] + '：' + n + ' 个集群（需二次确认）');
-          else if (sel === '.js-batch-stop') showToast('warning', labels[sel] + '：' + n + ' 个集群已提交');
-          else showToast('success', labels[sel] + '：' + n + ' 个集群已提交');
-        });
+      // 「接管集群」(页面级操作,演示 toast)
+      const takeoverBtn = q('.js-takeover');
+      if (takeoverBtn) takeoverBtn.addEventListener('click', () => {
+        showToast('info', '接管集群（演示）');
       });
+      // 「创建集群」→ 跳转独立向导页(向导已拆分至 ../ob-cluster/create-cluster.html,见 11-Page Pattern - Wizard Page.md)
+      q('.js-create').addEventListener('click', () => { window.location.href = '../ob-cluster/create-cluster.html'; });
 
       // 初次渲染
       renderRows();
@@ -4003,8 +3504,8 @@
     }
 
     /* =========================================================
-       Param-template list controller(集群参数模板 tab)· Figma 170-2.
-       与 initClusterCard 同构但独立:静态确定性数据(禁随机),
+       Param-template list controller(租户参数模板 tab)· Figma 170-2.
+       与 initTenantCard 同构但独立:静态确定性数据(禁随机),
        交互 = 「模板名称」下拉筛选 + 关键字搜索 + 勾选启用删除 + 分页展示。
        表格样式全部复用 .data-table(斑马纹/sticky/阴影),代码只写行为。
     ========================================================= */
@@ -4074,7 +3575,7 @@
           outer.style.setProperty('--first-col-width', Math.ceil(firstTh.getBoundingClientRect().width) + 'px');
         }
         // sticky 左区总宽(checkbox + 名称列)→ 左阴影 left 对齐 sticky 区右缘。
-        // 主列表由 initClusterCard 写固定值(树形240/平铺280);params 名称列宽随容器
+        // 主列表由 initTenantCard 写固定值(展开列+OB集群);params 名称列宽随容器
         // 比例变化,必须实测,否则窗口化时左阴影错位、名称列操作图标视觉上落到阴影右侧。
         const thsAll = table.querySelectorAll('thead th');
         if (thsAll.length >= 2) {
@@ -4083,7 +3584,7 @@
         }
       }
 
-      // Sticky 列方向感知阴影(与 initClusterCard 内 IIFE 同款,06 §4.7:
+      // Sticky 列方向感知阴影(与 initTenantCard 内 IIFE 同款,06 §4.7:
       // 左影 = scrollLeft>0,右影 = 未滚到最右,默认不溢出则全无)
       (function setupActionShadow() {
         const outer = q('.table-wrap-outer');
@@ -4172,7 +3673,7 @@
         });
       })();
 
-      // 列头筛选图标 → 打开隐藏多选下拉(fixed 定位右对齐图标,模式同 initClusterCard)
+      // 列头筛选图标 → 打开隐藏多选下拉(fixed 定位右对齐图标,模式同 initTenantCard)
       (function setupThFilter() {
         const select = q('.js-param-filter');
         if (!select) return;
@@ -4321,7 +3822,7 @@
         }
         cs._dd = null;
       }
-      // ---- 修改密码 Modal 桥 ---- 主列表(initClusterCard)与 params(initParamCard)不同控制器,
+      // ---- 修改密码 Modal 桥 ---- 主列表(initTenantCard)与 params(initParamCard)不同控制器,
       // pwdModalApi 挂 window 全局(IIFE 内赋值),行操作委托经 window.pwdModalApi 调用。
       window.pwdModalApi = null;
       // ---- 新建模板抽屉(07 §4.2 Drawer;设计稿 226-18821;复制变体 250-27880)----

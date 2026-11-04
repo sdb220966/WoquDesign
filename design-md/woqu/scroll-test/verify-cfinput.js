@@ -7,7 +7,7 @@ const path = require('path');
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('file:///' + path.resolve('..').split(path.sep).join('/') + '/create-cluster.html');
+  await page.goto('file:///' + path.resolve('..').split(path.sep).join('/') + '/prototypes/odm/ob-cluster/create-cluster.html');
   await page.waitForTimeout(800);
 
   // 第一个 .cf-input 在第 2 步 pane(隐藏但已挂载,getComputedStyle 可用)

@@ -8,7 +8,7 @@ const BASE = 'file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-iss
   const page = await browser.newPage({ viewport: { width: 1680, height: 1077 } });
 
   // ---- cluster-list 树形主表 ----
-  await page.goto(BASE + '/cluster-list.html');
+  await page.goto(BASE + '/prototypes/odm/ob-cluster/cluster-list.html');
   await page.waitForTimeout(1500);
   const tree = await page.evaluate(() => {
     const pane = document.querySelector('.tab-pane[data-tab="list"]');
@@ -28,7 +28,7 @@ const BASE = 'file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-iss
   });
 
   // ---- remove-cluster 主机列表 ----
-  await page.goto(BASE + '/remove-cluster.html');
+  await page.goto(BASE + '/prototypes/odm/ob-cluster/remove-cluster.html');
   await page.waitForTimeout(1200);
   const host = await page.evaluate(() => {
     const th = document.querySelector('.host-table thead th');

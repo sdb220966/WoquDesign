@@ -6,7 +6,7 @@ const path = require('path');
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-  const url = 'file:///' + path.resolve(__dirname, '../cluster-list.html').replace(/\\/g, '/');
+  const url = 'file:///' + path.resolve(__dirname, '../prototypes/odm/ob-cluster/cluster-list.html').replace(/\\/g, '/');
   await page.goto(url);
   await page.waitForTimeout(1500); // IconPark bundle 加载
 

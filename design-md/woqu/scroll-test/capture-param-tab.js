@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   page.on('pageerror', e => console.log('PAGEERROR:', e.message));
   page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE:', m.text()); });
 
-  await page.goto('file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/cluster-list.html');
+  await page.goto('file:///C:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html');
   await page.waitForTimeout(1500);
   await page.click('.tab-item[data-tab="params"]');
   await page.waitForTimeout(600);

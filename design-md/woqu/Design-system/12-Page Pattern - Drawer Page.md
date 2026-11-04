@@ -1,205 +1,205 @@
-# 12 Page Pattern: Drawer Page
+# 12 页面模板规范：抽屉页（Drawer Page）
 
-## 1. Purpose & Usage
+## 1. 文档目的与使用方法
 
-### 1.1 Positioning
+### 1.1 定位
 
-This is a **page composition layer** spec, sitting above the component layer (00–09). The component spec (07 §4.2) answers "what a Drawer looks like"; this document answers "**how a Drawer-carried page is assembled** — panel anatomy, form/table composition, motion, and responsive behavior".
+本文档是**页面组合层规范**，位于组件层规范（00–09）之上。组件规格（07 §4.2）回答"抽屉长什么样"，本文档回答"**抽屉承载的页面如何组装**——面板解剖、表单/表格组合、动效与窗口化行为"。
 
-**Reference-not-duplicate principle**: component details (width tiers, mask color, close paths, select/input specs) are cited by § number; this document only defines composition rules. When a component spec changes, the component layer wins.
+**引用不复制原则**：组件细节（宽度分档、遮罩色、关闭路径、select/input 规格）一律引用章节号，本文档只定义组合规则。组件层变更时以组件层为准。
 
-### 1.2 Scope
+### 1.2 适用范围
 
-Any task that opens as a sliding panel over the current page instead of navigating away — create/edit forms with embedded editable tables, config editors, import panels. Typical host pages are List Pages (10) or Wizard Pages (11).
+以滑入面板形式打开（不离开当前页）的任务：内嵌可编辑表格的创建/编辑表单、配置编辑器、导入面板。宿主页面典型为列表页（10）或向导页（11）。
 
-Baseline instances:
+基线实例：
 
-- **Figma 226-18821**「OB集群-集群参数模板-新建模板」→ implemented in `design-md/woqu/cluster-list.html` (params tab「新建」).
-- **Figma 250-27880**「复制模板」→ 同抽屉的复制模式变体(标题「复制模板」+ 参数表预填源模板参数,表单留空),implemented in the same drawer (行操作「复制」打开,copy mode). 引擎版本在 copy 模式下**禁用并默认 4.3**(副本继承源引擎版本,不可改;新建模式可编辑),禁用视觉 = 灰底/N3 边框/N5 文字、无 hover 反馈。预填行与「添加参数」行内「说明 / 是否重启生效 / 取值类型」三列为**只读显示状态**;取值范围 / 默认值同为只读,五列内容随「参数名称」选择按参数字典(PARAM_CATALOG)联动;「参数名称 / 当前值 / 删除」保持操作状态。
-- **Figma 234-15350**「应用模板」→ **窄抽屉变体(560 = 07 §4.2 Small 档)**,implemented in the same file (`#param-apply-drawer`,行操作「应用模板」打开)。内容 = 源模板只读元信息(名称 / 引擎版本 / 参数个数 / 需重启,禁用 input 灰底)+ 应用至集群(可选 Select)。**单列布局:1 行 1 个控件满宽**(label 22 + 8 + 控件 32,字段间距 24);确定 = 应用成功 toast(集群可选)。
-- **Production interaction baseline**: OCP「新建租户参数模板」drawer (`/tenant?tab=parameterTemplate`) — slide direction/duration, independent-panel scrolling, in-flow actions, and responsive behavior were frame-captured from it.
+- **Figma 226-18821**「OB集群-集群参数模板-新建模板」→ 实现于 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html`（params tab「新建」）。
+- **Figma 250-27880**「复制模板」→ 同抽屉的复制模式变体（标题「复制模板」+ 参数表预填源模板参数，表单留空），在同一抽屉实现（行操作「复制」打开，即 copy mode）。引擎版本在 copy 模式下**禁用并默认 4.3**（副本继承源引擎版本，不可改；新建模式可编辑），禁用视觉 = 灰底 / N3 边框 / N5 文字、无 hover 反馈。预填行与「添加参数」行内「说明 / 是否重启生效 / 取值类型」三列为**只读显示状态**；取值范围 / 默认值同为只读，五列内容随「参数名称」选择按参数字典（PARAM_CATALOG）联动；「参数名称 / 当前值 / 删除」保持操作状态。
+- **Figma 234-15350**「应用模板」→ **窄抽屉变体（560 = 07 §4.2 Small 档）**，同一文件实现（`#param-apply-drawer`，行操作「应用模板」打开）。内容 = 源模板只读元信息（名称 / 引擎版本 / 参数个数 / 需重启，禁用 input 灰底）+ 应用至集群（可选 Select）。**单列布局：1 行 1 个控件满宽**（label 22 + 8 + 控件 32，字段间距 24）；确定 = 应用成功 toast（集群可选）。
+- **交互基线（生产参考页）**：OCP「新建租户参数模板」抽屉（`/tenant?tab=parameterTemplate`）——滑入方向/时长、独立面板滚动、流内按钮、窗口化行为均按它帧捕获对齐。
 
-### 1.3 Usage
+### 1.3 使用方法
 
-1. Confirm the panel skeleton per §2;
-2. Assemble region by region per §3, following the cited component specs;
-3. Accept per §6 Checklist.
-
----
-
-## 2. Anatomy
-
-```
-host page (any page pattern; dimmed + non-interactive behind mask; document does NOT scroll because of the drawer)
-├─ mask        rgba(19,29,48,.45), fixed inset-0, z-index 900
-└─ drawer panel  fixed, right-anchored, height = viewport (constant, content-independent), z-index 901
-   ├─ header   56px: ✕ close icon (LEFT of title) + title 16px/600
-   └─ body     the ONLY vertical scroll surface (overflow-y auto); padding 24px sides / 8px top
-      ├─ form section  two-column grid (1fr/1fr, gap 32h / 24v)
-      │   └─ field = label 22px (+ help icon / optional tag) + 8px + control 32px
-      ├─ section title 14px  →  embedded edit table (optional)
-      │   ├─ thead 38px, N8 500, 1×14px vertical dividers
-      │   ├─ rows 38px, inline controls (width = column − 16px)
-      │   └─ add-row bar 32px, full-width dashed
-      └─ actions row   primary(确定) + secondary(取消), in content flow
-```
-
-DOM notes:
-
-- The drawer is a **body-level** `position: fixed` pair (mask + panel), independent of any tab pane's DOM scope; JS behavior must therefore be self-contained (see §4.4).
-- **Independent scrolling panel**: panel height is locked to the viewport; when content is taller, it scrolls **inside the body** (§4.1) — the panel never grows with content and never joins the document flow.
-- No docked footer bar: actions render **in content flow** after the last block (baseline instances both do this; see §5 anti-patterns).
+1. 按 §2 确认面板骨架；
+2. 按 §3 逐区域组装，遵循所引用的组件规格；
+3. 按 §6 Checklist 验收。
 
 ---
 
-## 3. Assembly Rules
+## 2. 页面解剖图
 
-### 3.1 Panel & mask (component layer: 07 §4.2)
+```
+宿主页面（任意页面形态；遮罩后置灰且不可交互；因抽屉存在文档本身不滚动）
+├─ 遮罩        rgba(19,29,48,.45)，fixed inset-0，z-index 900
+└─ 抽屉面板     fixed，右侧锚定，高度 = 视口（恒定，与内容无关），z-index 901
+   ├─ header   56px：✕ 关闭图标（标题左侧）+ 标题 16px/600
+   └─ body     唯一的纵向滚动面（overflow-y auto）；左右 padding 24px / 顶部 8px
+      ├─ 表单区   两列栅格（1fr/1fr，列距 32 / 行距 24）
+      │   └─ 字段 = label 22px（+ 帮助图标 / 可选标注）+ 8px + 控件 32px
+      ├─ 区块标题 14px → 内嵌编辑表格（可选）
+      │   ├─ thead 38px，N8 500，1×14px 竖向分割线
+      │   ├─ 行 38px，行内控件（宽 = 列宽 − 16px）
+      │   └─ 添加行条 32px，通宽虚线
+      └─ 按钮行   primary(确定) + secondary(取消)，内容流内
+```
 
-| Rule | Value / Reference |
+DOM 说明：
+
+- 抽屉是 **body 层**的 `position: fixed` 一对元素（遮罩 + 面板），独立于任何 tab pane 的 DOM 作用域；JS 行为因此必须自包含（见 §4.4）。
+- **独立滚动面板**：面板高度锁定为视口；内容超高时在 **body 内部滚动**（§4.1）——面板绝不随内容撑高，也绝不加入文档流。
+- 无停靠底部按钮栏：按钮渲染在**内容流内**，位于最后一个区块之后（两个基线实例均如此；见 §5 反模式）。
+
+---
+
+## 3. 组装规则
+
+### 3.1 面板与遮罩（组件层：07 §4.2）
+
+| 规则 | 值 / 引用 |
 |---|---|
-| Width tier | Per 07 §4.2 tiers; full-page form drawers use **Full 1280px** right-anchored |
-| Panel height | **= viewport height, constant** (fixed positioning; content never stretches the panel — overflow scrolls inside the body, §4.1) |
-| Body vertical scroll | The body is the **only** vertical scroll surface (`overflow-y: auto`); its scrollbar hugs the drawer's right edge with the global scrollbar standard (06 §4.7.4) |
-| Page scroll lock | **Open locks the page scroll** (`html { overflow: hidden }`, AntD scrollLocker style), **close restores**. Without it the background page's horizontal overflow (wide tables) shows an html horizontal bar which chains a vertical bar — two scrollbars sit next to the drawer body's. Drawer overflow must never route into the page scrollbar |
-| Slide-in | **From right**, `translateX(100%) → 0`, **0.3s ease**; mask fades in sync |
-| Mask color | `rgb(19, 32, 57) / 45%` |
-| Close paths | ✕ icon / mask click / Esc — all three (07 §4.4 path standard) |
-| z-order | mask 900 < panel 901 < toast 2000 |
+| 宽度分档 | 按 07 §4.2 分档；整页表单抽屉用 **Full 1280px** 右侧锚定 |
+| 面板高度 | **= 视口高度，恒定**（fixed 定位；内容绝不撑高面板——溢出在 body 内部滚动，§4.1） |
+| body 纵向滚动 | body 是**唯一**纵向滚动面（`overflow-y: auto`）；滚动条贴抽屉右缘，按滚动条全局标准（06 §4.7.4） |
+| 页面滚动锁定 | **打开时锁定页面滚动**（`html { overflow: hidden }`，AntD scrollLocker 同款），**关闭时恢复**。否则背景页横向溢出（宽表格）会出 html 横向滚动条并连锁出纵向条——出现与抽屉 body 并排的双滚动条。抽屉溢出绝不路由进页面滚动条 |
+| 滑入 | **从右侧**，`translateX(100%) → 0`，**0.3s ease**；遮罩同步淡入 |
+| 遮罩色 | `rgb(19, 32, 57) / 45%` |
+| 关闭路径 | ✕ 图标 / 遮罩点击 / Esc——三者齐备（07 §4.4 路径标准） |
+| 层级 | 遮罩 900 < 面板 901 < toast 2000 |
 
 ### 3.2 Header
 
-| Rule | Value |
+| 规则 | 值 |
 |---|---|
-| Close icon | **16×16 svg centered in a 24×24 hit area**, `--color-neutral-6`, hover N8 — easier to hit than a bare icon (adopted from the production OCP drawer) |
-| Header geometry | padding 0 24px; icon hit area 24px; gap 8px → **title starts at x=56**; all vertically centered in the 56px header |
-| Placement | Icon **left of the title** — intentionally differs from the Modal top-right standard (07 §4.4) |
-| Title | 16px / 24px line-height / **600** / N10 (adopted from the production OCP drawer, overriding the earlier 500) |
+| 关闭图标 | **16×16 svg 居中于 24×24 热区**，`--color-neutral-6`，hover N8——比裸图标更易命中（采自生产 OCP 抽屉） |
+| Header 几何 | padding 0 24px；图标热区 24px；间距 8px → **标题起点 x=56**；全部在 56px header 内垂直居中 |
+| 位置 | 图标在**标题左侧**——有意区别于 Modal 的右上角标准（07 §4.4） |
+| 标题 | 16px / 24px 行高 / **600** / N10（采自生产 OCP 抽屉，覆盖早期 500） |
 
-### 3.3 Form section
+### 3.3 表单区
 
-| Rule | Value / Reference |
+| 规则 | 值 / 引用 |
 |---|---|
-| Grid | `grid-template-columns: minmax(0,1fr) minmax(0,1fr)`; column gap 32px, row gap 24px; every child `min-width: 0` |
-| Field block | label 22px + 8px + control 32px (05 §9 Form); textarea variant height 76px, padding 5px 12px |
-| Label row | 14px/22px N10; help icon 1282944 (14px, N5) 4px after text; optional tag「(可选)」N6 4px after icon |
-| Column placement | Fields flow row-auto by default; left-only forms pin later fields to column 1 explicitly (`grid-column: 1`) |
-| Controls | Input / custom-select `width: 100%` of the column; single-select custom-select per 05 §5.1 |
+| 栅格 | `grid-template-columns: minmax(0,1fr) minmax(0,1fr)`；列距 32px，行距 24px；所有子项 `min-width: 0` |
+| 字段块 | label 22px + 8px + 控件 32px（05 §9 Form）；textarea 变体高 76px、padding 5px 12px |
+| label 行 | 14px/22px N10；帮助图标 1282944（14px，N5）位于文字后 4px；可选标注「(可选)」N6 位于图标后 4px |
+| 列排布 | 字段默认行内流式排布；仅左列的表单显式把后续字段钉在第一列（`grid-column: 1`） |
+| 控件 | Input / custom-select 取列宽 `width: 100%`；单选 custom-select 按 05 §5.1 |
 
-### 3.4 Embedded edit table
+### 3.4 内嵌编辑表格
 
-| Rule | Value |
+| 规则 | 值 |
 |---|---|
-| Density | thead **38px content + 1px divider outside** / rows **38px content + 1px divider below = 39px row pitch** (matches the design-file row rhythm 435/474/513) — row-height/divider semantics per the component rule **06 §4.4「行高与分割线的关系」**; compact — *not* the 46px `.data-table` standard; same spec as create-cluster param config table |
-| Header | bg N1, text N8 / 500, bottom border 1px N3, **1×14px vertical divider** after each non-last th |
-| Cells | white bg, bottom border 1px N3, padding 0 8px, nowrap |
-| Inline controls | height 32px, width = column − 16px (cell side padding 8px each) |
-| Plain-value cells | 取值范围 / 默认值 etc. render as text, N10, no control |
-| Row action | text button `.btn-text` (primary color), e.g. 删除 — removes the row immediately |
-| Inline dropdown popup | While open, the select dropdown is **moved out of the table into the drawer-body layer** (`drawer-body` is `position: relative`) and positioned `absolute` in **body-layout coordinates**. Rationale: `.drawer-table-scroll` (`overflow-x: auto`) clips the vertical axis implicitly — an in-table popup stretches a parasitic vertical scrollbar and gets clipped; `fixed` breaks under drawer-transform containing-block offsets and body-scroll timing races. Sub-rules:<br>• **Anchor**: `top = trigger.bottom + 4`, left-aligned, **width = trigger width** (an absolute box without width shrinks to content — always set it alongside top/left, in the same positioning function)<br>• **Scroll & resize**: body-layout coordinates include `body.scrollTop` → stays anchored while the body scrolls; both `table-scroll.scrollLeft` (horizontal) and **window resize** (column layout changes move/resize the trigger) are followed via listeners re-running the same positioning function (single source for top/left/width/max-height)<br>• **Height**: `max-height` fits the remaining viewport space (min 96px), options scroll internally<br>• **Style**: out of its `.custom-select` parent all descendant-selector styles are lost — add the `select-dropdown-floating` class while floating (container chrome + option layout/selected states), remove on close<br>• **Lifecycle**: close/Esc/blank click/tab switch all restore the dropdown to its original DOM position; on open, resolve the dropdown as `querySelector || cs._dd` to tolerate a floating leftover |
-| No zebra striping | edit tables are plain white rows with bottom borders |
+| 密度 | thead **38px 内容 + 1px 分割线在外** / 行 **38px 内容 + 1px 分割线在下 = 行距 39px**（对齐设计稿行节奏 435/474/513）——行高/分割线语义按组件规则 **06 §4.4「行高与分割线的关系」**；紧凑档——*不是* 46px 的 `.data-table` 标准；与 create-cluster 参数配置表同规格 |
+| 表头 | bg N1，文字 N8 / 500，底边框 1px N3，每个非末列 th 后 **1×14px 竖向分割线** |
+| 单元格 | 白底，底边框 1px N3，padding 0 8px，nowrap |
+| 行内控件 | 高 32px，宽 = 列宽 − 16px（单元格两侧 padding 各 8px） |
+| 纯值单元格 | 取值范围 / 默认值等渲染为文本，N10，无控件 |
+| 行操作 | 文字按钮 `.btn-text`（主色），如 删除——立即移除该行 |
+| 行内下拉浮层 | 下拉展开时，浮层**移出表格、挂到抽屉 body 层**（`drawer-body` 为 `position: relative`），按 **body 布局坐标** absolute 定位。原因：`.drawer-table-scroll`（`overflow-x: auto`）会隐式裁剪纵向——表格内浮层会拉出寄生纵向滚动条并被裁剪；`fixed` 定位在抽屉 transform 引起的包含块偏移与 body 滚动时序竞态下会错位。子规则：<br>• **锚定**：`top = trigger.bottom + 4`，左对齐，**宽 = 触发器宽度**（无宽度的 absolute 盒会收缩到内容宽——设置 top/left 时务必同时设宽，置于同一函数）<br>• **滚动与缩放**：body 布局坐标含 `body.scrollTop` → body 滚动时保持锚定；`table-scroll.scrollLeft`（横向）与**窗口 resize**（列布局变化移动/缩放触发器）均通过监听器重跑同一函数（top/left/width/max-height 单一来源）<br>• **高度**：`max-height` 适配视口剩余空间（最小 96px），选项内部滚动<br>• **样式**：脱离 `.custom-select` 父级后全部后代选择器样式失效——浮出时加 `select-dropdown-floating` 类（容器外观 + 选项布局/选中态），关闭时移除<br>• **生命周期**：close/Esc/空白点击/tab 切换均将下拉还原至原 DOM 位置；打开时以 `querySelector || cs._dd` 容错解析可能残留的浮动下拉 |
+| 无斑马纹 | 编辑表为纯白行 + 底边框 |
 
-### 3.5 Add-row bar
+### 3.5 添加行条
 
-| Rule | Value |
+| 规则 | 值 |
 |---|---|
-| Geometry | full table width × 32px, margin-top 8px, content centered, gap 8px |
-| Style | **6px radius**, 4px dashed border N4 (repeating-gradient + mask technique — give the `::before` the same radius, hover bg primary-1); add icon 1290296 12px N8 + label 14px N10 |
-| Behavior | appends one default row; the new row's controls must be re-rendered and re-bound immediately (§4.4) |
+| 几何 | 通表格宽 × 32px，margin-top 8px，内容居中，gap 8px |
+| 样式 | **6px 圆角**、4px 虚线边框 N4（repeating-gradient + mask 技法——`::before` 同步圆角，hover bg primary-1）；新增图标 1290296 12px N8 + 文字 14px N10 |
+| 行为 | 追加一行默认行；新行控件必须立即重渲染并重绑定（§4.4） |
 
-### 3.6 Actions row
+### 3.6 按钮行
 
-| Rule | Value |
+| 规则 | 值 |
 |---|---|
-| Buttons | primary 确定 + secondary 取消, min-width 64px × 32px, gap 8px |
-| Placement | margin-top 24px after the last block, **in content flow** (not docked to panel bottom) |
-| Semantics | 确定 commits; 取消 / ✕ / mask / Esc all discard without commit |
+| 按钮 | primary 确定 + secondary 取消，最小宽 64px × 32px，gap 8px |
+| 位置 | 最后一个区块之后 margin-top 24px，**内容流内**（不停靠面板底部） |
+| 语义 | 确定 = 提交；取消 / ✕ / 遮罩 / Esc 均为放弃不提交 |
 
-### 3.7 Responsive (windowed viewport)
+### 3.7 响应式（窗口化视口）
 
-- Form grid and table are **fully fluid — no scrollbar** while shrinking: form columns are `fr`-based; table column widths are written as **percentages of the spec ratios** (`table-layout: fixed`), so at the Full 1280px panel they equal the design-file pixels and scale down proportionally when windowed.
-- **Form breakpoint**: drawer wider than **960px → two columns**; at or below → **single column, inputs capped at 640px** (`grid-template-columns: minmax(0, 640px)` + `justify-content: start`; drawer width = `min(1280px, 100vw)` so the breakpoint equals viewport 960 — implemented as a `@media (max-width: 960px)` query).
-- The table carries a content-floor `min-width` (8-column edit table: **960px**). Below that floor the horizontal scrollbar appears **on the table's own scroll wrapper** (a dedicated `overflow-x: auto` container around the table) — the scrollbar hugs the table bottom, **never the drawer body** (production OCP reference behavior; keeps body vertical scrolling and the table's horizontal scrolling independent). The drawer body keeps `overflow-x: auto` only as a passive fallback.
-- Scrollbar: **global standard** (06 §4.7.4) — **12px** thick, thumb `--color-neutral-3` default → `--color-neutral-5` on **hover and active**, transparent track, thumb radius 6px. Implemented as **wildcard selectors** (`*::-webkit-scrollbar*`) in the page stylesheet: every scroll surface — the drawer body (vertical, §3.1), the table scroll wrapper (horizontal, above), dropdowns, dialogs, the document — is covered with zero per-container CSS.
+- 表单栅格与表格**完全流式——收缩期间无滚动条**：表单列为 `fr` 基准；表格列宽按**规格比例的百分比**写入（`table-layout: fixed`），Full 1280px 抽屉下等于设计稿像素、窗口化时等比缩小。
+- **表单断点**：抽屉宽于 **960px → 两列**；等于或低于 → **单列、输入框上限 640px**（`grid-template-columns: minmax(0, 640px)` + `justify-content: start`；抽屉宽 = `min(1280px, 100vw)`，断点即视口 960——实现为 `@media (max-width: 960px)` 查询）。
+- 表格携带内容下限 `min-width`（8 列编辑表：**960px**）。低于下限时横向滚动条出现在**表格自身的滚动包裹层**（表格外包专用 `overflow-x: auto` 容器）——滚动条贴表格底部，**绝不贴抽屉 body**（生产 OCP 参考行为；保持 body 纵向滚动与表格横向滚动相互独立）。抽屉 body 的 `overflow-x: auto` 仅作被动兜底。
+- 滚动条：**全局标准**（06 §4.7.4）——**12px** 粗，thumb `--color-neutral-3` 默认 → **hover 与 active 时** `--color-neutral-5`，轨道透明，thumb 圆角 6px。实现为**通配选择器**（`*::-webkit-scrollbar*`）置于页面样式区：抽屉 body（纵向 §3.1）、表格滚动包裹层（横向）、下拉、对话框、文档——全部滚动面零逐容器配置。
 
 ---
 
-## 4. Page-level Rules
+## 4. 页面级规则
 
-### 4.1 Motion
+### 4.1 动效
 
-- Slide in **from the right edge** only. In Chinese review language,「抽屉从左侧出现」means the panel *travels leftward* into place (i.e. the standard right slide) — never implement a from-left-edge slide; a left-anchored `translateX(-100%)` panel leaves part of itself inside the viewport when closed and blocks the page.
-- Duration/easing `0.3s ease`; close reverses; mask and panel animate together.
-- **Independent scrolling panel** (finalized 2026-10, frame-verified against the production OCP drawer): the drawer is a `fixed` full-viewport-height panel; content overflow scrolls **inside the drawer body** (`overflow-y: auto`, scrollbar hugging the drawer's right edge, global standard colors). While open the page scroll is **locked** (`html { overflow: hidden }`, restoring on close) so the drawer body's scrollbar is the only one — the background page's own overflow bars must not appear beside it. Never put the drawer into the document flow (a page-level-scroll variant was tried and reverted). Do not re-litigate without new product evidence.
+- 只**从右缘滑入**。中文评审语境里「抽屉从左侧出现」指面板*向左行进*到位（即标准右滑）——绝不实现从左缘滑入；左锚定的 `translateX(-100%)` 面板关闭时会留一部分在视口内并阻挡页面。
+- 时长/缓动 `0.3s ease`；关闭反向；遮罩与面板同步动效。
+- **独立滚动面板**（2026-10 定稿，经生产 OCP 抽屉帧验证）：抽屉为 `fixed` 全视口高面板；内容溢出在**抽屉 body 内部滚动**（`overflow-y: auto`，滚动条贴抽屉右缘，全局标准色）。打开期间页面滚动**锁定**（`html { overflow: hidden }`，关闭恢复），抽屉 body 的滚动条是唯一一条——背景页自身的溢出滚动条不得与其并排出现。绝不把抽屉放入文档流（页面级滚动的变体实现过并已撤回）。无新的产品证据不重新讨论。
 
-### 4.2 Close & state
+### 4.2 关闭与状态
 
-- Three close paths; **Esc first collapses any open dropdown**, then closes the drawer.
-- Form state is reset on every open (close-destroys-state, 07 §4.2): inputs cleared, selects restored to placeholder, edit rows rebuilt to the default set.
+- 三条关闭路径；**Esc 先收起已展开的下拉**，再关闭抽屉。
+- 每次打开重置表单状态（close-destroys-state，07 §4.2）：输入清空、下拉恢复占位符、编辑行重建为默认集合。
 
-### 4.3 Commit
+### 4.3 提交
 
-- Light required-check on 确定: empty required field → warning Message, drawer stays open, focus the field.
-- Success: write data (or call the API), refresh the parent list, success Message (07 §4.3), close.
+- 确定的轻量必填检查：必填字段为空 → warning Message，抽屉保持打开，聚焦该字段。
+- 成功：写数据（或调用 API），刷新父列表，成功 Message（07 §4.3），关闭。
 
-### 4.4 Body-layer implementation
+### 4.4 body 层实现
 
-- The drawer lives outside any pane's JS scope: **generic in-pane select handlers do not apply**. Bind selects with a self-owned function and make it **idempotent** (guard with a bound-flag) — re-opening re-runs the reset path and would otherwise double-bind and toggle twice.
-- After inserting dynamic rows: re-run icon rendering and re-bind selects on the new subtree only.
-- IconPark icon sizing is **font-size driven** (svg width = 1em): `data-ip-size` only sets the svg attribute and is overridden by CSS — to resize an icon set the container's `font-size` (e.g. the 16px close icon inside its 24×24 hit area); hit area comes from explicit width/height.
-- Demo data must be deterministic (no random) so screenshots are reproducible (same spirit as 10 §4.2).
+- 抽屉位于任何 pane 的 JS 作用域之外：**pane 内通用 select 处理器不适用**。绑定 select 用自带函数并保持**幂等**（bound-flag 防重）——重开会走重置路径，否则会双绑、toggle 两次打不开。
+- 插入动态行后：仅对新子树重跑图标渲染并重绑 select。
+- IconPark 图标尺寸由 **font-size 驱动**（svg width = 1em）：`data-ip-size` 只设置 svg attribute、会被 CSS 覆盖——改图标尺寸要设容器的 `font-size`（如 24×24 热区内的 16px 关闭图标）；热区由显式 width/height 提供。
+- 演示数据必须确定性（无随机），保证截图可复现（同 10 §4.2 精神）。
 
 ---
 
-## 5. Anti-patterns
+## 5. 反模式
 
-| ❌ Anti-pattern | ✅ Correct |
+| ❌ 反模式 | ✅ 正确 |
 |---|---|
-| Slide in from the left viewport edge | Right slide only (§4.1) |
-| Page-level scrolling: drawer joins the document flow / routes its overflow into the page scrollbar | Independent panel — scroll inside the body; lock page scroll while open (§4.1; a flow-based variant was implemented and reverted, do not revisit without new product evidence) |
-| ✕ at panel top-right | ✕ left of the title — top-right is the Modal standard (§3.2) |
-| Docked bottom action bar by default | Actions in content flow; dock only if the product explicitly decides for long scrollable forms (§3.6) |
-| Fixed px table columns | Percentages of spec ratios (§3.7) |
-| Zebra striping in the edit table | White rows + bottom borders (§3.4) |
-| Stale form data on reopen | Reset on open (§4.2) |
-| N10 header text in the edit table | N8 — headers are labels (§3.4) |
-| Missing mask / background still interactive | Mask present; mask click closes; z-order per §3.1 |
-| Double-binding selects after reopen | Idempotent bind with bound-flag (§4.4) |
+| 从视口左缘滑入 | 只右滑（§4.1） |
+| 页面级滚动：抽屉加入文档流 / 溢出路由进页面滚动条 | 独立面板——在 body 内部滚动；打开时锁页面滚动（§4.1；流式变体实现过并已撤回，无新产品证据不重新讨论） |
+| ✕ 在面板右上角 | ✕ 在标题左侧——右上角是 Modal 标准（§3.2） |
+| 默认停靠底部按钮栏 | 按钮在内容流内；仅当产品为长滚动表单明确决策时才停靠（§3.6） |
+| 表格列固定 px | 规格比例的百分比（§3.7） |
+| 编辑表斑马纹 | 白行 + 底边框（§3.4） |
+| 重开时残留旧表单数据 | 打开即重置（§4.2） |
+| 编辑表表头 N10 | N8——表头是标签（§3.4） |
+| 无遮罩 / 背景仍可交互 | 遮罩存在；遮罩点击关闭；层级按 §3.1 |
+| 重开后 select 双绑 | bound-flag 幂等绑定（§4.4） |
 
 ---
 
-## 6. Acceptance Checklist
+## 6. 验收清单
 
-**Panel & motion**
-- [ ] Width per 07 §4.2 tier (Full = 1280px right-anchored); closed panel fully outside the viewport
-- [ ] Slide-in 0.3s ease from the right; mask `rgb(19,32,57/.45)` fades in sync
-- [ ] z-order: mask < panel < toast; background not clickable through the mask
-- [ ] **Independent panel scroll**: drawer height = viewport; content overflow scrolls inside the drawer body (scrollbar on the drawer's right edge, global standard colors); **open locks html scroll (both axes), close restores** — exactly one scrollbar visible at any viewport size
+**面板与动效**
+- [ ] 宽度按 07 §4.2 分档（Full = 1280px 右侧锚定）；关闭态面板完全在视口外
+- [ ] 右滑 0.3s ease；遮罩 `rgb(19,32,57/.45)` 同步淡入
+- [ ] 层级：遮罩 < 面板 < toast；遮罩下背景不可点击
+- [ ] **独立面板滚动**：抽屉高 = 视口；内容溢出在抽屉 body 内部滚动（滚动条贴抽屉右缘，全局标准色）；**打开锁 html 滚动（双轴）、关闭恢复**——任意视口尺寸下可见滚动条恰好一条
 
 **Header**
-- [ ] ✕ 16×16 svg in a 24×24 hit area, N6, hover N8; padding 24 + hit area + gap 8 → title at x=56, weight 600
-- [ ] All three close paths work; Esc collapses open dropdowns first
+- [ ] ✕ 16×16 svg 居中于 24×24 热区，N6，hover N8；padding 24 + 热区 + gap 8 → 标题 x=56、字重 600
+- [ ] 三条关闭路径可用；Esc 先收起已展开下拉
 
-**Form**
-- [ ] Two fluid columns, gap 32/24, children `min-width: 0`; field block = 22+8+32
-- [ ] No horizontal scrollbar at any common viewport (fluid shrink)
+**表单**
+- [ ] 两列流式、gap 32/24、子项 `min-width: 0`；字段块 = 22+8+32
+- [ ] 常见视口无横向滚动条（流式收缩）
 
-**Edit table**
-- [ ] 38px thead/rows; N8 header + 1×14 dividers; white rows, bottom borders only
-- [ ] Inline controls 32px, width = column − 16
-- [ ] Column widths = spec percentages; proportional shrink confirmed while windowing; horizontal scroll only below the 960px floor, **scrollbar on the table's own wrapper** (not the drawer body)
-- [ ] Add-row appends a working (rendered + bound) row; row 删除 removes instantly
+**编辑表**
+- [ ] thead/行 38px；N8 表头 + 1×14 分割线；白行、仅底边框
+- [ ] 行内控件 32px，宽 = 列宽 − 16
+- [ ] 列宽 = 规格百分比；窗口化等比收缩确认；低于 960px 下限才横向滚动，**滚动条在表格自身包裹层**（非抽屉 body）
+- [ ] 添加行追加可用（已渲染 + 已绑定）的行；行 删除 立即移除
 
-**Commit & state**
-- [ ] Empty required field → warning Message, drawer stays open
-- [ ] Confirm → data lands in the parent list + success Message + drawer closes
-- [ ] Reopen → form fully reset to defaults
+**提交与状态**
+- [ ] 必填为空 → warning Message，抽屉保持打开
+- [ ] 确定 → 数据落入父列表 + 成功 Message + 抽屉关闭
+- [ ] 重开 → 表单完全重置为默认
 
 ---
 
-## 7. References
+## 7. 参考实现与来源
 
-- **Reference implementation**: `design-md/woqu/cluster-list.html` params tab drawer (Figma 226-18821); verification `scroll-test/capture-param-drawer.js` (slide state, structure, windowing floors).
-- **Production interaction baseline**: OCP `/tenant?tab=parameterTemplate`「新建租户参数模板」; frame-capture scripts `scroll-test/ref-tenant-capture.js` / `ref-tenant-detail.js`; scroll-mode verification (independent panel, 461px viewport) `scroll-test/ref-scrollmode.js`.
-- **Component specs**: 07 §4.2 Drawer (tiers/motion/mask/close), 07 §4.4 close paths, 07 §4.3 Message, 05 §9 Form, 05 §5.1 Select.
-- Related page patterns: `10-Page Pattern - List Page.md` (typical host), `11-Page Pattern - Wizard Page.md` (alternative for multi-step flows — prefer a Drawer for single-form tasks).
+- **参考实现**：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html` params tab 抽屉（Figma 226-18821）；验证 `scroll-test/capture-param-drawer.js`（滑入状态、结构、窗口化下限）。
+- **交互基线（生产参考页）**：OCP `/tenant?tab=parameterTemplate`「新建租户参数模板」；帧捕获脚本 `scroll-test/ref-tenant-capture.js` / `ref-tenant-detail.js`；滚动模式验证（独立面板、461px 视口）`scroll-test/ref-scrollmode.js`。
+- **组件规格**：07 §4.2 Drawer（分档/动效/遮罩/关闭）、07 §4.4 关闭路径、07 §4.3 Message、05 §9 Form、05 §5.1 Select。
+- 相关页面模板：`10-Page Pattern - List Page.md`（典型宿主）、`11-Page Pattern - Wizard Page.md`（多步流程的替代——单表单任务优先用抽屉）。

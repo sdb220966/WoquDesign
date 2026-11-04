@@ -14,7 +14,7 @@ const path = require('path');
   const ok = (name, cond) => console.log((cond ? 'PASS ' : 'FAIL ') + name);
 
   /* ---------- create-cluster.html ---------- */
-  await page.goto(base + '/create-cluster.html');
+  await page.goto(base + '/prototypes/odm/ob-cluster/create-cluster.html');
   await page.waitForTimeout(900);
   ok('title=创建集群', (await page.title()).includes('创建集群'));
   ok('page-title h1=创建集群', (await page.locator('#page-title').textContent()).trim() === '创建集群');
@@ -34,9 +34,10 @@ const path = require('path');
   ok('步骤 1 标记完成(√)', await page.locator('#steps-bar .step-item[data-step="0"].done').count() === 1);
 
   // 旧 bug 验证:密码显im切换生效(双绑时会来回翻转)
-  const pwdBefore = await page.locator('.js-pwd-input').getAttribute('type');
-  await page.locator('.js-pwd-toggle').click();
-  const pwdAfter = await page.locator('.js-pwd-input').getAttribute('type');
+  // 2026-11-04: 第 2 步现有 3 种部署形态的密码框(各 wrap 内独立配对),取第一对验证
+  const pwdBefore = await page.locator('.js-pwd-input').first().getAttribute('type');
+  await page.locator('.js-pwd-toggle').first().click();
+  const pwdAfter = await page.locator('.js-pwd-input').first().getAttribute('type');
   ok('密码显隐切换生效', pwdBefore === 'password' && pwdAfter === 'text');
 
   // 步骤条点击回跳
@@ -55,7 +56,7 @@ const path = require('path');
   ok('取消 → 回 cluster-list.html', page.url().endsWith('cluster-list.html'));
 
   /* ---------- cluster-list.html ---------- */
-  await page.goto(base + '/cluster-list.html');
+  await page.goto(base + '/prototypes/odm/ob-cluster/cluster-list.html');
   await page.waitForTimeout(900);
   ok('列表页标题=集群列表', (await page.title()).includes('集群列表'));
   ok('view-create 已移除', await page.locator('#view-create').count() === 0);

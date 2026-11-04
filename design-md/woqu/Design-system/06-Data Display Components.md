@@ -125,7 +125,7 @@ Card 是信息容器，用标题、内容和操作组织信息，适用于模块
 
 ### 3.5 基础信息卡片（Basic Info Card）
 
-标题 + Descriptions 描述网格的信息展示卡，用于对象概览、详情页与确认页的基本信息区。2026-11-03 定稿，实例：`remove-cluster.html`「基本信息」（Figma 414-16114）。
+标题 + Descriptions 描述网格的信息展示卡，用于对象概览、详情页与确认页的基本信息区。2026-11-03 定稿，实例：`design-md/woqu/prototypes/odm/ob-cluster/remove-cluster.html`「基本信息」（Figma 414-16114）。
 
 结构：
 
@@ -635,7 +635,7 @@ Tooltip 用于承载简短补充说明。它通常在鼠标悬停、聚焦或点
 - 表格列标题说明可使用 Tooltip。
 - 移动端谨慎使用 Hover，优先点击触发。
 - **触发与显隐**：图标类 Tooltip 由 hover（mouseenter）触发显示、移开（mouseleave）隐藏；点击宿主执行动作时立即隐藏（含宿主播放动画期间）。
-- **定位与实现（全局标准，2026-10 定稿）**：气泡位于触发元素**上方 8px、水平居中**；浮层**挂 body 根层**（`position: fixed` + JS 视口坐标定位、`z-index: 1200`（09 §3.2 登记）），**禁止以宿主伪元素（`::before`/`::after`）承载气泡**——宿主的 transform 动画（如刷新图标旋转）会连带气泡旋转，层级亦受宿主 stacking context 封装而被 sticky 页头遮挡（实现样例：`cluster-list.html` 标题刷新图标 `.page-title-tip`）。
+- **定位与实现（全局标准，2026-10 定稿）**：气泡位于触发元素**上方 8px、水平居中**；浮层**挂 body 根层**（`position: fixed` + JS 视口坐标定位、`z-index: 1200`（09 §3.2 登记）），**禁止以宿主伪元素（`::before`/`::after`）承载气泡**——宿主的 transform 动画（如刷新图标旋转）会连带气泡旋转，层级亦受宿主 stacking context 封装而被 sticky 页头遮挡（实现样例：`design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html` 标题刷新图标 `.page-title-tip`）。
 
 ### 7.3 尺寸规范
 

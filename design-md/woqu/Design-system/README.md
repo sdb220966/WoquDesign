@@ -43,13 +43,30 @@
 | 11 | [11-Page Pattern - Wizard Page.md](./11-Page%20Pattern%20-%20Wizard%20Page.md) | 页面模板:步骤表单页(组合层规范,引用 00–09 章节号) | ✅ 已完成 | `@TBD` |
 | 12 | [12-Page Pattern - Drawer Page.md](./12-Page%20Pattern%20-%20Drawer%20Page.md) | 页面模板:抽屉页(滑入动画/面板结构/内嵌编辑表/窗口化弹性,组件规格引用 07 §4.2) | ✅ 已完成 | `@TBD` |
 | 13 | [13-Page Pattern - Confirm Page.md](./13-Page%20Pattern%20-%20Confirm%20Page.md) | 页面模板:高危操作确认页(面包屑/描述列表/只读实体表/决策开关/底部提交,组件规格引用 04 §4 / 07 §4.1 / 06 §4) | ✅ 已完成 | `@TBD` |
+| 14 | [14-Page Pattern - Form Page.md](./14-Page%20Pattern%20-%20Form%20Page.md) | 页面模板:单页创建(无步骤条整页表单;分区栅格/字段级标准引用 05/吸底操作栏引用 03 §2.9/形态选择指引 §1.2;参考实现 `prototypes/odm/ob-cluster/create-alert-rule.html`) | ✅ 已完成 | `@TBD` |
 | — | [Woqu-Design-System-开发分享.md](./Woqu-Design-System-开发分享.md) | 给开发同事的介绍文档(why & how) | ✅ 已完成 | `@TBD` |
 
 > Owner 列的 `@TBD` 请在团队分工会上填入 GitHub/GitLab 用户名。
 
 ---
 
-## 3. 历史归档清理(已完成 ✅)
+## 3. 原型页面索引(prototypes/)
+
+可交互 HTML 原型统一放在 [`design-md/woqu/prototypes/`](../prototypes/) 下,按 **产品 → 模块** 两级目录组织,与 Design-system 规范层分离:
+
+| 产品 | 模块 | 页面 | 对应页面模板 |
+|------|------|------|--------------|
+| ODM | ob-cluster | [cluster-list.html](../prototypes/odm/ob-cluster/cluster-list.html) | 10-List Page |
+| ODM | ob-cluster | [create-cluster.html](../prototypes/odm/ob-cluster/create-cluster.html) | 11-Wizard Page |
+| ODM | ob-cluster | [remove-cluster.html](../prototypes/odm/ob-cluster/remove-cluster.html) | 13-Confirm Page |
+| ODM | ob-cluster | [create-alert-rule.html](../prototypes/odm/ob-cluster/create-alert-rule.html) | 14-Form Page |
+| ODM | ob-tenant | [ob-tenant.html](../prototypes/odm/ob-tenant/ob-tenant.html) | 10-List Page |
+
+Playwright 回归套件在根级 [`scroll-test/`](../scroll-test/)(跨模块共用,不随模块归档)。
+
+---
+
+## 4. 历史归档清理(已完成 ✅)
 
 `moqu/Design-system/` 下的全部 23 个 `.md` 文件已于 2026-07-21 清理完毕:
 
@@ -67,9 +84,9 @@
 
 ---
 
-## 4. 团队协作流程
+## 5. 团队协作流程
 
-### 4.1 日常编辑(异步)
+### 5.1 日常编辑(异步)
 
 1. **认领文件**:在上方表格 Owner 列填入你的用户名
 2. **拉分支**:`git checkout -b docs/03-general-update-buttons`
@@ -77,7 +94,7 @@
 4. **提 PR**:PR 描述里 @ 相关 reviewer
 5. **合入**:评审通过后合入 main
 
-### 4.2 实时协作(同步)
+### 5.2 实时协作(同步)
 
 当 2 人以上需要**同时编辑同一段落**时:
 
@@ -88,7 +105,7 @@
 
 > ⚠️ CollabMD 会话期间,本地文件会被协作服务器覆写,**不要同时用编辑器改本地文件**。
 
-### 4.3 章节负责人(Owner)职责
+### 5.3 章节负责人(Owner)职责
 
 - **收到 PR 请求时及时评审**(24 小时内回应)
 - **回答他人对你章节的疑问**
@@ -97,7 +114,7 @@
 
 ---
 
-## 5. 待办事项
+## 6. 待办事项
 
 - [ ] **P0** 填写上方 Owner 表(开一次 30 分钟的分工会)
 - [x] ~~删除 woqu/06-Data Display ComponentsB.md~~ ✅ 2026-07-21
@@ -111,11 +128,13 @@
 
 ---
 
-## 6. 命名与编码规范(给所有编辑者)
+## 7. 命名与编码规范(给所有编辑者)
 
 | 规则 | 要求 |
 |------|------|
 | 文件命名 | `{序号}-{章节名}.md`,序号两位数,空格用半角 |
+| 原型目录 | `prototypes/<产品代号>/<模块代号>/`,两级均为小写 kebab-case(见 §3) |
+| 原型页面 | `<模块动作>.html`,kebab-case,如 `create-alert-rule.html` |
 | 编码 | UTF-8 **无 BOM** |
 | 换行 | CRLF(Windows)/ LF(Unix)皆可,但**单文件内必须一致** |
 | 标题层级 | 一级标题(`#`)仅用于文件标题,章节用 `##` |

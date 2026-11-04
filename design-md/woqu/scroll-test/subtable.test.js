@@ -2,7 +2,7 @@
 // 重点:子表阴影挂在【非滚动外层 .tree-subtable-pin】,子表内部横滚时阴影不跟随移动、贴齐首/末列边缘。
 const { test, expect } = require('@playwright/test');
 
-const PAGE_URL = 'file:///c:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/cluster-list.html';
+const PAGE_URL = 'file:///c:/Users/woqutech/Desktop/Stitch/awesome-design-md-add-issue-template/design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html';
 const SIZES = [
   { name: '1440x900', w: 1440, h: 900 },
   { name: '1280x720', w: 1280, h: 720 },

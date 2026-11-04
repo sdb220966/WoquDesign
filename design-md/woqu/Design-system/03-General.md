@@ -64,7 +64,7 @@
 | 边框 | `--color-neutral-3` | `#e3e7ed` |
 | 文字 | `--color-neutral-5` | `#a7b0c0` |
 
-> 三色取 Neutral 梯度相邻档位（01 §1）：边框比背景深一档保证描边在禁用底色上可见，文字再深一档保证可读。三个通道均需 `!important` 级覆盖（压制 hover/focus 态），实现见 `cluster-list.html` 全局 `.btn[disabled]`。
+> 三色取 Neutral 梯度相邻档位（01 §1）：边框比背景深一档保证描边在禁用底色上可见，文字再深一档保证可读。三个通道均需 `!important` 级覆盖（压制 hover/focus 态），实现见 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html` 全局 `.btn[disabled]`。
 
 Primary 按钮建议状态：
 
@@ -219,7 +219,7 @@ document.querySelectorAll('.btn, .select-footer-btn').forEach(applyChar2);
 | 禁止 `text-rendering: optimizeLegibility` 等额外声明 | 保持浏览器默认渲染管线，避免跨平台渲染差异 |
 | 字体栈 | 见 CLAUDE.md Typography（Inter + 系统栈）；中文实际渲染回落微软雅黑，与参考页一致 |
 
-> 2026-10 定稿：曾因全局 `antialiased` 导致「表头 / 全页文字比参考页纤细」，已移除（实现见 `cluster-list.html` body 注释）。新增页面模板**不要复制**含该属性的全局样式。
+> 2026-10 定稿：曾因全局 `antialiased` 导致「表头 / 全页文字比参考页纤细」，已移除（实现见 `design-md/woqu/prototypes/odm/ob-cluster/cluster-list.html` body 注释）。新增页面模板**不要复制**含该属性的全局样式。
 
 ### 2.9 底部操作栏 FooterBar（2026-11-03，对齐 OCP `ant-pro-footer-bar`）
 
@@ -236,7 +236,7 @@ document.querySelectorAll('.btn, .select-footer-btn').forEach(applyChar2);
 | 横滚同步 | body 横滚时 JS 同步 **`left = 216 − scrollX`**（scroll / resize / 进入视图均调用；fixed 不随文档横滚） |
 | 内容让位 | 页面内容底部预留 **64 + 24**（如 app-content `padding-bottom: 88px` 或向导 panes `padding-bottom ≥ 64px`），防末行被遮挡 |
 
-实现参考：`remove-cluster.html`（`.footer-actions`）、`create-cluster.html`（`.step-actions`）。
+实现参考：`design-md/woqu/prototypes/odm/ob-cluster/remove-cluster.html`（`.footer-actions`）、`design-md/woqu/prototypes/odm/ob-cluster/create-cluster.html`（`.step-actions`）。
 
 ## 3. Icon 图标规范
 
