@@ -9,7 +9,7 @@ This project contains the **Woqu Design System** specification documents and gen
 ```
 woqu/
 ├── CLAUDE.md                # This file
-├── Design-system/           # Spec layer (00–14, shared across products; NO HTML pages here)
+├── Design-system/           # Spec layer (00–09 + page-patterns/, shared across products; NO HTML pages here)
 │   ├── 00-DESIGN.md         # Design principles (Natural, Certain, Meaningful, Growing)
 │   ├── 01-Foundations.md    # Color system, typography, spacing, radius, shadows
 │   ├── 02-Layout Guidelines.md  # T-shaped layout, 24-col grid, responsive breakpoints
@@ -21,12 +21,13 @@ woqu/
 │   ├── 07-Feedback Components.md      # Feedback component specs
 │   ├── 08-Chart Specifications.md     # Chart design specs (placeholder)
 │   ├── 09-Interaction Specifications.md # Interaction specs (motion/z-index/overlay/focus/timing/a11y)
-│   ├── 10-Page Pattern - List Page.md   # Page template: list page (composition layer)
-│   ├── 11-Page Pattern - Wizard Page.md # Page template: wizard/step form page (composition layer)
-│   ├── 12-Page Pattern - Drawer Page.md # Page template: drawer page (composition layer)
-│   ├── 13-Page Pattern - Confirm Page.md # Page template: confirm page (composition layer)
-│   ├── 14-Page Pattern - Form Page.md   # Page template: single-page create form (composition layer)
-│   └── README.md            # Collaboration entry + file index (+ prototype page index §3)
+│   ├── page-patterns/       # Page template layer (composition; numbering continues 15, 16, …)
+│   │   ├── 10-Page Pattern - List Page.md   # List page
+│   │   ├── 11-Page Pattern - Wizard Page.md # Wizard / step form page
+│   │   ├── 12-Page Pattern - Drawer Page.md # Drawer page
+│   │   ├── 13-Page Pattern - Confirm Page.md # Destructive confirm page
+│   │   └── 14-Page Pattern - Form Page.md   # Single-page create form
+│   └── README.md            # Collaboration entry + file index (§2 grouped by layer, §3 prototype page index)
 ├── prototypes/              # Generated HTML prototypes: product → module two-level
 │   └── odm/                 # Product: ODM
 │       ├── ob-cluster/      # Module: OB cluster
@@ -89,7 +90,7 @@ woqu/
 ## Spec File Reading Order
 
 When implementing a new page, read specs in this order:
-1. The matching **Page Pattern** doc first — `10-List Page` for list pages, `11-Wizard Page` for step form pages, `12-Drawer Page` for drawer forms, `13-Confirm Page` for destructive confirmations, `14-Form Page` for single-page create forms (anatomy + checklist)
+1. The matching **Page Pattern** doc first (in `Design-system/page-patterns/`) — `10-List Page` for list pages, `11-Wizard Page` for step form pages, `12-Drawer Page` for drawer forms, `13-Confirm Page` for destructive confirmations, `14-Form Page` for single-page create forms (anatomy + checklist)
 2. `01-Foundations.md` — color tokens, typography, spacing
 3. `02-Layout Guidelines.md` — page structure, grid, responsive rules
 4. `03-General.md` — buttons, icons
@@ -103,8 +104,8 @@ When a change to a prototype page (e.g. `cluster-list.html`) **establishes or mo
 | Rule kind | Write-back target |
 |---|---|
 | Component-level (a component's size / state / behavior) | The owning `00`–`09` component spec (correct § section) |
-| Composition-level (region layout, assembly, page-type-specific rule) | The matching page-type doc: `10-List Page` / `11-Wizard Page` / `12-Drawer Page` / `13-Confirm Page` / `14-Form Page` |
-| New page type emerges (dashboard, detail page, …) | Create `12-`, `13-`, … Page Pattern doc (same five-part structure: anatomy / assembly / page rules / anti-patterns / checklist) |
+| Composition-level (region layout, assembly, page-type-specific rule) | The matching page-type doc in `Design-system/page-patterns/`: `10-List Page` / `11-Wizard Page` / `12-Drawer Page` / `13-Confirm Page` / `14-Form Page` |
+| New page type emerges (dashboard, detail page, …) | Create the next numbered Page Pattern doc in `page-patterns/` (15, 16, …; same five-part structure: anatomy / assembly / page rules / anti-patterns / checklist) |
 | User-stated preference or correction | Also save to auto-memory |
 
 Rules:
