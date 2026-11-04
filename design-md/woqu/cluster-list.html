@@ -987,7 +987,9 @@
       border-bottom: 1px solid var(--color-neutral-3);
       white-space: nowrap;
     }
-    .data-table thead th:not(:last-child):not(:first-child)::after {
+    /* 表头竖分割线:每个字段列后面(最后一列除外);
+       前置控件列(展开 th-expand / checkbox)自身无线——线从第一个字段后面开始(2026-11-03) */
+    .data-table thead th:not(:last-child)::after {
       content: '';
       position: absolute;
       right: 0;
@@ -997,6 +999,8 @@
       height: 14px;
       background: #c7cdd8;
     }
+    .data-table thead th.th-expand::after,
+    .data-table thead th:has(> input.checkbox)::after { content: none; }
     .data-table thead th .th-sort {
       display: inline-flex;
       align-items: center;
@@ -1039,7 +1043,8 @@
       transition: background .15s ease;
     }
     .data-table tbody tr:last-child td { border-bottom: 1px solid var(--color-neutral-3); }
-    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected) > td { background: var(--color-neutral-1); }
+    /* 斑马纹排除树形主表父行(2026-11-03:父行一律白底 + 每行 1px 分割线,见 tree-table 区规则) */
+    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected):not(.tree-parent) > td { background: var(--color-neutral-1); }
     .data-table.compact tbody td { padding: 8px 16px 12px 8px; font-size: 14px; line-height: 22px; }
     .data-table.compact thead th { height: 40px; }
     .data-table thead th:first-child,
@@ -1079,7 +1084,7 @@
       z-index: 2;
     }
     .data-table tbody td:last-child { background: #fff; }
-    .data-table tbody tr:nth-child(even):not(:hover):not(.selected) td:last-child { background: var(--color-neutral-1); }
+    .data-table tbody tr:nth-child(even):not(:hover):not(.selected):not(.tree-parent) td:last-child { background: var(--color-neutral-1); }
     .data-table tbody tr:hover td:last-child { background: var(--color-primary-1); }
     .data-table tbody tr.selected td:last-child { background: var(--color-primary-1); }
 
@@ -1089,8 +1094,8 @@
     .data-table > thead > tr > th:nth-child(2) { background: var(--color-neutral-1); }
     .data-table > tbody > tr > td:first-child,
     .data-table > tbody > tr > td:nth-child(2) { background: #fff; }
-    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected) > td:first-child,
-    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected) > td:nth-child(2) { background: var(--color-neutral-1); }
+    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected):not(.tree-parent) > td:first-child,
+    .data-table > tbody > tr:nth-child(even):not(:hover):not(.selected):not(.tree-parent) > td:nth-child(2) { background: var(--color-neutral-1); }
     .data-table > tbody > tr:hover > td:first-child,
     .data-table > tbody > tr:hover > td:nth-child(2) { background: var(--color-primary-1); }
     .data-table > tbody > tr.selected > td:first-child,
@@ -1238,13 +1243,16 @@
     }
 
     /* 状态显示(无背景:dot 8×8 + 文字;06 §4.4 / 对齐 OCP 参考页 Badge 状态):
-       Healthy = success 绿点静态;Unhealthy = error 红点 + 波纹扩散(进行/异常警示)。 */
+       Healthy = success 绿点静态;Unhealthy = error 红点 + 波纹扩散(进行/异常警示)。
+       vertical-align: top:盒高 = line-height 22,默认 baseline 对齐会因内部文字
+       metrics 与 td strut 基线差 ~1px 撑高行盒(22→23,行 47);top 对齐不撑。 */
     .status-plain {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-size: 14px;
       color: var(--color-neutral-10);
+      vertical-align: top;
     }
     .status-plain .status-dot {
       width: 8px; height: 8px;
@@ -1292,7 +1300,11 @@
       display: inline-flex;
       align-items: center;
       gap: 16px;
-      vertical-align: middle;
+      /* vertical-align 必须 top:inline-level 盒(高=line-height 22)若用默认 baseline /
+         middle 与 td 文本 strut 对齐,会把行盒撑到 24 → 行高 48(> 06 §4.4 标准 46+1)。
+         顶对齐时盒高=行盒高,行盒保持 strut 的 22;单元格整体居中仍由 td 的
+         vertical-align: middle 负责(cell 级属性,与内部元素 display 无关)。 */
+      vertical-align: top;
       /* 操作列内容永远单行排布,禁止换行——即使列偏窄也只水平溢出,避免"上下错乱" */
       white-space: nowrap;
       flex-wrap: nowrap;
@@ -1361,6 +1373,14 @@
     .tree-caret.expanded { border-color: var(--color-primary-5); }
     .tree-caret.expanded::before, .tree-caret.expanded::after { background: var(--color-primary-5); }
     .tree-caret.expanded::after { transform: rotate(90deg); }
+
+    /* 树形主表父行(2026-11-03):一律白底 + 每行 1px N3 分割线(不参与斑马纹,
+       斑马纹规则已加 :not(.tree-parent) 排除;hover/selected 主色背景保持不变;
+       子表 detail 行样式独立,不受影响)。 */
+    .data-table.tree-table > tbody > tr.tree-parent > td {
+      background: #fff;
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
 
     /* detail 行:跨所有列的单格,承载子表。取消 sticky、去 padding、固定浅灰底 */
     .data-table tbody tr.tree-detail > td {

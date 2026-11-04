@@ -117,7 +117,8 @@
 | 值 | 归属 |
 |---|---|
 | 1–9 | 表格 sticky 列、嵌套子表(06 §4.7 / §4.9) |
-| 50 | 页内 sticky 区(sticky 表头、Wizard 底栏 `step-actions`) |
+| 50 | 页内 sticky 区(sticky 表头) |
+| 99 | 吸底操作栏(`footer-bar`:Wizard `step-actions`、确认页 `footer-actions`;低于页头 100,2026-11-03 由 50 升档) |
 | 100 | 页面 sticky 页头(`app-header`)、fixed 侧栏 |
 | 200 | 页内下拉浮层(`select-dropdown`、`zone-host-dropdown`) |
 | 300 | 页内 popover(密度设置、筛选面板等小型弹层) |
@@ -146,7 +147,7 @@
 | 07 §6.2 Token(`1060` / `2050`) | 废弃,→ **1100 / 2000** | 已修订(2026-10-30) |
 | 07 §4.5「Notification 低于强阻断弹窗」 | 以本表为准:2000 为全局最高 | 已修订(2026-10-30) |
 | 07 §3.1 / §4.2 遮罩色(`rgba(0,0,0,.45)` / `rgb(19,32,57)`) | 废弃,以 §4.1 `rgba(19,29,48,.45)` 为准 | 已修订(2026-10-30) |
-| 11-Wizard(`step-actions`) | 50 | 保持,已符合 |
+| 11-Wizard(`step-actions`) / 13-Confirm(`footer-actions`) | ~~50~~ → **99**(吸底操作栏档,低于页头 100) | 已修订(2026-11-03,对齐 OCP footer-bar 形态) |
 | 12-Drawer(mask / panel) | 900 / 901 | 保持,登记制收录 |
 
 ---

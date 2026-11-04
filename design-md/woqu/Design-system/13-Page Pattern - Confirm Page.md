@@ -27,17 +27,20 @@ Baseline instance:
 ## 2. Anatomy
 
 ```
-app-content (T-shape shell: header 48 + sidebar 192, per 02 §)
+app-content (T-shape shell: header 48 + sidebar 192, per 02 §; padding 16 24 88 — bottom 88 = footer-bar 64 + 24 clearance)
 ├─ breadcrumb        12px compact (04 §4.3): parent levels clickable → back to the list, current page N8/500
 ├─ page-header       ← back icon + title 24px/600 + refresh icon (spin+tooltip, 03 §2.4)
 │                    title = the OPERATION name (「移除集群」), overriding the menu-name sync rule
-├─ warning alert     full-width Alert (07 §4.1 Warning): numbered multi-line risk statement, NO close button
-├─ info cards ×N     white card (06 §4.8), each = section title 16px/600 + one body block:
-│   ├─ basic info    Descriptions grid 4 columns (label N6 / value N10, row-gap 16)
-│   ├─ entity table  read-only .data-table, NO sticky columns, zebra + pagination-bar (06 §4 / 04 §5)
-│   ├─ nested desc   sub-blocks with N1 header strip (44px, 14px/500) + 3-col desc rows in a N3-bordered body
-│   └─ decision row  label + Switch (the single configurable decision, e.g.「同步移除一体机」)
-└─ footer-actions    取消 (secondary) + 提交 (primary), in content flow, right-aligned
+├─ warning alert     full-width Alert (07 §4.1 Warning finalized spec): multi-line tier (.multi-line),
+│                    4px left strip, numbered lines, NO close button; margin-bottom 12px
+├─ info cards ×N     TWO card types (§3.4), stacked at 16px rhythm:
+│   ├─ field-display  basic-info card: title padding-top 20, NO divider, body top 0;
+│   │                Descriptions grid 4 cols (label N6 / value N10, column-gap 32 / row-gap 16) — 06 §3.5
+│   └─ standard      `.card-ruled`: title padding-top 16 + full-width 1px N3 divider, body top 20;
+│                ├─ entity table  read-only .data-table (thead #fff 46px), NO sticky columns, zebra + pagination-bar
+│                ├─ nested desc   ob-block: N1 head strip 46px + 3-col desc rows (column-gap 32) in N3 border
+│                └─ decision row  label + Switch (the single configurable decision, e.g.「同步移除一体机」)
+└─ footer-actions     docked footer-bar 64px (03 §2.9): 取消 + 提交 40px, right-aligned flush with Card edge
 ```
 
 DOM notes:
@@ -54,7 +57,7 @@ DOM notes:
 
 | Rule | Value / Reference |
 |---|---|
-| Specs | 04 §4 (14px standard / 12px compact); confirm pages use **compact 12px / line-height 20px**, margin-bottom 12px |
+| Specs | 04 §4 (14px standard / 12px compact); confirm pages use **compact 12px / line-height 18px** (04 §4.3), **margin-bottom 8px** (2026-11-03, within the 04 §4.6 range) |
 | Parents | clickable, N6, hover primary → navigate back to the list page |
 | Current page | the operation name, N8 / 500, not clickable |
 | Separator | `/`, N5, margin 0 8px |
@@ -64,7 +67,7 @@ DOM notes:
 
 | Rule | Value / Reference |
 |---|---|
-| Back icon | IconPark **1524739**, 16px, N8, hover primary; click → back to list (same as wizard page) |
+| Back icon | IconPark **1524739**, 16px, N8, hover primary; click → back to list (same as wizard page); **gap to title 16px** (wrap gap 8 + `margin-right: 8px`, keeping title↔refresh at 8) |
 | Title | 24px/32px **600** N10 — fixed to the operation name; **overrides the sidebar menu-name sync** (02 §2.4 applies to host pages, not operation pages) |
 | Refresh icon | 1282640, 14px, spin-until-done + body-level tooltip「刷新」(03 §2.4 interaction standard) |
 
@@ -73,28 +76,40 @@ DOM notes:
 | Rule | Value / Reference |
 |---|---|
 | Variant | **Warning** (07 §4.1): bg `--color-warning-bg`, 1px `--color-warning` border, radius 6 |
-| Layout | flex, icon (16px orange circle-!) top-aligned with line 1, gap 8; padding 8px 16px |
-| Copy | numbered multi-line statement (1、2、3、), 14px/22px N10, continuous lines (no inter-line gap) |
+| Layout | Full-width Warning Alert per **07 §4.1 (2026-11-03 finalized spec)** — flex icon + content, 4px left semantic strip, padding tiers (single-line / multi-line via the `.multi-line` modifier; this page's numbered warning is multi-line), icon-content gap, text color: all per the component spec |
+| Copy | numbered multi-line statement (1、2、3、), continuous lines (no inter-line gap) |
 | Close button | **none** — mandatory risk warning (07 §4.1: 强制性风险提示不应提供关闭按钮) |
 | Placement | full content width, first block under the page header; **alert → first card gap 12px** (alert carries `margin-bottom: 12px`), card-to-card rhythm stays 16px |
 
-### 3.4 Info cards
+### 3.4 Info cards — two card types (2026-11-03 定稿)
+
+Every card = `.card` (radius 8, shadow-1, per 06 §3.3) + one `.section-title` + one `.section-body`; cards stack at 16px. The **content type decides the card type**:
+
+| Card type | When | Section title | Section body | Implement |
+|---|---|---|---|---|
+| **Field-display 型** (basic info) | content is a Descriptions grid | padding **20px** 24px 16px, **NO divider** | **padding-top 0** (title's 16px bottom padding spaces it), sides/bottom 24 | `.basic-info-card`; grid per **06 §3.5 Basic Info Card** (global) |
+| **标准型** (everything else: entity table / nested desc blocks / decision Switch) | content is tables, sub-blocks, controls | padding **16px** 24px 16px + **full-width 1px N3 divider** (06 §3.3 section-title standard) | **padding-top 20px** (below the divider), sides/bottom 24 | `.card-ruled` |
+
+Shared: title 16px/24px **600** N10, sides 24px, title bottom padding 16px (both types).
+
+Blocks inside standard cards:
 
 | Block | Rule |
 |---|---|
-| Card + section title | `.card` (radius 8, shadow-1); title 16px/24px **600** N10, padding `24px 24px 16px`; body padding `0 24px 24px` |
-| Descriptions grid | `repeat(4, 1fr)`, column-gap 16, row-gap 16; item = label N6 + 8px + value N10, 14px/22px; **every child `min-width: 0`** (equal-width columns, no overflow — global grid rule) |
-| Entity table | `.data-table` standard visual (thead 46px N1/N8/400 + 1×14px dividers; rows 46px, zebra even-N1, hover L1, bottom borders only) — but **NO sticky columns / NO action column**: this is a read-only review table, not a list page (sticky/shadow machinery of 06 §4.7 does not apply). Column widths as % `<colgroup>` (`table-layout: fixed`) |
-| IP value chip | `.ip-tag`: inline-flex, height 24, padding 0 8, white bg + 1px N3 border, radius 4, 12px tabular text — marks network address values inside tables (business / intra-net IPs) while plain values (hostname, backup IP) stay as text, per the design file |
-| Nested desc block | `.ob-block`: 1px N3 border, radius 6, overflow hidden; header strip bg N1, 44px, 14px/500 N10, padding 0 16; body padding 20px 16px, row-gap 12; rows are `repeat(3, 1fr)` desc items (same label/value styles as the Descriptions grid); blocks stack at 16px |
+| Entity table | `.data-table` standard visual (thead **#ffffff** 46px→occupies 47, N8/400, 1×14px dividers **after each field column** — expand/checkbox control columns are exempt, 06 §4.4; rows 46px, zebra even-N1, hover L1, bottom borders only) — but **NO sticky columns / NO action column**: a read-only review table, not a list page (06 §4.7 machinery does not apply). Column widths as % `<colgroup>` (`table-layout: fixed`); all-white parent background is acceptable for tree variants (06 §4.4 tree-parent row rule) |
+| IP value chip | `.ip-tag`: inline-flex, **height 22 = td line-height**, `vertical-align: top` (keeps the 46px row standard — 06 §4.4 inline-flex rule), padding 0 8, white bg + 1px N3 border, radius 4, 12px tabular text — marks network address values (business / intra-net IPs) while plain values (hostname, backup IP) stay as text, per the design file |
+| Nested desc block | `.ob-block`: 1px N3 border, radius 6, overflow hidden; header strip bg N1, **46px**, 14px/500 N10, padding 0 16; body padding 20px 16px, row-gap 12; rows are `repeat(3, 1fr)` desc items, **column-gap 32** (same as the Descriptions grid); blocks stack at 16px |
 | Decision row | label 14px N10 + 8px + Switch 40×20 (off N4 / on P5, dot 16px, `.2s` transition — generalized from the pwd-modal strong-password Switch); row height 32px |
 
-### 3.5 Footer actions
+### 3.5 Footer actions — docked footer-bar (2026-11-03, per **03 §2.9 FooterBar** / OCP `ant-pro-footer-bar`)
 
 | Rule | Value / Reference |
 |---|---|
-| Buttons | 取消 (secondary) + 提交 (primary), 32px, gap 8px, **2-char letter-spacing applies** (03 §2.7) |
-| Placement | in content flow after the last card, right-aligned, padding-top 16px — **not docked** (the page is a one-screen review; docking is a wizard-page pattern, 11) |
+| Bar | `position: fixed; bottom: 0; left: 216px (content left edge; JS-synced `216 − scrollX` on body h-scroll); right: 0; height: 64px; padding: 0 24px; align-items: center` |
+| Surface | white + `backdrop-filter: blur(8px)`; **`box-shadow: var(--shadow-1-up)`** (Woqu standard up-shadow, replacing the OCP two-tier); **no top border**; **top corners follow the Card radius (8px 8px 0 0)** |
+| Layer | `z-index: 99` (09 §3.3 docked-action-bar tier, below page header 100) |
+| Buttons | 取消 (secondary) + 提交 (primary), **height 40px** (03 §2.3 large — primary page action, same as the wizard step-actions), gap 8px, right-aligned **flush with the Card right edge** (bar right = viewport edge; `padding-right` dynamically compensated by the content scrollbar width, per 03 §2.9), **2-char letter-spacing applies** (03 §2.7) |
+| Content clearance | page content bottom reserves **64 + 24** (app-content `padding-bottom: 88px`) so the last card is never covered |
 | Semantics | 取消 / back / breadcrumb parents all discard and return to the list; 提交 commits: success Message (07 §4.3) → return to the list page |
 
 ---
@@ -126,7 +141,9 @@ DOM notes:
 | Sticky columns / action column / th-filter in the review tables | Plain read-only `.data-table` visual, no list-page machinery (§3.4) |
 | Title follows the sidebar menu name | Title fixed to the operation name, overriding menu sync (§3.2) |
 | Close button on the mandatory warning alert | No close for mandatory risk statements (07 §4.1) |
-| Docked footer action bar | In-flow right-aligned actions (§3.5) |
+| In-flow (scrolling) footer actions | Docked footer-bar — fixed 64px, always reachable (§3.5 / 03 §2.9); a flow action bar scrolls out of view on long pages |
+| One uniform card style regardless of content | Two card types by content: field-display (no divider, body top 0) vs standard ruled (16px title + divider, body top 20) (§3.4) |
+| Fixed px table row heights or 24px IP chips breaking the 46px row | Row heights strictly 46/38 (06 §4.4), inline-flex children `vertical-align: top`, ip-tag 22px (§3.4) |
 | "Improving" placeholder data from the design file | Copy design-file placeholders verbatim (§4.2) |
 
 ---
@@ -134,22 +151,24 @@ DOM notes:
 ## 6. Acceptance Checklist
 
 **Shell & header**
-- [ ] Compact breadcrumb (12px/20px): parents clickable back to list, current N8/500
-- [ ] Back icon + fixed operation title 24px/600 + refresh spin/tooltip working
-- [ ] Shell identical to the host list page standard (tokens, scrollbar wildcard, toast, IconPark)
+- [ ] Compact breadcrumb (12px / line-height 18px / margin-bottom 8px): parents clickable back to list, current N8/500
+- [ ] Back icon + fixed operation title 24px/600 (back↔title gap 16px) + refresh spin/tooltip positioned relative to the icon (show-before-measure, HANDOFF trap 16)
+- [ ] Shell identical to the host list page standard (tokens, scrollbar wildcard, toast, IconPark, **no antialiased**)
 
 **Alert**
-- [ ] Warning alert full-width, numbered lines, icon top-aligned, no close button
+- [ ] Warning alert full-width per 07 §4.1 finalized spec: multi-line tier (12px 16px padding + left 20px for the 4px strip), icon↔content 12px, numbered lines N9, icon top-aligned, no close button, margin-bottom 12px
 
 **Info cards**
-- [ ] Section titles 16px/600, padding 24/24/16; card rhythm 16px
-- [ ] Descriptions 4-col grid, label N6 / value N10, children `min-width: 0`
-- [ ] Review tables: 46px thead N8/400 with dividers, zebra + hover, bottom borders, % colgroup, **no sticky columns**
-- [ ] IP chips 24px bordered; nested desc blocks bordered with N1 header strips
+- [ ] Card rhythm 16px; **two card types applied by content** (§3.4): field-display 20px title top / no divider / body top 0; standard ruled 16px title top + full-width 1px divider / body top 20
+- [ ] Descriptions grid per 06 §3.5: `repeat(N, 1fr)`, column-gap 32 / row-gap 16, label N6 / value N10, children `min-width: 0`
+- [ ] Review tables: thead **#ffffff** 46px(→47) N8/400, dividers after field columns (control columns exempt), rows 46px zebra + hover, bottom borders, % colgroup, **no sticky columns**
+- [ ] IP chips **22px** + vertical-align top; nested desc blocks: N1 head strip **46px**, rows column-gap **32**
 - [ ] Switch toggles with `aria-checked` sync; visual matches off-N4 / on-P5
 
-**Footer**
-- [ ] 取消/提交 right-aligned in flow, 2-char spacing applied
+**Footer (docked footer-bar, 03 §2.9)**
+- [ ] fixed bottom / left 216 / right 0 / height 64 / padding 0 24; white + blur(8px) + `shadow-1-up`; no top border; top corners 8px
+- [ ] 取消/提交 **40px**, right-aligned flush with Card right edge (scrollbar-compensated padding-right), 2-char spacing applied
+- [ ] Body h-scroll keeps bar aligned (`left = 216 − scrollX`); content clearance 64 + 24 present
 - [ ] All exit paths (back / breadcrumb / 取消) return to the list; 提交 → success toast → list
 
 **Entry**
@@ -159,6 +178,6 @@ DOM notes:
 
 ## 7. References
 
-- **Reference implementation**: `design-md/woqu/remove-cluster.html` (Figma 414-16114); verification `scroll-test/capture-remove-cluster.js` (entry navigation, structure, interactions, full-page screenshot); pixel comparison vs design file `scroll-test/render-remove-expanded.js` + `remove-cluster-expanded.png`.
-- **Component specs**: 04 §4 Breadcrumb, 07 §4.1 Alert, 06 §4 Table + §4.8 Card, 04 §5 Pagination, 03 §2.2 button disabled / §2.7 char-2 / §2.4 icon interaction, 07 §4.3 Message.
-- Related page patterns: `10-Page Pattern - List Page.md` (the host that launches it), `11-Page Pattern - Wizard Page.md` (multi-step creation — the confirm page is its destructive counterpart), `12-Page Pattern - Drawer Page.md` (in-context lightweight confirm alternative).
+- **Reference implementation**: `design-md/woqu/remove-cluster.html` (Figma 414-16114); verification `scroll-test/capture-remove-cluster.js` (44 assertions: entry navigation, structure, interactions, exit paths, full-page screenshot); pixel comparison vs design file `scroll-test/render-remove-expanded.js` + `remove-cluster-expanded.png`; footer-bar `scroll-test/footer-align-check.png`.
+- **Component specs**: **03 §2.9 FooterBar**(docked action bar)/ 03 §2.2 button disabled / §2.3 sizes / §2.7 char-2 / §2.4 icon interaction; 04 §4 Breadcrumb / §5 Pagination / §7.8.4 (navigation-scenario note); 06 §3.3 section-title standard / §3.5 Basic Info Card / §4.4 table row heights + inline-flex rule + tree-parent row / §4 Table; 07 §4.1 Alert (finalized spec) / §4.3 Message.
+- Related page patterns: `10-Page Pattern - List Page.md` (the host that launches it), `11-Page Pattern - Wizard Page.md` (multi-step creation — the confirm page is its destructive counterpart; same docked footer-bar), `12-Page Pattern - Drawer Page.md` (in-context lightweight confirm alternative).

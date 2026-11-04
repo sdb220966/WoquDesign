@@ -133,17 +133,17 @@
 
 ### 3.4 step-actions 底部操作栏
 
-组件规格见 04 §7.8.4，组合层要点：
+组件规格见 03 §2.9「底部操作栏 FooterBar」（2026-11-03 由 04 §7.8.4 升入组件层），组合层要点：
 
 | 项 | 值 |
 |---|---|
-| 定位 | `position: fixed; bottom: 0` 吸**视口**底部（不随内容滚动） |
-| 外观 | 白底、`border-top: 1px solid N3`、`box-shadow: shadow-1-up`、`z-index: 50`、`padding: 12px 24px` |
+| 定位 | `position: fixed; bottom: 0` 吸**视口**底部（不随内容滚动）；`left = 216`（内容左缘，对齐 OCP footer-bar）、`right: 0`、**高 64px**、`padding: 0 24px`、`align-items: center`（均见 03 §2.9） |
+| 外观 | 白底、`backdrop-filter: blur(8px)`、`box-shadow: shadow-1-up`、**无上边框**、上两角 8px 圆角、`z-index: 99`（09 §3.3 吸底操作栏档，2026-11-03 由 50 升档） |
 | 按钮排布 | 右对齐 `justify-content: flex-end; gap: 8px`：取消（默认）→ 下一步/提交（primary） |
 | 按钮尺寸 | 高 40px（03 §2.3 大按钮；向导主操作升为大按钮） |
 | 2 字按钮 | 「取 消」等 2 字文案加字距（03 §2.7；有背景区域按钮均适用） |
 | **脚本只绑定一次** | 向导 JS 必须在页面顶层绑定一次；**禁止**内嵌进列表实例的初始化函数——内嵌会随实例数双绑（症状：下一步一次跳两级、密码显隐点击互相抵消、吸底栏监听重复注册）。教训来自拆分前的 cluster-list 内嵌版 |
-| **横滚同步** | 页面有 body 级横滚时必须 JS 同步：`left = 192 - scrollX`（192 = 侧栏宽；公式见 04 §7.8.4），scroll/resize/进入视图时都调用 |
+| **横滚同步** | 页面有 body 级横滚时必须 JS 同步：`left = 216 - scrollX`（216 = 内容左缘 = 侧栏 192 + 24；公式见 03 §2.9），scroll/resize/进入视图时都调用 |
 | 步骤流转 | 非末步：取消 + 下一步；末步：取消 + 任务动词（提交 / 保存集群 / 确定） |
 | 提交中 | 主按钮 loading 态并禁用，防重复提交（07 §5.4） |
 | 内容让位 | `step-panes` `padding-bottom ≥ 64px`，防末行被吸底栏遮挡 |

@@ -221,6 +221,23 @@ document.querySelectorAll('.btn, .select-footer-btn').forEach(applyChar2);
 
 > 2026-10 定稿：曾因全局 `antialiased` 导致「表头 / 全页文字比参考页纤细」，已移除（实现见 `cluster-list.html` body 注释）。新增页面模板**不要复制**含该属性的全局样式。
 
+### 2.9 底部操作栏 FooterBar（2026-11-03，对齐 OCP `ant-pro-footer-bar`）
+
+吸底操作栏，承载页面级主操作（向导步骤按钮、确认页提交等）；跨页面模式复用（11 Wizard `step-actions` / 13 Confirm `footer-actions`），z-index 与横滚交互行为另见 09 §3.3 / §4。
+
+| 项 | 值 |
+|---|---|
+| 定位 | `position: fixed; bottom: 0; right: 0`；**`left = 216`（内容左缘 = 侧栏 192 + 24，与 OCP left 216 同构；不通栏，左侧从内容区起）** |
+| 尺寸 | **高 64px**（border-box）、`padding: 0 24px`、`align-items: center` |
+| 表面 | 白底 `#ffffff` + `backdrop-filter: blur(8px)`；**`box-shadow: var(--shadow-1-up)`**（Woqu 标准向上阴影，替代 OCP 同参两级投影）；**无上边框**（阴影即分隔）；**上两角 `border-radius: 8px 8px 0 0`（随 Card radius-lg），下两角贴视口底为直角** |
+| 层级 | `z-index: 99`（09 §3.3 吸底操作栏档，低于页头 100） |
+| 按钮 | 右对齐 `justify-content: flex-end; gap: 8px`；**高度 40px**（§2.3 大按钮，向导 / 确认页一致）；2 字文案字距按 §2.7 |
+| 右缘对齐 | 按钮组右缘 = Card 右侧边缘：**`padding-right = 24 + 内容容器纵向滚动条实测占宽`**（JS 动态：`offsetWidth − clientWidth`；经典滚动条占 10–12px、overlay 式为 0），不随滚动条样式漂移 |
+| 横滚同步 | body 横滚时 JS 同步 **`left = 216 − scrollX`**（scroll / resize / 进入视图均调用；fixed 不随文档横滚） |
+| 内容让位 | 页面内容底部预留 **64 + 24**（如 app-content `padding-bottom: 88px` 或向导 panes `padding-bottom ≥ 64px`），防末行被遮挡 |
+
+实现参考：`remove-cluster.html`（`.footer-actions`）、`create-cluster.html`（`.step-actions`）。
+
 ## 3. Icon 图标规范
 
 ### 3.1 设计目标

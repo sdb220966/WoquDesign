@@ -643,7 +643,7 @@
     /* 步骤内容 */
     .step-pane { display: none; }
     .step-pane.active { display: block; }
-    .step-actions { position: fixed; bottom: 0; left: 192px; right: 0; z-index: 50; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px; border-top: 1px solid var(--color-neutral-3); background: #ffffff; box-shadow: var(--shadow-1-up); }
+    .step-actions { position: fixed; bottom: 0; left: 216px; right: 0; z-index: 99; height: 64px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 24px; background: #ffffff; backdrop-filter: blur(8px); box-shadow: var(--shadow-1-up); }
     .step-actions[hidden] { display: none; }
     .step-actions .btn { height: 40px; }
     .step-empty { padding: 64px 24px; text-align: center; color: var(--color-neutral-6); font-size: 14px; }
@@ -1969,7 +1969,7 @@
       const backToList = () => { window.location.href = 'cluster-list.html'; };
       if (pageBackIcon) pageBackIcon.addEventListener('click', backToList);
       // step-actions 横向跟随:position:fixed 不随 body 横滚,用 JS 同步 left (04-Navigation.md §7.8.4)
-      const syncStepActionsLeft = () => { if (sab) sab.style.left = (192 - window.scrollX) + 'px'; };
+      const syncStepActionsLeft = () => { if (sab) sab.style.left = (216 - window.scrollX) + 'px'; };
       syncStepActionsLeft();
       window.addEventListener('scroll', syncStepActionsLeft, { passive: true });
       window.addEventListener('resize', syncStepActionsLeft);

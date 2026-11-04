@@ -312,21 +312,22 @@
     ========================================================= */
     .app-content {
       grid-area: content;
-      padding: 16px 24px 24px 24px;
+      padding: 16px 24px 88px 24px; /* 底 88 = 吸底操作栏 64 + 24 呼吸,防末卡被遮挡 */
       overflow: auto;
     }
 
     /* =========================================================
        Breadcrumb 面包屑  ·  04-Navigation.md §4
-       紧凑 12px(设计稿 414-16114):父级链接 N6 可点回列表(hover 主色),
-       当前页 N8/500 不可点,分隔符「/」N5,左右间距 8px。
+       12px / 行高 18px(04 §4.3 紧凑档定稿落地);与页头间距 8px(04 §4.6 区间内);
+       父级链接 N6 可点回列表(hover 主色),当前页 N8/500 不可点,
+       分隔符「/」N5,左右间距 8px。
     ========================================================= */
     .breadcrumb {
       display: flex;
       align-items: center;
       font-size: 12px;
-      line-height: 20px;
-      margin-bottom: 12px;
+      line-height: 18px;
+      margin-bottom: 8px;
     }
     .breadcrumb .crumb-link { color: var(--color-neutral-6); cursor: pointer; transition: color .15s ease; }
     .breadcrumb .crumb-link:hover { color: var(--color-primary-5); }
@@ -351,6 +352,8 @@
     }
     .page-title-wrap { display: flex; align-items: center; gap: 8px; }
     .page-back-icon { color: var(--color-neutral-8); cursor: pointer; display: inline-flex; transition: color .15s ease; }
+    /* 箭头 ↔ 标题 16px = wrap gap 8 + margin-right 8(标题↔刷新图标仍为 gap 8;同 create-cluster 先例) */
+    .page-back-icon { margin-right: 8px; }
     .page-back-icon:hover { color: var(--color-primary-5); }
     .page-title-icon {
       font-size: 14px;
@@ -468,23 +471,48 @@
       font-weight: 600;
       color: var(--color-neutral-10);
     }
-    .section-body { padding: 0 24px 24px; }
+    .section-body { padding: 24px; }
+    /* 基本信息卡特例:标题距卡顶 20px;body 顶部不加 24(由标题 padding-bottom 16 承担) */
+    .basic-info-card .section-title { padding-top: 20px; }
+    .basic-info-card .section-body { padding-top: 0; }
+    /* 标准 section-title(2026-11-03):除字段展示型卡片(基本信息,20px 顶/无分割线)外,
+       所有卡片标题 = padding 16px 24px 16px + 通栏 1px N3 分割线 */
+    .card-ruled > .section-title {
+      padding-top: 16px;
+      border-bottom: 1px solid var(--color-neutral-3);
+    }
+    /* 标准型卡片 body:顶部 20(距分割线),左右底 24 */
+    .card-ruled > .section-body { padding-top: 20px; }
 
     /* =========================================================
        Alert 警告提示(Warning)·  07-Feedback Components.md §4.1
-       设计稿 414-16114:浅橙底 + warning 色描边,圆角 6,
-       圆形感叹图标(16px)首行对齐 + 3 条编号说明(14px/22px 连续排布)。
+       浅橙底 + warning 色描边,圆角 6,圆形感叹图标(16px)首行对齐;
+       padding 分档(2026-11-03 定稿):单行 8px 16px / 多行 12px 16px(.multi-line);
+       左侧 4px 语义提示条(::before,absolute 不参与 flex 布局,左缘随容器圆角);
+       内容文字 N8(次级文字色,2026-11-03 定稿)。
     ========================================================= */
     .alert-warning {
+      position: relative;
       display: flex;
       align-items: flex-start;
-      gap: 8px;
-      padding: 8px 16px;
+      gap: 12px; /* 图标 ↔ 内容 12px(2026-11-03 定稿) */
+      padding: 8px 16px 8px 20px; /* 左 20 = 让位 4px 提示条后内容距线 16,与右侧对称 */
       margin-bottom: 12px;
       background: var(--color-warning-bg);
       border: 1px solid var(--color-warning);
       border-radius: var(--radius-md);
     }
+    .alert-warning::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--color-warning);
+      border-radius: 6px 0 0 6px;
+    }
+    /* 多行内容档:上下 padding 提到 12px(左右继承基类 16 / 20);内容文字 N9 */
+    .alert-warning.multi-line { padding-top: 12px; padding-bottom: 12px; }
+    .alert-warning.multi-line .alert-content { color: var(--color-neutral-9); }
     .alert-warning .alert-icon {
       font-size: 16px;
       margin-top: 3px;
@@ -495,7 +523,7 @@
     .alert-warning .alert-content {
       font-size: 14px;
       line-height: 22px;
-      color: var(--color-neutral-10);
+      color: var(--color-neutral-8);
     }
 
     /* =========================================================
@@ -506,7 +534,7 @@
     .desc-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      column-gap: 16px;
+      column-gap: 32px; /* desc-item 左右间距 32(2026-11-03 定稿) */
       row-gap: 16px;
     }
     .desc-item { display: flex; gap: 8px; font-size: 14px; line-height: 22px; min-width: 0; }
@@ -515,12 +543,14 @@
 
     /* =========================================================
        IP 描边值(主机/交换机列表中的 IP 框)· 设计稿 414-16114
-       白底 + N3 描边 + radius-sm,高 24,padding 0 8,12px 等宽数字。
+       白底 + N3 描边 + radius-sm,高 22(= td line-height,保证行高 46 不被撑高),
+       vertical-align: top(inline-flex 盒高=line-height 时唯一不撑行盒的对齐方式),
+       padding 0 8,12px 等宽数字。
     ========================================================= */
     .ip-tag {
       display: inline-flex;
       align-items: center;
-      height: 24px;
+      height: 22px;
       padding: 0 8px;
       background: #fff;
       border: 1px solid var(--color-neutral-3);
@@ -529,6 +559,7 @@
       line-height: 1;
       color: var(--color-neutral-10);
       white-space: nowrap;
+      vertical-align: top;
     }
 
     /* =========================================================
@@ -543,7 +574,7 @@
     }
     .ob-block + .ob-block { margin-top: 16px; }
     .ob-block-head {
-      height: 44px;
+      height: 46px;
       display: flex;
       align-items: center;
       padding: 0 16px;
@@ -556,7 +587,7 @@
     .ob-block-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      column-gap: 16px;
+      column-gap: 32px; /* ob-item 左右间距 32(2026-11-03,同 desc-grid 列距) */
       row-gap: 8px;
     }
     .ob-item { display: flex; gap: 8px; font-size: 14px; line-height: 22px; min-width: 0; }
@@ -620,7 +651,9 @@
       border-bottom: 1px solid var(--color-neutral-3);
       white-space: nowrap;
     }
-    .data-table thead th:not(:last-child):not(:first-child)::after {
+    /* 表头竖分割线:每个字段列后面(最后一列除外);
+       前置控件列(展开 th-expand / checkbox)自身无线——线从第一个字段后面开始(2026-11-03) */
+    .data-table thead th:not(:last-child)::after {
       content: '';
       position: absolute;
       right: 0;
@@ -630,6 +663,8 @@
       height: 14px;
       background: #c7cdd8;
     }
+    .data-table thead th.th-expand::after,
+    .data-table thead th:has(> input.checkbox)::after { content: none; }
     .data-table tbody tr { transition: background .15s ease; }
     .data-table tbody tr:hover { background: var(--color-primary-1); }
     .data-table tbody td {
@@ -780,14 +815,32 @@
     }
 
     /* =========================================================
-       页面底部操作区(取消 / 提交):流内右对齐,设计稿 414-16114
+       页面底部操作区(取消 / 提交)· 吸底 footer-bar(2026-11-03 对齐 OCP ant-pro-footer-bar)
+       fixed:left = 内容左缘(侧栏 192 + 24 = 216,JS 横滚同步),right 0;
+       高 64(border-box)+ padding 0 24 + align center;白底 + blur(8px);
+       投影用 Woqu 标准 --shadow-1-up(替代 OCP 两级上投影);无上边框;
+       z-index 99(09 登记档:低于页头 100、抽屉 901)。
     ========================================================= */
     .footer-actions {
+      position: fixed;
+      left: 216px;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      padding: 0 24px;
+      background: #fff;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-1-up);
+      /* 背景上两角随 Card 倒角(radius-lg 8px),下两角贴视口底为直角 */
+      border-radius: 8px 8px 0 0;
       display: flex;
       justify-content: flex-end;
+      align-items: center;
       gap: 8px;
-      padding: 16px 0 0;
+      z-index: 99;
     }
+    /* 底部主操作升大按钮(03 §2.3):40px,同向导 step-actions */
+    .footer-actions .btn { height: 40px; }
 
     /* =========================================================
        Message Toast  ·  07-Feedback.md (Message)
@@ -1006,7 +1059,7 @@
       </div>
 
       <!-- Warning Alert:移除风险说明(07 §4.1,强制性风险提示无关闭按钮) -->
-      <div class="alert-warning">
+      <div class="alert-warning multi-line">
         <span class="alert-icon ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="8" fill="#ffa21a"/><rect x="7.25" y="3.6" width="1.5" height="6" rx="0.75" fill="#fff"/><rect x="7.25" y="11" width="1.5" height="1.5" rx="0.75" fill="#fff"/></svg>'></span>
         <div class="alert-content">
           <div>1、您即将移除该集群的配置信息，该操作无法回退，请谨慎操作。</div>
@@ -1016,7 +1069,7 @@
       </div>
 
       <!-- 基本信息卡(Descriptions 描述列表) -->
-      <div class="card">
+      <div class="card basic-info-card">
         <div class="section-title">基本信息</div>
         <div class="section-body">
           <div class="desc-grid">
@@ -1033,7 +1086,7 @@
       </div>
 
       <!-- 主机列表卡 -->
-      <div class="card">
+      <div class="card card-ruled">
         <div class="section-title">主机列表</div>
         <div class="table-wrap">
           <table class="data-table host-table">
@@ -1078,7 +1131,7 @@
       </div>
 
       <!-- OB集群信息卡(嵌套描述块) -->
-      <div class="card">
+      <div class="card card-ruled">
         <div class="section-title">OB集群信息</div>
         <div class="section-body">
           <div class="ob-block">
@@ -1108,7 +1161,7 @@
       </div>
 
       <!-- 交换机列表卡 -->
-      <div class="card">
+      <div class="card card-ruled">
         <div class="section-title">交换机列表</div>
         <div class="table-wrap">
           <table class="data-table switch-table">
@@ -1152,7 +1205,7 @@
       </div>
 
       <!-- 一体机配置卡(Switch) -->
-      <div class="card">
+      <div class="card card-ruled">
         <div class="section-title">一体机配置</div>
         <div class="section-body">
           <div class="woq-switch-row">
@@ -1353,21 +1406,41 @@
         el.addEventListener('click', backToList);
       });
 
+      // 吸底操作栏对齐同步:① left = 216 − scrollX(fixed 不随 body 横滚,04 §7.8.4);
+      // ② padding-right = 24 + app-content 纵向滚动条占宽(卡片右缘因滚动条左移,
+      //    fixed bar 贴视口右需补偿,否则按钮超出卡片右缘;窗口尺寸变化时重算)
+      const footerBar = document.querySelector('.footer-actions');
+      if (footerBar) {
+        const contentEl = document.querySelector('.app-content');
+        const syncFooterInset = () => {
+          footerBar.style.left = (216 - window.scrollX) + 'px';
+          const barW = contentEl.offsetWidth - contentEl.clientWidth;
+          footerBar.style.paddingRight = (24 + barW) + 'px';
+        };
+        syncFooterInset();
+        window.addEventListener('scroll', syncFooterInset, { passive: true });
+        window.addEventListener('resize', syncFooterInset);
+      }
+
       // 标题刷新图标(03 §2.4 操作类图标交互:hover P5 + tooltip、点击 spin 至刷新完成)
+      // tooltip 相对触发图标定位:先显示再量再定位(display:none 时 offsetWidth/Height 为 0,先量后显会错位)
       const titleIcon = document.querySelector('.page-title-icon');
       const tip = document.getElementById('page-title-tip');
       if (titleIcon && tip) {
         const showTip = () => {
           if (titleIcon.classList.contains('spinning')) return;
-          const r = titleIcon.getBoundingClientRect();
           tip.textContent = '刷新';
-          tip.style.left = Math.max(8, r.left + r.width / 2 - tip.offsetWidth / 2) + 'px';
-          tip.style.top = (r.top - tip.offsetHeight - 8) + 'px';
-          tip.style.setProperty('--tip-arrow-left', Math.min(tip.offsetWidth - 12, Math.max(8, r.left + r.width / 2 - parseFloat(tip.style.left))) + 'px');
-          tip.classList.add('show');
+          tip.classList.add('show'); // 先显示,尺寸才可量
+          const r = titleIcon.getBoundingClientRect();
+          const left = r.left + r.width / 2 - tip.offsetWidth / 2;
+          tip.style.top = (r.top - tip.offsetHeight - 8) + 'px'; // 图标上方 8px(06 §7.3)
+          tip.style.left = left + 'px';
+          // 箭头水平位置随图标中心(钳制在气泡内,边距 8px)
+          const arrowX = Math.max(8, Math.min(r.left + r.width / 2 - left - 4, tip.offsetWidth - 16));
+          tip.style.setProperty('--tip-arrow-left', arrowX + 'px');
         };
         const hideTip = () => tip.classList.remove('show');
-        titleIcon.addEventListener('mouseenter', () => setTimeout(showTip, 100));
+        titleIcon.addEventListener('mouseenter', showTip);
         titleIcon.addEventListener('mouseleave', hideTip);
         titleIcon.addEventListener('click', () => {
           if (titleIcon.classList.contains('spinning')) return;
