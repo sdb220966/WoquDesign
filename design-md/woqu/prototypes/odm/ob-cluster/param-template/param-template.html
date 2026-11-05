@@ -257,6 +257,7 @@
       border-radius: var(--radius-md);
       transition: all .15s ease;
     }
+    .menu-item[data-href] { cursor: pointer; }
     .menu-item:hover {
       background-image: linear-gradient(to right, #e3e7ed, #f3f6fc), linear-gradient(90deg, #c7cdd8, #f3f6fc);
       background-clip: padding-box, border-box;
@@ -1674,6 +1675,65 @@
     }
 
     /* Density popover */
+
+    /* =========================================================
+       Modal 弹窗(07 §4.4):居中遮罩弹窗、✕ 右上关闭、footer 右对齐
+       (结构/规格与 cluster-list「修改密码」Modal 同款;本页用于「修改模板名称」Figma 450-28495)
+    ========================================================= */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(19, 32, 57, .45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .modal-mask.show { opacity: 1; pointer-events: auto; }
+    .modal {
+      position: fixed;
+      left: 50%;
+      top: 100px; /* 距页面顶部固定 100px(07 §4.4):水平居中、垂直定距 */
+      z-index: 1001;
+      width: 480px; /* 本页弹窗定宽 480(07 §4.4 简单确认档 380–520;基础类即本页唯一 Modal,多档时引入宽度修饰类) */
+      transform: translate(-50%, -8px) scale(.96);
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-3-down);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .modal.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
+    .modal-header { height: 56px; display: flex; align-items: center; padding: 0 16px 0 24px; }
+    .modal-header .drawer-title { flex: 1; padding-right: 28px; } /* 让出右上关闭图标热区 */
+    /* 关闭图标:absolute 距右上各 12px(07 §4.4 关闭图标全局标准);24×24 热区不变 */
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 14px; /* svg 尺寸 14(1em 机制) */
+    }
+    .modal-body { padding: 0 24px 8px; }
+    .modal-field { margin-bottom: 20px; }
+    .modal-field .drawer-label { margin-bottom: 8px; }
+    .modal-field .input { width: 100%; min-width: 0; }
+    /* 输入框字数计数(设计稿 450-28495:输入框右下「N / 40」):12px/20px 行高、N6,
+       上间距 4px 与 form hint 标准一致 */
+    .modal-input-count {
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 20px;
+      color: var(--color-neutral-6);
+      text-align: right;
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 0 24px 20px; }
+    .modal .input:disabled {
+      background: var(--color-neutral-2);
+      border-color: var(--color-neutral-3);
+      color: var(--color-neutral-5);
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -1720,12 +1780,12 @@
           <i class="ip-icon menu-icon icon-sel" data-ip="1622965" data-ip-size="18" data-ip-mode="raw"></i>
           概览
         </div>
-        <div class="menu-item active">
+        <div class="menu-item active" data-href="../cluster-list/cluster-list.html">
           <i class="ip-icon menu-icon icon-def" data-ip="1269515" data-ip-size="18" data-ip-mode="raw"></i>
           <i class="ip-icon menu-icon icon-sel" data-ip="1622928" data-ip-size="18" data-ip-mode="raw"></i>
           OB 集群
         </div>
-        <div class="menu-item">
+        <div class="menu-item" data-href="../../ob-tenant/ob-tenant.html">
           <i class="ip-icon menu-icon icon-def" data-ip="1269516" data-ip-size="18" data-ip-mode="raw"></i>
           <i class="ip-icon menu-icon icon-sel" data-ip="1622942" data-ip-size="18" data-ip-mode="raw"></i>
           OB 租户
@@ -1788,7 +1848,7 @@
         </div>
         <div class="menu-sub">
           <div class="menu-item sub-item">告警详情</div>
-          <div class="menu-item sub-item">告警配置</div>
+          <div class="menu-item sub-item" data-href="../../alert-center/create-alert-rule.html">告警配置</div>
           <div class="menu-item sub-item">告警收发</div>
         </div>
         <div class="menu-item">
@@ -1854,8 +1914,8 @@
       <!-- 列表视图(默认显示) -->
       <div class="view-list" id="view-list">
       <div class="tab-nav">
-        <div class="tab-item active" data-tab="params">集群参数模板</div>
         <div class="tab-item" data-href="../cluster-list/cluster-list.html">集群列表</div>
+        <div class="tab-item active" data-tab="params">集群参数模板</div>
       </div>
 
 
@@ -2111,7 +2171,30 @@
     </div>
   </aside>
 
-  <!-- 修改密码 Modal(07 §4.4:居中遮罩弹窗 420、✕ 右上、footer 右对齐;主列表行操作「修改密码」触发) -->
+  <!-- 修改模板名称 Modal(07 §4.4:居中遮罩弹窗 480、✕ 右上、footer 右对齐;Figma 450-28495;
+       触发:模板名称单元格 ✎ 修改图标,原 rename toast 交互升级为弹窗;maxlength 40 + 右下计数) -->
+  <div class="modal-mask" id="rename-modal-mask"></div>
+  <div class="modal" id="rename-modal" role="dialog" aria-modal="true" aria-label="修改模板名称">
+    <div class="modal-header">
+      <span class="drawer-title">修改模板名称</span>
+      <span class="drawer-close modal-close ip-icon" data-ip="Close" data-ip-size="14" title="关闭"
+            data-ip-svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="14" height="14"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>'></span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <div class="drawer-label">模板名称</div>
+        <input type="text" class="input js-rename-name" placeholder="请输入模板名称" maxlength="40" />
+        <div class="modal-input-count"><span class="js-rename-count">0</span> / 40</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn js-rename-cancel">取消</button>
+      <button type="button" class="btn btn-primary js-rename-confirm">确定</button>
+    </div>
+  </div>
+
+  <!-- 页面标题刷新按钮 tooltip(body 根层 portal,fixed z 1200 高于抽屉/Modal,上方 8px 水平居中;
+       spin 期间隐藏。规格与动效见 .page-title-tip 注释) -->
   <span class="page-title-tip" id="page-title-tip">刷新</span>
 
   <!-- 表单 label 帮助图标 Tooltip(body 根层 portal,z 1200 高于抽屉/Modal,09 §3.2;
@@ -2228,6 +2311,12 @@
       const initialTitle = pageTitle.textContent.trim();
       document.querySelectorAll('.app-sidebar .menu-item').forEach(item => {
         if (item.classList.contains('has-sub')) return;
+        // 配置 data-href 的菜单项 = 跳转到对应模块页面(「OB 集群」→ 集群列表 /「OB 租户」/「告警配置」→ 告警中心);
+        // 跳转型菜单不做本页 active 切换(离开当前页,目标页自带高亮);cursor 由 CSS 提供
+        if (item.dataset.href) {
+          item.addEventListener('click', () => { window.location.href = item.dataset.href; });
+          return;
+        }
         item.addEventListener('click', e => {
           e.stopPropagation();
           document.querySelectorAll('.app-sidebar .menu-item').forEach(i => i.classList.remove('active'));
@@ -2426,7 +2515,7 @@
         const sel = state.selected.has(t.id) ? 'selected' : '';
         return '<tr class="' + sel + '" data-id="' + t.id + '">' +
           '<td><input type="checkbox" class="checkbox row-check" data-id="' + t.id + '" ' + checked + ' /></td>' +
-          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + t.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改" data-param-action="rename"></span></div><div class="cell-cluster-meta-row"><span class="meta">' + t.id + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制模板 ID" data-param-action="copy-id" data-id="' + t.id + '"></span></div></div></td>' +
+          '<td><div class="cell-cluster"><div class="cell-cluster-name-row"><span class="name">' + t.name + '</span><span class="ip-icon cell-cluster-edit" data-ip="1263570" data-ip-size="14" title="修改" data-param-action="rename" data-id="' + t.id + '"></span></div><div class="cell-cluster-meta-row"><span class="meta">' + t.id + '</span><span class="ip-icon cell-cluster-copy" data-ip="1263572" data-ip-size="14" title="复制模板 ID" data-param-action="copy-id" data-id="' + t.id + '"></span></div></div></td>' +
           '<td>' + t.version + '</td>' +
           '<td>' + t.type + '</td>' +
           '<td>' + t.params + '</td>' +
@@ -2664,7 +2753,7 @@
         if (!btn) return;
         if (btn.dataset.paramAction === 'copy') { if (drawerApi) drawerApi.open('copy'); return; }
         if (btn.dataset.paramAction === 'apply') { if (drawerApi && drawerApi.openApply) drawerApi.openApply(btn.dataset.id); return; }
-        if (btn.dataset.paramAction === 'rename') showToast('success', '重命名(演示)');
+        if (btn.dataset.paramAction === 'rename') { if (renameModalApi) renameModalApi.open(btn.dataset.id); return; }
         // 复制图标:真实写入剪贴板(file:// 等无 clipboard 权限时降级 execCommand,toast 语义不变)
         if (btn.dataset.paramAction === 'copy-id') {
           const id = btn.dataset.id || '';
@@ -3049,6 +3138,55 @@
           const source = templates.find(t => t.id === sourceId) || null;
           openApply(source);
         };
+      })();
+
+      // ---- 修改模板名称 Modal(07 §4.4:居中弹窗 480、✕ 右上 12px、footer 右对齐;Figma 450-28495)----
+      // 触发:名称单元格 ✎ 图标(原 rename toast 升级为弹窗);预填当前名称,maxlength 40 + 右下计数;
+      // 空值校验与新建抽屉同款(warning + focus);关闭三路径(✕/遮罩/Esc)。
+      let renameModalApi = null;
+      (function setupRenameModal() {
+        const modal = document.getElementById('rename-modal');
+        const mask = document.getElementById('rename-modal-mask');
+        if (!modal || !mask) return;
+        const nameInput = modal.querySelector('.js-rename-name');
+        const countEl = modal.querySelector('.js-rename-count');
+        let renameId = null;
+
+        function syncCount() { countEl.textContent = String(nameInput.value.length); }
+        function setOpen(v) {
+          mask.classList.toggle('show', v);
+          modal.classList.toggle('show', v);
+        }
+        function openRename(id) {
+          const source = templates.find(t => t.id === id);
+          if (!source) return;
+          renameId = source.id;
+          nameInput.value = source.name || '';
+          syncCount();
+          setOpen(true);
+          nameInput.focus();
+          nameInput.select();
+        }
+        function closeRename() { setOpen(false); }
+        // 关闭路径:✕ / 取消 / 遮罩 / Esc(Modal 开时不与抽屉 Esc 冲突:抽屉各自判断自身 open)
+        modal.querySelector('.modal-close').addEventListener('click', closeRename);
+        modal.querySelector('.js-rename-cancel').addEventListener('click', closeRename);
+        mask.addEventListener('click', closeRename);
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && modal.classList.contains('show')) closeRename();
+        });
+        nameInput.addEventListener('input', syncCount);
+        // 确定:空值校验(与新建抽屉一致)→ 写回 templates + 重渲染 + toast
+        modal.querySelector('.js-rename-confirm').addEventListener('click', () => {
+          const name = nameInput.value.trim();
+          if (!name) { showToast('warning', '请输入模板名称'); nameInput.focus(); return; }
+          const target = templates.find(t => t.id === renameId);
+          if (target) target.name = name;
+          closeRename();
+          render();
+          showToast('success', '修改成功');
+        });
+        renameModalApi = { open: openRename };
       })();
 
       render();

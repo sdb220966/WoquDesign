@@ -59,6 +59,20 @@
 | 23 | [23-Page Pattern - Confirm Page.md](./20-page-patterns/23-Page%20Pattern%20-%20Confirm%20Page.md) | 页面模板:高危操作确认页(面包屑/描述列表/只读实体表/决策开关/底部提交,组件规格引用 04 §4 / 07 §4.1 / 06 §4) | ✅ 已完成 | `@TBD` |
 | 24 | [24-Page Pattern - Form Page.md](./20-page-patterns/24-Page%20Pattern%20-%20Form%20Page.md) | 页面模板:单页创建(无步骤条整页表单;分区栅格/字段级标准引用 05/吸底操作栏引用 03 §2.9/形态选择指引 §1.2;参考实现 `prototypes/odm/alert-center/create-alert-rule.html`) | ✅ 已完成 | `@TBD` |
 
+### 2.3 无设计稿生成流程(生成描述模板体系)
+
+已定稿的三个页面模板在文末附「附录 A:XX页生成描述模板」——新页面**无需设计稿**,按模板以文字描述即可生成:
+
+| 页型 | 模板所在(附录 A) | 参考实现(壳层拷贝源) | 填写示例 |
+|------|-------------------|----------------------|----------|
+| 列表页 | [20 号附录A](./20-page-patterns/20-Page%20Pattern%20-%20List%20Page.md) | `cluster-list.html` | 附录A 内嵌「集群列表」节选 |
+| 向导页 | [21 号附录A](./20-page-patterns/21-Page%20Pattern%20-%20Wizard%20Page.md) | `create-cluster.html` | 附录A 内嵌「创建集群」节选 |
+| 确认页 | [23 号附录A](./20-page-patterns/23-Page%20Pattern%20-%20Confirm%20Page.md) | `remove-cluster.html` | 附录A 内嵌「移除集群」节选 |
+
+**流程**:① 按内容形态选页型(列表 / 分步创建 / 高危确认 / 抽屉表单 22 / 单页创建 24)→ 复制对应附录 A 模板;② 逐段填写(`〔 〕`为填写位,缺省项自动走该规范默认值,只写与标准的差异);③ 末段「差异声明」显式列出与标准的偏差(缺省=无);④ 将描述交给生成会话,执行附录末统一四步流程(读规范 → 壳层拷贝参考实现 → 复用既有基建 → Playwright 冒烟)。
+
+> 三份模板共用同一骨架(1. 页面 → 页型主体段 → 操作与反馈 → 差异声明)、同一缺省值符号(`〔缺省:…〕`)与同一类型枚举口径。22-Drawer / 24-Form 暂无附录模板,待基线沉淀后按同一骨架补齐。
+
 其他文档:[Woqu-Design-System-开发分享.md](./Woqu-Design-System-开发分享.md) — 给开发同事的介绍文档(why & how)。
 
 > Owner 列的 `@TBD` 请在团队分工会上填入 GitHub/GitLab 用户名。

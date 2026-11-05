@@ -287,7 +287,7 @@ Modal 用于需要打断当前流程的确认、表单、详情和风险决策�
 | 删除实例 | Modal，要求明确确认 |
 | 批量停用账号 | Modal，说明影响范围 |
 | 创建轻量规则 | Modal 表单 |
-| 集群列表-修改密码 | 420px Modal（行操作触发；只读对象 + radio + 密码显隐眼睛 + 强密码 Switch；footer 右对齐；Switch 控件行 32px 与其他字段一致，footer 距内容 28px、无 padding-top，padding-bottom 20px） |
+| 集群列表-修改密码 | 480px Modal（行操作触发；只读对象 + radio + 密码显隐眼睛 + 强密码 Switch；footer 右对齐；Switch 控件行 32px 与其他字段一致，footer 距内容 28px、无 padding-top，padding-bottom 20px） |
 | 查看错误详情 | Modal 或 Drawer，根据是否阻断判断 |
 
 ### 4.5 Notification 通知提醒框

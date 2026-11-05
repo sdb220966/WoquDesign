@@ -257,6 +257,7 @@
       border-radius: var(--radius-md);
       transition: all .15s ease;
     }
+    .menu-item[data-href] { cursor: pointer; }
     .menu-item:hover {
       background-image: linear-gradient(to right, #e3e7ed, #f3f6fc), linear-gradient(90deg, #c7cdd8, #f3f6fc);
       background-clip: padding-box, border-box;
@@ -1979,7 +1980,7 @@
           <i class="ip-icon menu-icon icon-sel" data-ip="1622965" data-ip-size="18" data-ip-mode="raw"></i>
           概览
         </div>
-        <div class="menu-item">
+        <div class="menu-item" data-href="../ob-cluster/cluster-list/cluster-list.html">
           <i class="ip-icon menu-icon icon-def" data-ip="1269515" data-ip-size="18" data-ip-mode="raw"></i>
           <i class="ip-icon menu-icon icon-sel" data-ip="1622928" data-ip-size="18" data-ip-mode="raw"></i>
           OB 集群
@@ -2047,7 +2048,7 @@
         </div>
         <div class="menu-sub">
           <div class="menu-item sub-item">告警详情</div>
-          <div class="menu-item sub-item">告警配置</div>
+          <div class="menu-item sub-item" data-href="../alert-center/create-alert-rule.html">告警配置</div>
           <div class="menu-item sub-item">告警收发</div>
         </div>
         <div class="menu-item">
@@ -2651,6 +2652,12 @@
       const initialTitle = pageTitle.textContent.trim();
       document.querySelectorAll('.app-sidebar .menu-item').forEach(item => {
         if (item.classList.contains('has-sub')) return;
+        // 配置 data-href 的菜单项 = 跳转到对应模块页面(「OB 集群」「OB 租户」/「告警配置」→ 告警中心);
+        // 跳转型菜单不做本页 active 切换(离开当前页,目标页自带高亮);cursor 由 CSS 提供
+        if (item.dataset.href) {
+          item.addEventListener('click', () => { window.location.href = item.dataset.href; });
+          return;
+        }
         item.addEventListener('click', e => {
           e.stopPropagation();
           document.querySelectorAll('.app-sidebar .menu-item').forEach(i => i.classList.remove('active'));

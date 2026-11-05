@@ -276,9 +276,9 @@
 【向导页生成描述】
 
 1. 页面
-- 向导任务名:〔如:创建集群〕(页头标题「任务名」+ 步骤条)
-- 入口:〔来源列表页 + 按钮名〕〔缺省:cluster-list.html「创建集群」按钮跳转〕
-- 壳层:〔缺省:拷贝 create-cluster.html 最新壳层(header/sidebar/token/滚动条/toast/IconPark/全局 JS),替换步骤内容〕
+- 向导任务名:〔如:创建集群〕(页头标题「任务名」+ 返回箭头 + 步骤条,§3.1)
+- 入口:〔来源列表页 + 按钮名〕〔缺省:来源列表页 filter-bar 右侧「创建 X」主按钮,location.href 跳转(§3.1)〕
+- 壳层:〔缺省:按文末生成流程拷贝参考实现最新壳层(header/sidebar/token/滚动条/toast/IconPark/全局 JS),替换步骤内容〕
 
 2. 步骤(按顺序,每步一节;步骤数 2–6,动宾命名)
 - 步骤 1 名称:〔如:选择一体机〕
@@ -288,7 +288,7 @@
       - label:〔控件类型〕〔必填?〕〔默认值/占位〕〔宽:1/3 列|整行|指定位〕
         类型可选:文本 | 下拉(选项:…)| 数字步进(单位?)| 开关(默认 on/off)|
         radio(选项:…)| checkbox | 密码(显隐)| 端口标签组 | 多标签选择
-      - 帮助说明:〔具体文案 | 缺省:Popover=label+详细介绍 | 无〕
+      - 帮助说明:〔文案 | 无〕〔缺省:Popover=label+详细介绍〕
     · 分区标题(如有):〔如:OB Server基础设置〕(16px/500)
     · 嵌入表格(如有):〔列:列名(控件类型)…;行数/初始数据〕
     · 动态增减行(如有):〔列头;初始行数;下限 1;按钮文字,缺省「+ 新增 X」〕
@@ -310,10 +310,13 @@
 - 提交反馈:〔toast 文案〕〔缺省:成功提示后返回来源列表〕
 
 6. 差异声明
-- 与 21 号标准不一致的点:〔无 | 逐条列出〕〔缺省:无〕
+- 与 21 号标准不一致的点:〔无 | 逐条列出〕
+  〔缺省:无(全按 21 号默认:步骤 2–6 步、cf-grid 2/3 列等宽 `.cf-field{min-width:0}`、
+  吸底 step-actions 高 64/左 216/按钮 40px、末步任务动词 2 字字距、
+  dirty 取消二次确认、成功 toast 后返回来源列表)〕
 ```
 
-**生成流程**(拿到描述的新会话执行):① 读 21 号规范全文 + 本附录;② 壳层拷贝 `create-cluster.html` 最新版,按描述替换 steps-bar 与 step-panes;③ 复用既有实现(`convertCfSelect` / `renderIconPark` / `applyChar2` / zone 动态行 / param-stepper / `.cf-popover`);④ Playwright 冒烟验证(可仿 `scroll-test/verify-*.js`)。
+**生成流程**(拿到描述的新会话执行):① 读本规范全文 + 本附录;② 壳层拷贝参考实现 `create-cluster.html` 最新版,按描述替换 steps-bar 与 step-panes;③ 复用既有实现(`convertCfSelect` / `renderIconPark` / `applyChar2` / zone 动态行 / param-stepper / `.cf-popover`);④ Playwright 冒烟验证(可仿 `scroll-test/verify-*.js`)。
 
 **填写示例(节选,取自「创建集群」第 2 步 配置集群)**:
 
