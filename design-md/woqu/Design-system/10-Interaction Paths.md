@@ -35,7 +35,7 @@
 
 | 交互形态 | 判据 | 文件归属 | 实例 |
 |---|---|---|---|
-| 跳转页面(向导/确认/表单/**详情**) | 列表被替换,URL 变化 | 独立 HTML,放**触发它的 tab 域目录**,与主页面同层 | `cluster-list/create-cluster.html`、`cluster-list/remove-cluster.html`、`cluster-list/create-alert-rule.html` |
+| 跳转页面(向导/确认/表单/**详情**) | 列表被替换,URL 变化 | 独立 HTML,放**触发它的 tab 域目录**,与主页面同层;页面语义属其他模块时入该模块目录(如 `alert-center/create-alert-rule.html`) | `cluster-list/create-cluster.html`、`cluster-list/remove-cluster.html`、`alert-center/create-alert-rule.html` |
 | 原位弹窗(Modal) | 列表仍在,居中遮罩浮层 | 内嵌宿主页面 | 修改密码 Modal(list 页)、删除确认 Popconfirm |
 | 原位抽屉(Drawer) | 列表仍在,右滑浮层 | 内嵌宿主页面 | 新建/复制/应用模板抽屉(params 页) |
 | 轻反馈(toast/气泡) | 列表仍在,短时提示 | 内嵌宿主页面 | 删除成功 toast、label-help tooltip |
@@ -137,7 +137,7 @@
 - **tab 域拆分 + 跨域跳转**:`design-md/woqu/prototypes/odm/ob-cluster/cluster-list/cluster-list.html` ↔ `../param-template/param-template.html`(2026-11-04 拆分,§2/§4.4 的首个完整实例);回归 `scroll-test/verify-param-page.js`(跨域链接断言)。
 - **创建向导闭环**:cluster-list「创建集群」→ `cluster-list/create-cluster.html` → 取消回列表;回归 `scroll-test/verify-split.js`。
 - **高危确认闭环**:行「更多」→ `cluster-list/remove-cluster.html`(44 断言含入口导航与退出路径);回归 `scroll-test/capture-remove-cluster.js`。
-- **表单闭环 + dirty Popconfirm**:`cluster-list/create-alert-rule.html`(提交成功跳转列表/失败聚焦首错);回归 `scroll-test/verify-form-page.js`。
+- **表单闭环 + dirty Popconfirm**:`alert-center/create-alert-rule.html`(提交成功跳转列表/失败聚焦首错;2026-11-04 起归属告警中心模块,入口为 cluster-list 页头「告警」按钮——页面语义归模块、入口在触发页的跨模块实例);回归 `scroll-test/verify-form-page.js`。
 - **浮层类流程**:params 页新建/复制/应用抽屉 + list 页修改密码 Modal;回归 `scroll-test/capture-param-drawer.js`、`verify-label-help-tooltip.js`。
 - **规范来源**:§2 判据 2026-11-04 用户定稿(原 CLAUDE.md 目录约定,本文为交互标准归口);§3/§4 收编自 03/04/07/21/22/23/24 号对应章节(见文中括注)。
 

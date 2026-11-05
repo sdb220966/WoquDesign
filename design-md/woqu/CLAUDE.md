@@ -36,11 +36,12 @@ woqu/
 │       │   │   ├── cluster-list.html   # Cluster list main page (20-List Page)
 │       │   │   ├── create-cluster.html # Create-cluster wizard (21-Wizard Page)
 │       │   │   ├── remove-cluster.html # Remove-cluster confirm page (23-Confirm Page)
-│       │   │   └── create-alert-rule.html # Alert-rule form page (24-Form Page)
 │       │   └── param-template/          # Tab domain「集群参数模板」
 │       │       └── param-template.html # Param-template page (20-List + 22-Drawer)
-│       └── ob-tenant/       # Module: OB tenant (single page, no tabs)
-│           └── ob-tenant.html          # Tenant list page (20-List Page)
+│       ├── ob-tenant/       # Module: OB tenant (single page, no tabs)
+│       │   └── ob-tenant.html          # Tenant list page (20-List Page)
+│       └── alert-center/    # Module: Alert center (sidebar「告警中心」; single page for now)
+│           └── create-alert-rule.html  # Alert-rule form page (24-Form Page; entered from cluster-list header)
 ├── scroll-test/             # Playwright regression suite (cross-module, root level)
 └── HANDOFF*.md              # Session handoff docs: design-decision history (historical paths kept as-is)
 ```

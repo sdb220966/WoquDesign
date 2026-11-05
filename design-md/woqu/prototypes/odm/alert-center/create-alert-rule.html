@@ -1271,7 +1271,7 @@
         el.addEventListener('change', setDirty);
       });
 
-      const backToList = () => { window.location.href = 'cluster-list.html'; };
+      const backToList = () => { window.location.href = '../ob-cluster/cluster-list/cluster-list.html'; };
       const leaveWithConfirm = () => {
         if (dirty) openPopconfirm(document.querySelector('.js-page-back'), backToList);
         else backToList();

@@ -1805,7 +1805,7 @@
           <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>'></span>
           任务管理
         </button>
-        <button class="icon-btn" title="告警">
+        <button class="icon-btn js-alert-rule" title="告警">
           <span class="ip-icon" data-ip-svg='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3l-1.5 2.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5z"/><path d="M6 13a2 2 0 0 0 4 0"/></svg>'></span>
           告警
         </button>
@@ -3325,6 +3325,9 @@
       });
       // 「创建集群」→ 跳转独立向导页(向导已拆分至 create-cluster.html,见 21-Page Pattern - Wizard Page.md)
       q('.js-create').addEventListener('click', () => { window.location.href = 'create-cluster.html'; });
+      // 页头「告警」→ 告警中心模块(2026-11-04 起 create-alert-rule 归属 odm/alert-center/,跨模块跳转)
+      // 注意按钮在页头(pane 外),必须用 document 查询,不能用 pane 作用域的 q()
+      document.querySelector('.js-alert-rule').addEventListener('click', () => { window.location.href = '../../alert-center/create-alert-rule.html'; });
       ['.js-batch-restart', '.js-batch-stop', '.js-batch-delete'].forEach(sel => {
         const btn = q(sel);
         if (!btn) return;
