@@ -27,6 +27,7 @@
 | **新建模板抽屉** | `#param-create-drawer`(body 层 fixed,Full 1280,右滑 0.3s);`setupCreateDrawer` IIFE:`open('create'/'copy')` 双模式——copy 模式标题「复制模板」+ 参数表预填源参数(PARAM_CATALOG 字典联动,引擎版本禁用默认 4.3);名称空校验 warning |
 | **应用模板抽屉** | `#param-apply-drawer`(560 Small 档);4 个只读元信息(名称/引擎版本/参数个数/需重启,禁用 input 灰底)+ 应用至集群(可选 Select);确定 = 应用成功 toast |
 | 状态筛选 | 列头「数据库引擎版本」th-filter 多选下拉(实时过滤) |
+| **批量删除(二次确认)** | filter-bar「删除」按钮(.js-param-delete,勾选 ≥1 行 disabled→enabled,`updateSelectedCount` 联动,全选框带半选态);点击 → 确认 Modal `#batch-delete-modal`(420 `.modal--sm` 宽度修饰类,正文含计数,取消 + Danger 红「删除」btn-danger);确定 = splice 真删 + `state.page=1` + render + toast「删除成功」;关闭四路径(✕/取消/遮罩/Esc);删光显示空态。**2026-11-05 由「点击即删」升级为确认形态**(07 §4.6;原直接删除逻辑迁入 `setupBatchDelete`,触发 handler 只调 `batchDeleteApi.open()`) |
 
 ## 3. 关键机制与陷阱(改前必读)
 
@@ -42,6 +43,7 @@
 
 - `scroll-test/capture-param-drawer.js`:60+ 断言(goto 本页;新建/复制抽屉、应用抽屉、tooltip、状态点、响应式、锁滚动全链),全绿。
 - `scroll-test/verify-param-rename-modal.js`:30 断言(关闭态形态/开合四路径/420·top100·居中/z-index/预填·计数·maxlength/空值校验/确定写回列表),全绿(2026-11-05)。
+- `scroll-test/verify-param-batch-delete.js`:25 断言(勾选→删除按钮 disabled 联动/半选态/弹窗形态 420+计数+btn-danger/关闭四路径/确定真删+toast+按钮复禁/删光空态),全绿(2026-11-05);截图 `batch-delete-confirm.png` / `batch-delete-empty.png`。
 - `scroll-test/`(Playwright 22 项)回归全绿。
 
 ## 5. Git 与工作区

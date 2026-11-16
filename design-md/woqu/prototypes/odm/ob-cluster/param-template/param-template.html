@@ -1728,6 +1728,13 @@
       text-align: right;
     }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 0 24px 20px; }
+    /* 宽度修饰类(基础类注释约定:多档时引入)——确认弹窗 420,07 §4.4 简单确认档 */
+    .modal.modal--sm { width: 420px; }
+    /* 确认弹窗正文(无字段表单,纯文案) */
+    .modal-confirm-text { margin: 8px 0 12px; font-size: 14px; line-height: 22px; color: var(--color-neutral-10); }
+    /* Danger 实体按钮(03 §2.1 Danger 类型:高风险主操作红底白字;token 无深色档,hover 加深值暂写死) */
+    .btn.btn-danger { background: var(--color-error); border-color: var(--color-error); color: #fff; }
+    .btn.btn-danger:hover { background: #e63c3c; border-color: #e63c3c; }
     .modal .input:disabled {
       background: var(--color-neutral-2);
       border-color: var(--color-neutral-3);
@@ -2190,6 +2197,24 @@
     <div class="modal-footer">
       <button type="button" class="btn js-rename-cancel">取消</button>
       <button type="button" class="btn btn-primary js-rename-confirm">确定</button>
+    </div>
+  </div>
+
+  <!-- 批量删除确认 Modal(07 §4.4 简单确认档,宽度修饰类 .modal--sm 420;
+       07 §4.6 风险操作二次确认;由批量工具条「删除」触发,确认后真删数据) -->
+  <div class="modal-mask" id="batch-delete-modal-mask"></div>
+  <div class="modal modal--sm" id="batch-delete-modal" role="dialog" aria-modal="true" aria-label="删除模板">
+    <div class="modal-header">
+      <span class="drawer-title">删除模板</span>
+      <span class="drawer-close modal-close ip-icon" data-ip="Close" data-ip-size="14" title="关闭"
+            data-ip-svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" width="14" height="14"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>'></span>
+    </div>
+    <div class="modal-body">
+      <p class="modal-confirm-text">确定删除已选的 <span class="js-batch-del-count">0</span> 个参数模板吗?删除后不可恢复。</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn js-batch-del-cancel">取消</button>
+      <button type="button" class="btn btn-danger js-batch-del-confirm">删除</button>
     </div>
   </div>
 
@@ -2773,14 +2798,9 @@
       const del = q('.js-param-delete');
       if (del) del.addEventListener('click', () => {
         if (del.disabled) return;
-        state.selected.forEach(id => {
-          const i = templates.findIndex(t => t.id === id);
-          if (i > -1) templates.splice(i, 1);
-        });
-        state.selected.clear();
-        state.page = 1;
-        render();
-        showToast('success', '删除成功');
+        // 删除为风险操作,二次确认(07 §4.6):弹窗开合与真删执行在 setupBatchDelete;
+        // 原「点击即删」实现升级为确认弹窗形态(2026-11-05)
+        if (batchDeleteApi) batchDeleteApi.open();
       });
       // ---- 抽屉共享工具(新建/复制 与 应用 两个抽屉 IIFE 共用)----
       function lockPageScroll() { document.documentElement.style.overflow = 'hidden'; }
@@ -3144,6 +3164,7 @@
       // 触发:名称单元格 ✎ 图标(原 rename toast 升级为弹窗);预填当前名称,maxlength 40 + 右下计数;
       // 空值校验与新建抽屉同款(warning + focus);关闭三路径(✕/遮罩/Esc)。
       let renameModalApi = null;
+      let batchDeleteApi = null;
       (function setupRenameModal() {
         const modal = document.getElementById('rename-modal');
         const mask = document.getElementById('rename-modal-mask');
@@ -3187,6 +3208,49 @@
           showToast('success', '修改成功');
         });
         renameModalApi = { open: openRename };
+      })();
+
+      // ---- 批量删除二次确认 Modal(07 §4.6 风险操作;2026-11-05 由「点击即删」升级)----
+      // 触发源 = filter-bar「删除」按钮(.js-param-delete,disabled 随勾选联动,
+      // 见上方勾选区 handler);此处只管确认弹窗与真删执行。
+      (function setupBatchDelete() {
+        const modal = document.getElementById('batch-delete-modal');
+        const mask = document.getElementById('batch-delete-modal-mask');
+        if (!modal || !mask) return;
+        const delCountEl = modal.querySelector('.js-batch-del-count');
+
+        function setOpen(v) {
+          mask.classList.toggle('show', v);
+          modal.classList.toggle('show', v);
+        }
+        function openConfirm() {
+          if (!state.selected.size) return;
+          delCountEl.textContent = String(state.selected.size);
+          setOpen(true);
+        }
+        function closeConfirm() { setOpen(false); }
+
+        // 关闭路径:✕ / 取消 / 遮罩 / Esc(与 rename-modal 同模式:各自判断自身是否 open,互不冲突)
+        modal.querySelector('.modal-close').addEventListener('click', closeConfirm);
+        modal.querySelector('.js-batch-del-cancel').addEventListener('click', closeConfirm);
+        mask.addEventListener('click', closeConfirm);
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && modal.classList.contains('show')) closeConfirm();
+        });
+        // 确定删除:templates 是 const 数组,用 splice 移除所选(不可重新赋值);
+        // 清空选择 → 回第 1 页 → render(内部 updateSelectedCount 同步删除按钮 disabled 与全选框)→ toast
+        modal.querySelector('.js-batch-del-confirm').addEventListener('click', () => {
+          state.selected.forEach(id => {
+            const i = templates.findIndex(t => t.id === id);
+            if (i > -1) templates.splice(i, 1);
+          });
+          state.selected.clear();
+          state.page = 1;
+          closeConfirm();
+          render();
+          showToast('success', '删除成功');
+        });
+        batchDeleteApi = { open: openConfirm };
       })();
 
       render();

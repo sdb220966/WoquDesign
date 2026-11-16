@@ -653,6 +653,9 @@
 
     /* Custom dropdown (native option heights unreliable) */
     .custom-select { position: relative; width: 180px; height: 32px; }
+    /* 集群选择下拉(filter-bar):宽 280px,与搜索框规格对齐 */
+    .custom-select.js-cluster-select,
+    .custom-select.js-cluster-select .select-trigger { width: 280px; }
     .custom-select .select-trigger {
       position: relative;
       width: 100%;
@@ -799,28 +802,8 @@
       color: var(--color-primary-5);
       font-weight: 500;
     }
-    /* 列管理:选中态只靠 checkbox 表达,选项行不需要背景色 */
-    .custom-select.multi.col-manage .select-option.selected {
-      background: transparent;
-      color: var(--color-neutral-10);
-      font-weight: 400;
-    }
-    /* 列管理:选项排成 2 列,列间距 16px */
-    .custom-select.multi.col-manage .select-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: 16px;
-      align-items: center;
-    }
-    /* 列管理:列名单行显示,超长(如「OBServer节点分布」)省略号截断;
-       min-width:0 让 flex 子项可收缩,悬停 title 看全文。 */
-    .custom-select.multi.col-manage .opt-label {
-      flex: 1 1 auto;
-      min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
+    /* 列管理功能已移除(2026-10):原 col-manage 下拉/样式/JS 已清,
+       hide-<key> 列显隐机制保留(死代码,无触发源)。 */
     .custom-select.multi .select-option .checkbox {
       display: inline-block;
       width: 16px; height: 16px;
@@ -2011,15 +1994,19 @@
         <div class="filter-bar">
           <div class="filter-bar-title">集群列表</div>
           <div class="filter-spacer"></div>
-          <div class="filter-item input-search">
-            <input type="text" class="input js-search" placeholder="搜索集群名称、ID 或 IP" />
-            <button type="button" class="input-search-icon ip-icon" data-ip="1271772" data-ip-size="14" title="查询" aria-label="查询"></button>
+          <div class="filter-item">
+            <div class="custom-select js-cluster-select" data-value="" data-placeholder="全部集群">
+              <button type="button" class="select-trigger">
+                <span class="select-text">全部集群</span>
+                <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+              </button>
+              <div class="select-dropdown">
+                <div class="select-options js-cluster-options"></div>
+              </div>
+            </div>
           </div>
-          <button class="icon-btn icon-only js-col-manage" title="列管理">
-            <span class="ip-icon" data-ip="1483414" data-ip-size="14"></span>
-          </button>
           <button class="btn">
-            导入集群
+            接管集群
           </button>
           <button class="btn btn-primary js-create">
             创建集群
@@ -2105,22 +2092,7 @@
         <div class="more-menu-item" data-action="enable-cgroup">启用 CGroup</div>
         <div class="more-menu-item danger" data-action="delete">删除集群</div>
       </div>
-      <div class="custom-select multi col-manage" data-value="" data-placeholder="">
-        <div class="select-dropdown">
-          <div class="select-options">
-            <div class="select-option selected" data-value="status"><span class="checkbox"></span><span class="opt-label">状态</span></div>
-            <div class="select-option selected" data-value="version"><span class="checkbox"></span><span class="opt-label">数据库版本</span></div>
-            <div class="select-option selected" data-value="arch"><span class="checkbox"></span><span class="opt-label">架构</span></div>
-            <div class="select-option selected" data-value="appliance"><span class="checkbox"></span><span class="opt-label">所属一体机</span></div>
-            <div class="select-option selected" data-value="observers"><span class="checkbox"></span><span class="opt-label">OBServer节点分布</span></div>
-            <div class="select-option selected" data-value="cgroup"><span class="checkbox"></span><span class="opt-label">CGroup启动状态</span></div>
-          </div>
-          <div class="select-dropdown-footer">
-            <button type="button" class="select-footer-btn select-footer-reset">取消</button>
-            <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
-          </div>
-        </div>
-      </div>
+      
       </div>
       <!-- /tab-pane -->
 
@@ -2585,12 +2557,6 @@
     document.addEventListener('click', () => {
       document.querySelectorAll('.custom-select.open, .more-menu.open')
         .forEach(el => el.classList.remove('open'));
-      // 列管理按钮 active 态随下拉关闭一起清除(仅当下拉确实已关闭)
-      document.querySelectorAll('.js-col-manage.active').forEach(btn => {
-        const p = btn.closest('.tab-pane');
-        const cs = p && p.querySelector('.col-manage');
-        if (!cs || !cs.classList.contains('open')) btn.classList.remove('active');
-      });
     });
 
     /* =========================================================
@@ -3050,7 +3016,8 @@
 
       /* ---- Filter actions ---- */
       const applyFilters = () => {
-        state.filters.keyword = q('.js-search').value;
+        const searchEl = q('.js-search');
+        state.filters.keyword = searchEl ? searchEl.value : '';
         state.filters.status = q('.js-filter[data-filter="status"]').dataset.value;
         // 「地域」筛选在集群列表无对应列,缺失时留空(不过滤)
         const regionEl = q('.js-filter[data-filter="region"]');
@@ -3060,8 +3027,11 @@
         state.selected.clear();
         renderRows();
       };
-      q('.js-search').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
-      q('.input-search-icon').addEventListener('click', applyFilters);
+      // 搜索框已被「集群选择下拉」替换(2026-10):以下两个绑定为残留守卫,元素缺失时跳过
+      const searchEl = q('.js-search');
+      if (searchEl) searchEl.addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
+      const searchBtnEl = q('.input-search-icon');
+      if (searchBtnEl) searchBtnEl.addEventListener('click', applyFilters);
 
       /* ---- Sort handlers ---- */
       qa('.th-sort').forEach(el => {
@@ -3208,91 +3178,6 @@
         moreMenu.classList.remove('open');
       });
 
-      /* ---- Column management (列管理) — 多选下拉控制列显隐 ----
-             点击 icon-btn 触发,下拉用 fixed 定位贴在按钮下方右对齐。
-             选项点击立即应用列显隐(纯 UI,无服务端开销,不需确定才生效)。 */
-      (function setupColManage() {
-        const btn = q('.js-col-manage');
-        const cs = q('.col-manage');
-        if (!btn || !cs) return;
-        const dropdown = cs.querySelector('.select-dropdown');
-        const options = cs.querySelectorAll('.select-option');
-        // 标签悬停显示全文 title(配合省略号截断,便于看全被截断的列名)
-        options.forEach(o => { const l = o.querySelector('.opt-label'); if (l) l.title = l.textContent; });
-
-        const position = () => {
-          const r = btn.getBoundingClientRect();
-          dropdown.style.position = 'fixed';
-          dropdown.style.top = (r.bottom + 4) + 'px';
-          // 右对齐按钮右边
-          const visibleWidth = document.documentElement.clientWidth || window.innerWidth;
-          dropdown.style.left = 'auto';
-          dropdown.style.right = Math.max(0, visibleWidth - r.right) + 'px';
-          dropdown.style.minWidth = '360px'; /* 列管理 2 列,加宽以容纳"OBServer节点分布"等较长列名 */
-        };
-
-        const syncColumns = () => {
-          options.forEach(opt => {
-            const key = opt.dataset.value;
-            table.classList.toggle('hide-' + key, !opt.classList.contains('selected'));
-          });
-        };
-
-        let colSnapshot = null; // 打开时的选中快照,供「取消」还原
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          // 关闭其它打开的下拉
-          pane.querySelectorAll('.custom-select.open').forEach(o => { if (o !== cs) o.classList.remove('open'); });
-          const willOpen = !cs.classList.contains('open');
-          cs.classList.toggle('open', willOpen);
-          btn.classList.toggle('active', willOpen);
-          if (willOpen) {
-            colSnapshot = Array.from(options).filter(o => o.classList.contains('selected')).map(o => o.dataset.value);
-            position();
-          }
-        });
-
-        // 选项点击:切换选中 + 立即应用列显隐 + 更新 footer 重置按钮可用态
-        const footer = cs.querySelector('.select-dropdown-footer');
-        const updateFooter = () => {
-          const anySelected = cs.querySelector('.select-option.selected');
-          footer.classList.toggle('has-selection', !!anySelected);
-        };
-        options.forEach(opt => {
-          opt.addEventListener('click', e => {
-            e.stopPropagation();
-            opt.classList.toggle('selected');
-            syncColumns();
-            updateFooter();
-          });
-        });
-
-        // 取消:还原到打开时的选中状态 + 关闭
-        cs.querySelector('.select-footer-reset').addEventListener('click', e => {
-          e.stopPropagation();
-          if (colSnapshot) {
-            options.forEach(o => o.classList.toggle('selected', colSnapshot.includes(o.dataset.value)));
-            syncColumns();
-            updateFooter();
-          }
-          cs.classList.remove('open');
-          btn.classList.remove('active');
-        });
-        // 确定:关闭
-        cs.querySelector('.select-footer-confirm').addEventListener('click', e => {
-          e.stopPropagation();
-          cs.classList.remove('open');
-          btn.classList.remove('active');
-        });
-
-        // 滚动 / resize 时重定位
-        const reposition = () => { if (cs.classList.contains('open')) position(); };
-        window.addEventListener('scroll', reposition, true);
-        window.addEventListener('resize', reposition);
-
-        // 初始:全部列显示(默认全选,无 hide- 类)
-        syncColumns();
-      })();
 
       /* ---- Pagination ---- */
       q('.js-page-numbers').addEventListener('click', e => {

@@ -651,6 +651,10 @@
 
     .filter-spacer { flex: 1; }
 
+    /* 集群筛选下拉(filter-bar):280px 宽。双类选择器提升特异性,
+       压过下方 .custom-select 的默认 width:180(同特异性时后者胜,仅靠书写顺序不稳)。 */
+    .custom-select.js-cluster-select { width: 280px; }
+
     /* Custom dropdown (native option heights unreliable) */
     .custom-select { position: relative; width: 180px; height: 32px; }
     .custom-select .select-trigger {
@@ -1354,11 +1358,11 @@
       box-shadow: var(--shadow-1-down);
     }
     /* 子表横向滚动条样式由全局滚动条标准接管(通配规则) */
-    /* 子表:table-layout:fixed + 固定 px colgroup + min-width,使其在窄窗口(内容区 < 1360)时
+    /* 子表:table-layout:fixed + 固定 px colgroup + min-width,使其在窄窗口(内容区 < 1480)时
        保持自身固定宽度并出现独立横向滚动条(独立于主表)。列宽由 detailTreeRow 的 colgroup 决定。 */
     .tree-subtable > table {
       width: 100%;
-      min-width: 1360px;
+      min-width: 1480px;
       table-layout: fixed;
       border-collapse: separate;
       border-spacing: 0;
@@ -2123,38 +2127,24 @@
       <div class="tab-pane active" data-tab="list">
       <!-- Main Card -->
       <div class="card">
-        <!-- Hidden status filter: triggered by 状态 th-filter-icon -->
-        <div style="position: absolute; left: -9999px; top: -9999px;" aria-hidden="true">
-          <div class="custom-select multi js-filter" data-filter="status" data-value="" data-placeholder="全部状态">
-            <button type="button" class="select-trigger">
-              <span class="select-text">全部状态</span>
-              <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
-            </button>
-            <div class="select-dropdown">
-              <div class="select-options">
-                <div class="select-option" data-value="healthy"><span class="checkbox"></span><span class="opt-label">Healthy</span></div>
-                <div class="select-option" data-value="unhealthy"><span class="checkbox"></span><span class="opt-label">Unhealthy</span></div>
-              </div>
-              <div class="select-dropdown-footer">
-                <button type="button" class="select-footer-btn select-footer-reset">重置</button>
-                <button type="button" class="select-footer-btn select-footer-confirm">确定</button>
-              </div>
-            </div>
-          </div>
-        </div>
         <!-- Filter bar -->
         <div class="filter-bar">
           <div class="filter-bar-title">租户列表</div>
           <div class="filter-spacer"></div>
-          <div class="filter-item input-search">
-            <input type="text" class="input js-search" placeholder="搜索集群名称、ID 或 IP" />
-            <button type="button" class="input-search-icon ip-icon" data-ip="1271772" data-ip-size="14" title="查询" aria-label="查询"></button>
+          <div class="custom-select js-cluster-select" data-value="" data-placeholder="所有集群">
+            <button type="button" class="select-trigger">
+              <span class="select-text">所有集群</span>
+              <span class="select-arrow ip-icon" data-ip="1273585" data-ip-size="12"></span>
+            </button>
+            <div class="select-dropdown">
+              <div class="select-options">
+                <div class="select-option selected" data-value="">所有集群</div>
+                <div class="select-option" data-value="test_create">test_create</div>
+              </div>
+            </div>
           </div>
-          <button class="btn js-takeover">
-            接管集群
-          </button>
-          <button class="btn btn-primary js-create">
-            创建集群
+          <button class="btn js-unit-spec">
+            Unit 规格管理
           </button>
         </div>
 
@@ -2164,21 +2154,19 @@
           <table class="data-table tree-table">
             <colgroup>
               <!-- 展开列固定 40px(padding-left 24 + 图标 16);操作列内容驱动 var(--action-col-width);
-                   5 数据列按比例(分母 64)分配「剩余宽」calc(var(--data-cols) * n / 64),
+                   4 数据列按比例(分母 54)分配「剩余宽」calc(var(--data-cols) * n / 54),
                    --data-cols = 表宽 - 操作列 - 展开列(40),JS 实测写入,合计恰为表宽、无余量。 -->
               <col style="width: 40px" />
-              <col style="width: calc(var(--data-cols) * 20 / 64)" />
-              <col style="width: calc(var(--data-cols) * 10 / 64)" data-col="status" />
-              <col style="width: calc(var(--data-cols) * 10 / 64)" data-col="arch" />
-              <col style="width: calc(var(--data-cols) * 12 / 64)" data-col="version" />
-              <col style="width: calc(var(--data-cols) * 12 / 64)" data-col="appliance" />
+              <col style="width: calc(var(--data-cols) * 20 / 54)" />
+              <col style="width: calc(var(--data-cols) * 10 / 54)" data-col="arch" />
+              <col style="width: calc(var(--data-cols) * 12 / 54)" data-col="version" />
+              <col style="width: calc(var(--data-cols) * 12 / 54)" data-col="appliance" />
               <col style="width: var(--action-col-width, 128px)" />
             </colgroup>
             <thead>
               <tr>
                 <th class="th-expand"></th>
                 <th>OB集群</th>
-                <th data-col="status"><span class="th-filter">状态<i class="th-filter-icon ip-icon" data-ip="1545371" data-ip-size="14"></i></span></th>
                 <th data-col="arch"><span class="th-sort" data-sort="arch">架构<span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span></span></th>
                 <th data-col="version"><span class="th-sort" data-sort="version">数据库版本<span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span></span></th>
                 <th data-col="appliance"><span class="th-sort" data-sort="appliance">所属一体机<span class="th-sort-icon" data-ip-svg='<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>'></span></span></th>
@@ -2843,10 +2831,6 @@
 
     const allData = curatedData.concat(generateMore(19, 19));
 
-    const STATUS_MAP = {
-      healthy:   { label: 'Healthy',   cls: 'status-success' },
-      unhealthy: { label: 'Unhealthy', cls: 'status-error' }
-    };
     const ARCH_MAP = {
       single: '单机',
       three: '三副本',
@@ -2865,8 +2849,6 @@
     allData.forEach((c, i) => {
       const prefix = APPLIANCE_PREFIX[c.region] || 'HZ';
       c.appliance = 'Woqu-' + prefix + '-' + String(((i * 7) % 12) + 1).padStart(2, '0');
-      // 健康状态二态(06 §4.4):running = Healthy(正常服务),其余 = Unhealthy(不可用/异常,红点波纹)
-      c.health = (c.status === 'running') ? 'healthy' : 'unhealthy';
     });
 
     // 树形表:为每个集群确定性生成租户列表(子表数据)。
@@ -2942,7 +2924,7 @@
       const tbody = q('.js-tbody');
 
       const state = {
-        filters: { keyword: '', status: '' },
+        filters: { cluster: '' },   // cluster = 集群下拉选中值(空=所有集群)
         sort: { field: null, order: 'asc' },   // 默认排序:无
         expanded: new Set(),   // 树形表:展开的集群 id
         page: 1,
@@ -2958,12 +2940,9 @@
 
       /* ---- Render helpers (scoped to this pane) ---- */
       function getFiltered() {
-        const kw = state.filters.keyword.trim().toLowerCase();
-        // 多选筛选下拉的 dataset.value 是逗号分隔字符串,空字符串表示不筛选
-        const statusSet = state.filters.status ? state.filters.status.split(',') : null;
+        const cluster = state.filters.cluster;
         return allData.filter(c => {
-          if (kw && !`${c.name} ${c.id} ${c.ip}`.toLowerCase().includes(kw)) return false;
-          if (statusSet && !statusSet.includes(c.health)) return false;
+          if (cluster && c.name !== cluster && c.id !== cluster) return false;
           return true;
         });
       }
@@ -2971,8 +2950,8 @@
         const f = state.sort.field;
         if (!f) return rows; // 默认排序:无
         const dir = state.sort.order === 'asc' ? 1 : -1;
-        // status 列按健康二态值排;arch 列按展示文本排;其余列按字段值排
-        const val = c => f === 'status' ? c.health : f === 'arch' ? ARCH_MAP[c.arch] : c[f];
+        // arch 列按展示文本排;其余列按字段值排
+        const val = c => f === 'arch' ? ARCH_MAP[c.arch] : c[f];
         return [...rows].sort((a, b) => {
           const va = val(a), vb = val(b);
           return (va < vb ? -1 : va > vb ? 1 : 0) * dir;
@@ -2984,9 +2963,8 @@
       }
 
       // 单元格渲染注册表:按 data-col 取对应列的 <td>。
-      // renderRows 依据本表 thead 的列顺序调用,因此两个 tab(列不同)共用同一套渲染逻辑。
+      // renderRows 依据本表 thead 的列顺序调用。
       const CELL_RENDERERS = {
-        status:    c => '<td data-col="status"><span class="status-plain ' + STATUS_MAP[c.health].cls + '"><span class="status-dot"></span>' + STATUS_MAP[c.health].label + '</span></td>',
         version:   c => '<td data-col="version">' + c.version + '</td>',
         arch:      c => '<td data-col="arch">' + ARCH_MAP[c.arch] + '</td>',
         appliance: c => '<td data-col="appliance">' + c.appliance + '</td>'
@@ -3040,12 +3018,12 @@
       }
 
       function detailTreeRow(c, colCount) {
-        const heads = ['租户名称', '租户ID', '租户角色', '状态', '租户模式', '创建时间'];
-        // 各列固定宽度(px,合计 1360):配合 .tree-subtable>table 的 min-width:1360px,
-        // 窄窗口(内容区 < 1360)时子表保持固定宽并独立横向滚动;末列(创建时间)220px
-        // 同时作为子表阴影伪元素 .tree-subtable-pin::after 的 right 偏移基准。
-        // 子表无行操作(描述:子表行操作:暂无)→ 不设操作列。
-        const colW = [320, 220, 200, 200, 200, 220];
+        const heads = ['租户名称', '租户ID', '租户角色', '状态', '租户模式', '创建时间', '操作'];
+        // 各列固定宽度(px,合计 1480):配合 .tree-subtable>table 的 min-width:1480px,
+        // 窄窗口(内容区 < 1480)时子表保持固定宽并独立横向滚动;末列(操作)120px,
+        // 同时作为子表阴影伪元素 .tree-subtable-pin::after 的 right 偏移基准,
+        // 子表末列 sticky right(CSS .tree-subtable …:last-child)使操作列钉在可视区右缘。
+        const colW = [320, 220, 200, 200, 200, 220, 120];
         const tenants = getTenants(c);
         return '<tr class="tree-detail"><td colspan="' + colCount + '">' +
           '<div class="tree-subtable-pin"><div class="tree-subtable"><table>' +
@@ -3065,6 +3043,9 @@
           '<td><span class="sub-dot ' + s.cls + '">' + s.label + '</span></td>' +
           '<td>' + t.mode + '</td>' +
           '<td style="color:var(--color-neutral-8)">' + t.createdAt + '</td>' +
+          '<td><div class="row-actions">' +
+            '<button class="btn-text" data-sub-action="start" data-id="' + t.name + '">启动</button>' +
+          '</div></td>' +
         '</tr>';
       }
 
@@ -3178,7 +3159,7 @@
       function updateSortIcons() {
         const ascSvg = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2v8M3 7l3 3 3-3"/></svg>';
         const descSvg = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 10V2M3 5l3-3 3 3"/></svg>';
-        // 可排序列:架构/数据库版本/所属一体机(OB集群=只读列,状态列=列头筛选,均无 th-sort)
+        // 可排序列:架构/数据库版本/所属一体机(OB集群=只读列,无 th-sort)
         ['arch', 'version', 'appliance'].forEach(f => {
           const el = q('.th-sort[data-sort="' + f + '"] .th-sort-icon');
           if (!el) return;
@@ -3262,56 +3243,6 @@
         }
       });
 
-      /* ---- 表头筛选图标 → 打开对应的隐藏多选下拉 ---- */
-      (function () {
-        const map = [
-          { match: '状态', filter: 'status' }
-        ];
-        const ths = qa('.data-table thead th');
-        const positionDropdown = (icon, dropdown) => {
-          const r = icon.getBoundingClientRect();
-          // clientWidth excludes scrollbar; innerWidth includes it (Win). Using innerWidth causes a left shift equal to scrollbar width.
-          const visibleWidth = document.documentElement.clientWidth || window.innerWidth;
-          dropdown.style.position = 'fixed';
-          dropdown.style.top = (r.bottom + 4) + 'px';
-          dropdown.style.left = 'auto';
-          dropdown.style.right = Math.max(0, visibleWidth - r.right) + 'px';
-          dropdown.style.minWidth = '160px';
-        };
-        map.forEach(({ match, filter }) => {
-          const th = Array.from(ths).find(t => {
-            const tf = t.querySelector('.th-filter');
-            return tf && tf.textContent.trim().startsWith(match);
-          });
-          if (!th) return;
-          const icon = th.querySelector('.th-filter-icon');
-          const select = pane.querySelector('.js-filter[data-filter="' + filter + '"]');
-          if (!icon || !select) return;
-          const dropdown = select.querySelector('.select-dropdown');
-          icon.style.cursor = 'pointer';
-          icon.addEventListener('click', e => {
-            e.stopPropagation();
-            pane.querySelectorAll('.custom-select.open').forEach(o => { if (o !== select) o.classList.remove('open'); });
-            const willOpen = !select.classList.contains('open');
-            select.classList.toggle('open', willOpen);
-            if (willOpen) {
-              select._triggerIcon = icon;
-              positionDropdown(icon, dropdown);
-            }
-          });
-        });
-        const repositionOpen = () => {
-          pane.querySelectorAll('.custom-select.open').forEach(select => {
-            const icon = select._triggerIcon;
-            const dropdown = select.querySelector('.select-dropdown');
-            if (icon && dropdown) positionDropdown(icon, dropdown);
-          });
-        };
-        window.addEventListener('resize', repositionOpen);
-        // capture: true catches scroll from any nested scroll container (window, .app-content, .table-wrap, …)
-        window.addEventListener('scroll', repositionOpen, true);
-      })();
-
       /* ---- Sticky column shadows: 按滚动方向分别控制 ----
          - 左侧阴影 (::before): 仅在 scrollLeft > 0 时显示
            (表示有内容隐藏在 sticky 左列下方)
@@ -3338,15 +3269,17 @@
         update();
       })();
 
-      /* ---- Filter actions ---- */
+      /* ---- Filter actions ----
+         filter-bar 集群下拉单选「即选即过滤」(通用 custom-select 单选处理器
+         已先行更新 dataset.value,此处追加过滤触发)。 */
       const applyFilters = () => {
-        state.filters.keyword = q('.js-search').value;
-        state.filters.status = q('.js-filter[data-filter="status"]').dataset.value;
+        state.filters.cluster = q('.js-cluster-select').dataset.value || '';
         state.page = 1;
         renderRows();
       };
-      q('.js-search').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
-      q('.input-search-icon').addEventListener('click', applyFilters);
+      qa('.js-cluster-select .select-option').forEach(opt => {
+        opt.addEventListener('click', applyFilters);
+      });
 
       /* ---- Sort handlers ---- */
       qa('.th-sort').forEach(el => {
@@ -3424,6 +3357,13 @@
           showToast('success', '已发起租户同步：' + syncBtn.dataset.id);
           return;
         }
+        // 子表行操作:启动租户(演示 toast)
+        const subBtn = e.target.closest('[data-sub-action]');
+        if (subBtn) {
+          e.stopPropagation();
+          showToast('success', '已发起启动：' + (subBtn.dataset.id || ''));
+          return;
+        }
         const moreBtn = e.target.closest('[data-row-action="more"]');
         if (moreBtn) {
           e.stopPropagation();
@@ -3496,13 +3436,11 @@
         renderRows();
         showToast('success', '列表已刷新');
       });
-      // 「接管集群」(页面级操作,演示 toast)
-      const takeoverBtn = q('.js-takeover');
-      if (takeoverBtn) takeoverBtn.addEventListener('click', () => {
-        showToast('info', '接管集群（演示）');
+      // 「Unit 规格管理」(页面级操作,演示 toast)
+      const unitSpecBtn = q('.js-unit-spec');
+      if (unitSpecBtn) unitSpecBtn.addEventListener('click', () => {
+        showToast('info', 'Unit 规格管理（演示）');
       });
-      // 「创建集群」→ 跳转独立向导页(向导已拆分至 ../ob-cluster/cluster-list/create-cluster.html,见 21-Page Pattern - Wizard Page.md)
-      q('.js-create').addEventListener('click', () => { window.location.href = '../ob-cluster/cluster-list/create-cluster.html'; });
 
       // 初次渲染
       renderRows();
