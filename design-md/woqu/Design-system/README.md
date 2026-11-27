@@ -43,7 +43,7 @@
 | 05 | [05-Data Input Components.md](./05-Data%20Input%20Components.md) | 数据录入组件规范 | ✅ 已完成 | `@TBD` |
 | 06 | [06-Data Display Components.md](./06-Data%20Display%20Components.md) | 数据展示组件规范 | ✅ 已完成 | `@TBD` |
 | 07 | [07-Feedback Components.md](./07-Feedback%20Components.md) | 反馈组件规范 | ✅ 已完成 | `@TBD` |
-| 08 | [08-Chart Specifications.md](./08-Chart%20Specifications.md) | 图表规范 | ⬜ 空文件(待编写) | `@TBD` |
+| 08 | [08-Chart Specifications.md](./08-Chart%20Specifications.md) | 图表与统计展示(§1 统计卡片 / §2 图表引擎 ECharts[引入/映射/几何/数值轴分段] / §3 环形图 Doughnut / §4 图例,2026-11 定稿) | 🟨 编写中 | `@TBD` |
 | 09 | [09-Interaction Specifications.md](./09-Interaction%20Specifications.md) | 交互规范(动效三档 / z-index 分段体系 / 浮层行为 / 焦点键盘 / 时机 / 无障碍) | ✅ 已完成 | `@TBD` |
 | 10 | [10-Interaction Paths.md](./10-Interaction%20Paths.md) | 交互路径规范(页面/功能级:形态判据 / 导航入口与返回 / 跨页流转 / 路径闭环验收;09 的姊妹篇——09 管页内微观,10 管跨页宏观) | ✅ 已完成 | `@TBD` |
 
@@ -58,6 +58,7 @@
 | 22 | [22-Page Pattern - Drawer Page.md](./20-page-patterns/22-Page%20Pattern%20-%20Drawer%20Page.md) | 页面模板:抽屉页(滑入动画/面板结构/内嵌编辑表/窗口化弹性,组件规格引用 07 §4.2) | ✅ 已完成 | `@TBD` |
 | 23 | [23-Page Pattern - Confirm Page.md](./20-page-patterns/23-Page%20Pattern%20-%20Confirm%20Page.md) | 页面模板:高危操作确认页(面包屑/描述列表/只读实体表/决策开关/底部提交,组件规格引用 04 §4 / 07 §4.1 / 06 §4) | ✅ 已完成 | `@TBD` |
 | 24 | [24-Page Pattern - Form Page.md](./20-page-patterns/24-Page%20Pattern%20-%20Form%20Page.md) | 页面模板:单页创建(无步骤条整页表单;分区栅格/字段级标准引用 05/吸底操作栏引用 03 §2.9/形态选择指引 §1.2;参考实现 `prototypes/odm/alert-center/create-alert-rule.html`) | ✅ 已完成 | `@TBD` |
+| 25 | [25-Page Pattern - Statistics Page.md](./20-page-patterns/25-Page%20Pattern%20-%20Statistics%20Page.md) | 页面模板:统计结果展示页(概览/告警统计/硬件健康概览等同构;区块卡片堆叠/指标卡区/汇总区环形饼图与数值块/统计图表区分段Tab+折线柱状图表网格/文字态筛选触发器;参考实现 `prototypes/odm/overview/overview.html`) | ✅ 已完成 | `@TBD` |
 
 ### 2.3 无设计稿生成流程(生成描述模板体系)
 
@@ -93,6 +94,7 @@
 | ODM | alert-center | —(单页;入口=cluster-list 页头「告警」) | [create-alert-rule.html](../prototypes/odm/alert-center/create-alert-rule.html) | 24-Form Page |
 | ODM | ob-cluster | 集群参数模板 | [param-template.html](../prototypes/odm/ob-cluster/param-template/param-template.html) | 20-List Page + 22-Drawer |
 | ODM | ob-tenant | — | [ob-tenant.html](../prototypes/odm/ob-tenant/ob-tenant.html) | 20-List Page |
+| ODM | overview | —(一级页面;入口=侧边栏「概览」) | [overview.html](../prototypes/odm/overview/overview.html) | 25-Statistics Page |
 
 Playwright 回归套件在根级 [`scroll-test/`](../scroll-test/)(跨模块共用,不随模块归档)。
 

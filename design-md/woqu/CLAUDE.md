@@ -27,10 +27,13 @@ woqu/
 │   │   ├── 21-Page Pattern - Wizard Page.md # Wizard / step form page
 │   │   ├── 22-Page Pattern - Drawer Page.md # Drawer page
 │   │   ├── 23-Page Pattern - Confirm Page.md # Destructive confirm page
-│   │   └── 24-Page Pattern - Form Page.md   # Single-page create form
+│   │   ├── 24-Page Pattern - Form Page.md   # Single-page create form
+│   │   └── 25-Page Pattern - Statistics Page.md # Statistics result page (block cards + charts; overview/alarm-stats/hardware-health etc.)
 │   └── README.md            # Collaboration entry + file index (§2 grouped by layer, §3 prototype page index)
 ├── prototypes/              # Generated HTML prototypes: product → module → tab-domain
 │   └── odm/                 # Product: ODM
+│       ├── overview/        # Module: Overview (一级页面; sidebar「概览」)
+│       │   └── overview.html            # Overview page (25-Statistics Page; design 261105ODM 0:6196)
 │       ├── ob-cluster/      # Module: OB cluster
 │       │   ├── cluster-list/            # Tab domain「集群列表」
 │       │   │   ├── cluster-list.html   # Cluster list main page (20-List Page)

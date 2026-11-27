@@ -3,3 +3,6 @@ test-results/
 playwright-report/
 screenshots/
 *.log
+prod-session.json
+prod-sessionstorage.json
+prod-*.png

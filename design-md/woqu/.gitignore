@@ -13,3 +13,14 @@ overview-db-1920.html
 
 # Remotion 实验项目（含 node_modules）
 remotion-loading/
+
+# Overview 会话对照截图与临时抓取产物
+overview.png
+figma-capture/*.png
+figma-capture/echarts.min.js
+scroll-test/bridge/
+figma-capture/overview-icons/
+figma-capture/overview-ref/
+
+# Figma 副本 spec（29k 行,可随时重新导出）
+figma-capture/*.spec.json
